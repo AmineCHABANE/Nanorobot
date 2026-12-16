@@ -13,7 +13,7 @@ Aucune fabrication ni livraison. Les plans et le code restent gratuits sur ce d�
 | Pack enseignant | 49 € | 6 TP avec corrigés et grilles, licence individuelle |
 | Pack complet | 59 € | Guide + pack enseignant |
 | Licence établissement | 149 € | Pack complet, reproduction dans tout l'établissement |
-| Abonnement enseignant | 149 €/an | Nouvelles séquences de TP et fiches, 14 jours d'essai |
+| Abonnement enseignant | 79 €/an | Nouvelles séquences de TP et fiches, 14 jours d'essai |
 
 Les contenus payants ne sont pas publiés dans ce dépôt.
 
