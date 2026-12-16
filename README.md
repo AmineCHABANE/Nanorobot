@@ -1,25 +1,30 @@
 # Nanorobot : microrobots magnétiques imprimables
 
-Un catalogue de 225 microrobots pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Tout est en version 0 : chaque robot est un point de départ à améliorer par l'essai.
+Un catalogue de 282 microrobots (12 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.3 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
-![Les six architectures](docs/images/architectures.png)
+![Architectures 1 à 6](docs/images/architectures.png)
+![Architectures 7 à 12](docs/images/architectures-v03.png)
 
 ## Démarrer
 
 ```bash
-python3 scripts/catalogue.py --stl build/stl      # 225 robots, 210 fichiers STL
+python3 scripts/catalogue.py --stl build/stl      # 282 robots, 267 fichiers STL
 python3 scripts/helice.py helice.stl --longueur 150 --tours 4   # un robot sur mesure
 python3 controle/calcul/bobines_helmholtz.py --champ 10 --rayon 30
 ```
 
-Python 3.8 ou plus, sans dépendance externe.
+Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requirements-tests.txt` puis `python -m pytest -q tests`.
 
 ## Contenu
 
 | Dossier | Contenu |
 | --- | --- |
-| [`catalogue/`](catalogue/README.md) | Les 225 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
-| `scripts/formes.py` | Six architectures paramétriques : nageur hélicoïdal, nageur à cage, nageur à fourche, culbuteur, rouleau-brosse, millirobot à aimant |
+| [`catalogue/`](catalogue/README.md) | Les 282 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
+| `scripts/formes.py` | Douze architectures paramétriques (tableau ci-dessous) |
+| `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible |
+| [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
+| `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
+| `tests/` | Plus de 200 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
 | `design/helice-v1/` | Hélice v1, le premier robot recommandé |
 | `controle/firmware/` | Firmware ESP32 du champ magnétique tournant 3 axes (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) |
@@ -29,7 +34,7 @@ Python 3.8 ou plus, sans dépendance externe.
 | [`docs/surete.md`](docs/surete.md) | Règles de sûreté |
 | [`docs/modele-economique.md`](docs/modele-economique.md) | Kits, formations et services |
 
-## Les six architectures
+## Les douze architectures
 
 | Code | Architecture | Taille | Fabrication | Pilotage |
 | --- | --- | --- | --- | --- |
@@ -38,7 +43,13 @@ Python 3.8 ou plus, sans dépendance externe.
 | FOU | Nageur à fourche | 80 à 245 µm | Deux photons + Ni/Ti | Champ tournant puis fixe |
 | CUL | Culbuteur | 100 à 400 µm | Deux photons + Ni ou résine magnétique | Champ tournant, roule |
 | BRO | Rouleau-brosse | 100 à 300 µm | Deux photons + Ni/Ti | Champ tournant |
-| MIL | Millirobot à aimant | 8 à 20 mm | Imprimante résine de bureau + aimant NdFeB | Aimant ou bobines |
+| MIL | Millirobot à aimant | 8 à 20 mm | Imprimante résine de bureau + aimant NdFeB | Aimant ou bobines, dans la glycérine |
+| FOR | Nageur-foreuse | 60 à 230 µm | Deux photons + Ni/Ti | Champ tournant, visse dans un gel |
+| PEL | Pelleteuse | 100 à 450 µm | Deux photons + Ni | Champ tournant, pousse devant lui |
+| AGI | Barreau agitateur | 80 à 300 µm | Deux photons + Ni/Ti | Tourne sur place |
+| SPH | Sphère roulante Janus | 30 à 120 µm | Deux photons + demi-couche Ni | Roule sur une surface |
+| CUM | Culbuteur millimétrique | 6 à 16 mm | Résine de bureau + aimant | Roule, dans la glycérine |
+| DUO | Duo à adressage sélectif | 2 robots | Deux photons + Ni/Ti | Une fréquence fait nager l'un sans l'autre |
 
 Deux architectures non imprimables sont aussi décrites dans le catalogue : l'origami ADN (ADN) et le disque optique poussé par la lumière (OPT).
 

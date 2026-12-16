@@ -6,10 +6,10 @@
 Chaque robot = un usage (domaine de la vie) x une architecture x une taille.
 Version 0 : tous les paramètres sont des points de départ à améliorer par l'essai.
 """
-import argparse, csv, json, os, sys
+import argparse, csv, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import formes as F
-from helice import Helice, performance
+import simulation as S
 
 # ------------------------------------------------------------------ architectures
 ARCH = {
@@ -28,9 +28,28 @@ ARCH = {
  "BRO": dict(nom="Rouleau-brosse", forme=F.rouleau_brosse, unite="µm", pilotage="Champ tournant perpendiculaire à l'axe, 1-20 Hz",
              fabrication="Deux photons (IP-S, 25x) + Ni / Ti",
              tailles={"S": (100, 40, 8, 10, 2.5), "M": (150, 60, 10, 15, 3), "L": (300, 120, 12, 30, 5)}),
- "MIL": dict(nom="Millirobot à aimant", forme=F.millirobot, unite="mm", pilotage="Aimant permanent à la main ou bobines, 0,5-5 Hz",
+ "MIL": dict(nom="Millirobot à aimant", forme=F.millirobot, unite="mm", pilotage="Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
              fabrication="Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
              tailles={"S": (8, 3, 0.8, 3, 2, 1), "M": (12, 4, 1, 3, 3, 1.5), "L": (20, 6, 1.4, 4, 5, 2)}),
+ "FOR": dict(nom="Nageur-foreuse", forme=F.foreuse, unite="µm", pilotage="Champ tournant 5-10 mT ; avance en vissant dans un gel",
+             fabrication="Deux photons (IP-S, 25x) + Ni / Ti",
+             tailles={"S": (60, 15, 3, 3, 12, 4, 10), "M": (100, 30, 6, 3, 20, 6, 20), "L": (200, 50, 8, 4, 36, 8, 35)}),
+ "PEL": dict(nom="Pelleteuse (culbuteur à pelle)", forme=F.pelleteuse, unite="µm", pilotage="Champ tournant 2-20 mT, 1-10 Hz, pousse devant lui",
+             fabrication="Deux photons (IP-Q ou IP-S) + Ni",
+             tailles={"S": (100, 50, 15, 40, 35), "M": (200, 100, 30, 80, 35), "L": (340, 180, 45, 120, 35)}),
+ "AGI": dict(nom="Barreau agitateur", forme=F.agitateur, unite="µm", pilotage="Champ tournant dans le plan, tourne sur place",
+             fabrication="Deux photons (IP-S) + Ni / Ti, pied cassé à la libération",
+             tailles={"S": (80, 10, 4), "M": (150, 20, 6), "L": (300, 40, 10)}),
+ "SPH": dict(nom="Sphère roulante Janus", forme=F.sphere_roulante, unite="µm", pilotage="Champ tournant vertical, roule sur la surface",
+             fabrication="Deux photons (IP-S) + Ni sur une moitié (dépôt directionnel), pied cassé à la libération",
+             tailles={"S": (30, 6, 5), "M": (60, 10, 8), "L": (120, 16, 10)}),
+ "CUM": dict(nom="Culbuteur millimétrique à aimant", forme=F.culbuteur_milli, unite="mm", pilotage="Aimant permanent ou bobines 5 mT, 0,5-3 Hz",
+             fabrication="Imprimante résine de bureau + aimant NdFeB",
+             tailles={"S": (6, 4, 1.0, 2, 1), "M": (10, 6, 1.5, 3, 1.5), "L": (16, 10, 2.0, 5, 2)}),
+ "DUO": dict(nom="Duo à adressage sélectif", forme=F.duo, unite="µm", pilotage="Champ 2 mT : basse fréquence = les deux nagent, fréquence intermédiaire = seul le petit nage",
+             fabrication="Deux photons (IP-S, 25x) + Ni / Ti, deux robots sur un même lot",
+             tailles={"S": (60, 15, 3, 100, 30, 6, 100), "M": (60, 15, 3, 200, 50, 8, 150), "L": (100, 30, 6, 200, 50, 8, 200)},
+             pieces=2),
  "ADN": dict(nom="Nanorobot origami ADN", forme=None, unite="nm", pilotage="Clé moléculaire (aptamère), lumière, pH",
              fabrication="Origami ADN : brin M13 + ~200 agrafes, conception caDNAno, vérification oxDNA",
              tailles={"S": (40,), "M": (60,), "L": (100,)}),
@@ -40,7 +59,8 @@ ARCH = {
 }
 TAILLE_TXT = {"NAG": "L{0} x D{1}", "CAG": "L{0} x D{1}, cage {6}", "FOU": "L{0} x D{1}, fourche {6}",
               "CUL": "{0} x {1} x {2}", "BRO": "L{0} x D{1}", "MIL": "L{0} x D{1}, aimant {4}x{5}",
-              "ADN": "{0}", "OPT": "D{0}"}
+              "ADN": "{0}", "OPT": "D{0}", "FOR": "L{0} x D{1}, pointe {6}", "PEL": "{0} x {1} x {2}, pelle {3}",
+              "AGI": "L{0} x d{1}", "SPH": "D{0}", "CUM": "{0} x {1} x {2}, aimant {3}x{4}", "DUO": "L{0} + L{3}"}
 
 # ------------------------------------------------------------------ usages
 # (code, domaine, usage, architectures, fonctionnalisation, maturité)
@@ -109,6 +129,83 @@ USAGES = [
  ("ART", "Art et design", "Micro-sculptures animées sous microscope", "NAG CUL", "Aucune", 3),
  ("ART", "Art et design", "Dessin par dépôt de pigments", "CAG", "Pigment en gel", 3),
 ]
+# Plus petit détail de chaque architecture (même unité que la forme) et résolution minimale visée
+def detail_min(arch, p):
+    return {"NAG": lambda: p[2], "CAG": lambda: min(p[2], p[7]), "FOU": lambda: min(p[2], p[8]),
+            "CUL": lambda: p[2], "BRO": lambda: p[4], "MIL": lambda: min(p[2], 0.7),
+            "FOR": lambda: p[2], "PEL": lambda: p[2] / 2, "AGI": lambda: p[1], "SPH": lambda: p[1],
+            "CUM": lambda: 0.7, "DUO": lambda: min(p[2], p[5])}[arch]()
+DETAIL_MIN_IMPRIMABLE = {"µm": 2.0, "mm": 0.5}   # 2 µm en deux photons 25x, 0,5 mm en résine de bureau
+VOLUME_MAX = {"µm": (500.0, 500.0, 500.0), "mm": (50.0, 50.0, 60.0)}  # champ d'écriture / plateau
+
+CHAMP_MAX_T = 0.010      # champ max du pilote de référence (bobines 30 mm, 1,5 A)
+F_MAX_FIRMWARE = 60.0    # Hz
+
+def evaluer(arch, p):
+    """Point de fonctionnement simulé (voir scripts/simulation.py)."""
+    vide = dict(liquide="", champ_mT="", frequence_utile_Hz="", decrochage_Hz="", vitesse_utile="", reynolds="")
+    if arch == "AGI":
+        fd = S.decrochage_agitateur(p[0], p[1], CHAMP_MAX_T)
+        return dict(vide, liquide="eau", champ_mT=CHAMP_MAX_T * 1e3, frequence_utile_Hz=round(min(0.7 * fd, F_MAX_FIRMWARE), 1),
+                    decrochage_Hz=round(fd, 1), vitesse_utile="tourne sur place")
+    if arch == "DUO":
+        r = S.adressage_selectif(p)
+        return dict(vide, liquide="eau", champ_mT=r["champ_T"] * 1e3, frequence_utile_Hz=round(r["f_selective"], 1),
+                    decrochage_Hz=f"{r['fd_petit']:.0f} / {r['fd_grand']:.0f}",
+                    vitesse_utile=f"petit {r['v_petit'] * 1e6:.3g} µm/s, grand {r['v_grand'] * 1e6:.3g} µm/s")
+    if arch == "CUM":
+        v = S.vitesse_roulement(2 * (p[0] + p[2]) * 1e-3, 2.0)
+        return dict(vide, liquide="glycérine", champ_mT=5.0, frequence_utile_Hz=2.0, vitesse_utile=f"{v * 1e3:.3g} mm/s",
+                    reynolds=float(f"{S.reynolds(v, p[0] * 1e-3, S.GLYCERINE):.2g}"))
+    if arch == "FOR":
+        mod = S.modele_helice(*p[:6], charge_d=p[2] * 2.4)
+        fd = S.frequence_decrochage(mod, CHAMP_MAX_T); fo = min(0.7 * fd, F_MAX_FIRMWARE); v = S.nager(mod, CHAMP_MAX_T, fo)
+        return dict(liquide="eau ou gel", champ_mT=CHAMP_MAX_T * 1e3, frequence_utile_Hz=round(fo, 1), decrochage_Hz=round(fd, 1),
+                    vitesse_utile=f"{v * 1e6:.3g} µm/s (eau)", reynolds=float(f"{S.reynolds(v, mod.longueur, S.EAU):.2g}"))
+    if arch in ("NAG", "CAG", "FOU", "MIL"):
+        if arch == "MIL":
+            liq, B = S.GLYCERINE, 0.005
+            mod = S.modele_helice(p[0], p[1], p[2], p[3], p[4] + 1.6, 1.0, liquide=liq, unite=1e-3, aimant=(p[4], p[5]))
+            fmax, u, k = 5.0, "mm/s", 1e3
+        else:
+            liq, B = S.EAU, CHAMP_MAX_T
+            charge = {"CAG": lambda: p[6], "FOU": lambda: p[6] + 2 * p[8]}.get(arch, lambda: 0.0)()
+            mod = S.modele_helice(*p[:6], liquide=liq, charge_d=charge)
+            fmax, u, k = F_MAX_FIRMWARE, "µm/s", 1e6
+        fd = S.frequence_decrochage(mod, B)
+        fo = min(0.7 * fd, fmax)
+        v = S.nager(mod, B, fo)
+        return dict(liquide=liq.nom, champ_mT=B * 1e3, frequence_utile_Hz=round(fo, 1), decrochage_Hz=round(fd, 1),
+                    vitesse_utile=f"{v * k:.3g} {u}", reynolds=float(f"{S.reynolds(v, mod.longueur, liq):.2g}"))
+    if arch in ("CUL", "BRO", "PEL", "SPH"):
+        per = {"CUL": lambda: 2 * (p[0] + p[2]), "PEL": lambda: 2 * (p[0] + p[2]),
+               "BRO": lambda: math.pi * (p[1] + 2 * p[3]), "SPH": lambda: math.pi * p[0]}[arch]()
+        v = S.vitesse_roulement(per * 1e-6, 5.0)
+        return dict(vide, liquide="eau", champ_mT=CHAMP_MAX_T * 1e3, frequence_utile_Hz=5.0,
+                    vitesse_utile=f"{v * 1e6:.3g} µm/s", reynolds=float(f"{S.reynolds(v, p[0] * 1e-6, S.EAU):.2g}"))
+    return vide
+
+USAGES += [   # ajouts v0.3 (ajoutés en fin de liste pour garder les identifiants existants)
+ ("REC", "Recherche et biologie", "Pénétration de biofilms et de gels modèles", "FOR", "Revêtement glissant (PEG)", 2),
+ ("SAN", "Santé (préclinique)", "Forage de caillots sur modèle in vitro", "FOR", "Revêtement Ti biocompatible", 2),
+ ("MAT", "Matériaux et construction", "Forage et injection de résine dans des micro-fissures", "FOR CAG", "Résine encapsulée", 3),
+ ("AGR", "Agriculture", "Prélèvement dans des tissus végétaux modèles", "FOR", "Aucune", 3),
+ ("ENV", "Environnement et eau", "Rassemblement de particules polluantes au fond d'un bassin de test", "PEL", "Aucune", 3),
+ ("FAB", "Fabrication", "Balayage et regroupement de micro-pièces", "PEL", "Aucune", 2),
+ ("CHI", "Chimie", "Agitation de micro-puits de plaques de criblage", "AGI", "Revêtement Ti inerte", 1),
+ ("PHA", "Pharmacie", "Agitation douce de cultures cellulaires en micro-puits", "AGI", "Revêtement Ti inerte", 2),
+ ("ALI", "Alimentation", "Micro-agitateur pour tests de goût et d'émulsion", "AGI", "Aucune", 3),
+ ("FAB", "Fabrication", "Transport de micro-billes sur surface plane ou inclinée", "SPH", "Aucune", 2),
+ ("REC", "Recherche et biologie", "Modèle de roulement de cellules sur une paroi", "SPH", "Surface adhésive", 2),
+ ("EDU", "Éducation", "Course de culbuteurs et parcours d'obstacles", "CUM", "Aucune", 1),
+ ("EDU", "Éducation", "Initiation au roulement magnétique", "CUM", "Aucune", 1),
+ ("FAB", "Fabrication", "Assemblage à deux robots pilotés séparément par un seul champ", "DUO", "Aucune", 2),
+ ("REC", "Recherche et biologie", "Commander un robot parmi plusieurs (essaim hétérogène)", "DUO", "Aucune", 2),
+ ("ART", "Art et design", "Ballet de deux robots synchronisés puis séparés", "DUO", "Aucune", 3),
+ ("ESP", "Espace", "Agitation de cultures en microgravité", "AGI", "Aucune", 3),
+ ("ELE", "Électronique", "Ramassage de micro-billes de soudure égarées", "PEL", "Aucune", 3),
+]
+
 SURETE_SANTE = "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire"
 SURETE = "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé"
 
@@ -124,14 +221,30 @@ def construire():
                          taille=t, dimensions=TAILLE_TXT[a].format(*p) + " " + A["unite"],
                          fonctionnalisation=fonc, pilotage=A["pilotage"], fabrication=A["fabrication"],
                          maturite=MAT[mat], surete=SURETE_SANTE if code == "SAN" else SURETE,
-                         imprimable=A["forme"] is not None, fichier="", vitesse_10Hz_um_s="", version="v0")
-                if a in ("NAG", "CAG", "FOU"):
-                    h = Helice(*p[:6])
-                    r["vitesse_10Hz_um_s"] = round(performance(h)["vitesse_10Hz_um_s"])
+                         imprimable=A["forme"] is not None, fichier="", version="v0.2")
+                r.update(evaluer(a, p))
                 if r["imprimable"]:
                     r["fichier"] = f"stl/{r['id']}.stl"
                 robots.append((r, a, p))
     return robots
+
+def ecrire_tableau(robots, chemin):
+    doms = {}
+    for x in robots: doms.setdefault(x["domaine"], []).append(x)
+    ancre = lambda d: d.lower().replace(" ", "-").replace("(", "").replace(")", "")
+    o = ["# Catalogue des robots (version 0.2)", "",
+         f"{len(robots)} robots sur {len(doms)} domaines. Les performances sont simulées (scripts/simulation.py) "
+         "au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. "
+         "À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.", "",
+         "| Domaine | Robots |", "| --- | --- |"]
+    o += [f"| [{d}](#{ancre(d)}) | {len(l)} |" for d, l in doms.items()]
+    for d, l in doms.items():
+        o += ["", f"## {d}", "", "| Identifiant | Usage | Architecture | Dimensions | Fonctionnalisation | Liquide | Fréquence (Hz) | Vitesse simulée | Maturité |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        o += [f"| `{x['id']}` | {x['usage']} | {x['architecture']} | {x['dimensions']} | {x['fonctionnalisation']} | "
+              f"{x['liquide']} | {x['frequence_utile_Hz']} | {x['vitesse_utile']} | {x['maturite']} |" for x in l]
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write("\n".join(o) + "\n")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -145,6 +258,7 @@ def main():
         json.dump(lignes, f, ensure_ascii=False, indent=1)
     with open(os.path.join(a.sortie, "catalogue.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(lignes[0]), delimiter=";"); w.writeheader(); w.writerows(lignes)
+    ecrire_tableau(lignes, os.path.join(a.sortie, "README.md"))
     if a.stl:
         os.makedirs(a.stl, exist_ok=True)
         cache = {}
