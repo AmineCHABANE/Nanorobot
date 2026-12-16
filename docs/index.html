@@ -163,16 +163,16 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 </section>
 
 <footer class="band">
-<div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT</span><a href="https://github.com/AmineCHABANE/nanorobot">Dépôt GitHub</a></div>
+<div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><a href="https://github.com/AmineCHABANE/nanorobot">Dépôt GitHub</a></div>
 </footer>
 
 <script>
 {
 const offres=[
- {n:"Guide PDF",p:"24 €",s:"TTC",d:["Construire son labo de microrobots magnétiques","10 pages, 14 chapitres","Physique, bobines, câblage, firmware, mesures"],u:"https://buy.stripe.com/test_6oU5kwfBa5ON45ncZk9fW04",b:"Acheter le guide"},
- {n:"Pack enseignant",p:"49 €",s:"TTC",d:["6 TP du lycée à la licence","Fiches élèves, corrigés, grilles","Reproduction pour vos élèves"],u:"https://buy.stripe.com/test_28E5kw60A90Z59r9N89fW05",b:"Acheter le pack"},
- {n:"Pack complet",p:"59 €",s:"TTC",d:["Le guide et les 6 TP","Économisez 14 €","Mises à jour de l'édition 1"],u:"https://buy.stripe.com/test_4gM4gsex63GF59rcZk9fW06",b:"Acheter le pack complet",star:1},
- {n:"Licence établissement",p:"149 €",s:"TTC",d:["Pack complet pour toute l'équipe","Reproduction dans tout l'établissement","Facture avec numéro de TVA"],u:"https://buy.stripe.com/test_8x28wIfBa0utatLf7s9fW07",b:"Acheter la licence"},
+ {n:"Guide PDF",p:"24 €",s:"net",d:["Construire son labo de microrobots magnétiques","10 pages, 14 chapitres","Physique, bobines, câblage, firmware, mesures"],u:"https://buy.stripe.com/test_6oU5kwfBa5ON45ncZk9fW04",b:"Acheter le guide"},
+ {n:"Pack enseignant",p:"49 €",s:"net",d:["6 TP du lycée à la licence","Fiches élèves, corrigés, grilles","Reproduction pour vos élèves"],u:"https://buy.stripe.com/test_28E5kw60A90Z59r9N89fW05",b:"Acheter le pack"},
+ {n:"Pack complet",p:"59 €",s:"net",d:["Le guide et les 6 TP","Économisez 14 €","Mises à jour de l'édition 1"],u:"https://buy.stripe.com/test_4gM4gsex63GF59rcZk9fW06",b:"Acheter le pack complet",star:1},
+ {n:"Licence établissement",p:"149 €",s:"net",d:["Pack complet pour toute l'équipe","Reproduction dans tout l'établissement","Facture au nom de l'établissement"],u:"https://buy.stripe.com/test_8x28wIfBa0utatLf7s9fW07",b:"Acheter la licence"},
  {n:"Abonnement enseignant",p:"149 €",s:"par an",d:["Nouvelles séquences de TP","Nouveaux robots et fiches","14 jours d'essai gratuit"],u:"https://buy.stripe.com/test_9B66oAgFe6SR9pH6AW9fW03",b:"Essayer 14 jours"}
 ];
 document.getElementById('offres').innerHTML=offres.map(o=>`<article class="card${o.star?' star':''}">${o.star?'<span class="tag">Le meilleur prix</span>':''}<h3>${o.n}</h3><div class="price">${o.p} <small>${o.s}</small></div><ul>${o.d.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="${o.u}">${o.b}</a></article>`).join('');

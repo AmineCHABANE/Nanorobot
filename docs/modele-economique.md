@@ -7,7 +7,7 @@ Tous les chiffres sont des estimations à valider par une première vente test.
 
 Aucune fabrication ni livraison. Les plans et le code restent gratuits sur ce dépôt et servent de vitrine. Les revenus viennent de contenus numériques payants, vendus avec Stripe sur la [boutique](https://aminechabane.github.io/nanorobot/) et livrés par lien de téléchargement après paiement.
 
-| Offre | Prix TTC | Contenu |
+| Offre | Prix (TVA non applicable, art. 293 B du CGI) | Contenu |
 | --- | --- | --- |
 | Guide PDF | 24 € | Construire son labo de microrobots magnétiques (10 pages) |
 | Pack enseignant | 49 € | 6 TP avec corrigés et grilles, licence individuelle |
