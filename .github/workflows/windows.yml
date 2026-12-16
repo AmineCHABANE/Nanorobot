@@ -1,0 +1,59 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write     # nécessaire uniquement pour joindre l'exe à une release (étiquette v*)
+
+jobs:
+  tests-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements-tests.txt
+      - run: python -m pytest -q tests
+
+  nanorobot-exe:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy networkx trimesh manifold3d pyinstaller
+      - name: Construire Nanorobot.exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name Nanorobot
+          --paths scripts --paths controle/pilote_auto --paths controle/calcul
+          --hidden-import catalogue --hidden-import formes --hidden-import helice --hidden-import essaim
+          --hidden-import simulation --hidden-import recalage --hidden-import caracteriser
+          --hidden-import bobines_helmholtz --hidden-import pilote_auto --hidden-import manifold3d
+          --collect-data trimesh
+          --add-data "controle/web;controle/web"
+          appli/nanorobot.py
+      - name: Vérifier l'exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/Nanorobot.exe -ArgumentList "--verifier" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Nanorobot.exe --verifier a échoué ($($p.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nanorobot-Windows
+          path: dist/Nanorobot.exe
+      - name: Joindre à la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Nanorobot.exe

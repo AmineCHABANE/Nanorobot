@@ -8,6 +8,10 @@ Most of the code comments and documentation are in French. The code itself, the 
 
 ![Architectures](docs/images/architectures.png)
 
+## Windows all-in-one tool
+
+`Nanorobot.exe` bundles the catalogue browser, STL export, custom helix designer, coil calculator, swarm planner, characterisation and the control panel, with no command line needed. See [appli/README.md](appli/README.md) (in French).
+
 ## Quick start
 
 ```bash
@@ -27,7 +31,8 @@ pip install -r requirements-tests.txt && python -m pytest -q tests
 | `scripts/recalage.py` | Fits the model (pitch, step-out, magnetic efficiency) to measured speeds |
 | `controle/firmware/` | ESP32 + 3 × BTS7960 three-axis rotating-field driver |
 | `controle/web/pilote.html` | Browser control panel (WebSerial: Chrome or Edge), nothing to install |
-| `controle/pilote_auto/` | Camera autopilot, multi-robot tracking, **automatic characterisation** (frequency sweep → measured step-out → recalibrated simulation) |
+| `scripts/essaim_boucle.py` | Closed-loop swarm control: replans from measured positions, robust to 20 % model error |
+| `controle/pilote_auto/` | Camera autopilot with A* obstacle avoidance, multi-robot tracking, **automatic characterisation** (frequency sweep → measured step-out → recalibrated simulation) |
 | `catalogue/` | All robots as JSON, CSV and Markdown: application, dimensions, functionalisation, simulated speed, maturity |
 | `tests/` | Geometry (watertight, single body, minimum feature size, fuzzing), physics, firmware run on a PC against a mocked Arduino, web protocol |
 
