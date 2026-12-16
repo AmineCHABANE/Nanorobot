@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP corrosion du fer et oxydoréduction : un robot qui disparaît après usage | Nanorobot</title>
+<meta name="description" content="TP d'oxydoréduction pour le lycée et le BTS : mesurer la corrosion du fer dans l'eau et l'eau salée, calculer une vitesse de corrosion en µm par an, concevoir un microrobot biodégradable.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/tp-corrosion-fer-oxydoreduction.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="TP corrosion du fer et oxydoréduction : un robot qui disparaît après usage | Nanorobot">
+<meta property="og:description" content="TP d'oxydoréduction pour le lycée et le BTS : mesurer la corrosion du fer dans l'eau et l'eau salée, calculer une vitesse de corrosion en µm par an, concevoir un microrobot biodégradable.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/tp-corrosion-fer-oxydoreduction.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "TP corrosion du fer : concevoir un robot qui disparaît", "item": "https://aminechabane.github.io/Nanorobot/tp-corrosion-fer-oxydoreduction.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "TP corrosion du fer et microrobot biodégradable", "inLanguage": "fr", "educationalLevel": "Lycée, BTS", "learningResourceType": "Travaux pratiques", "teaches": "Oxydoréduction, corrosion, écoconception", "provider": {"@type": "Organization", "name": "Nanorobot", "url": "https://aminechabane.github.io/Nanorobot/"}}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>TP corrosion du fer : concevoir un robot qui disparaît</h1><p>Un fil de fer, un fil nickelé, de l'eau salée et une balance : une semaine plus tard, les élèves savent calculer combien de temps un microrobot en fer met à disparaître. Un projet d'oxydoréduction et d'écoconception.</p></div>
+</header>
+<main>
+<h2>Le problème posé aux élèves</h2>
+<p>Un microrobot qui reste dans l'environnement après sa mission devient un déchet. Le catalogue Nanorobot propose un nageur recouvert de fer nu, au lieu du nickel et du titane habituels. Le fer rouille : le robot disparaît. Mais en combien de temps, et nage-t-il encore assez bien ?</p>
+<h2>L'expérience (séance 1, en accès libre)</h2>
+<ol>
+<li>Coupez 4 fils de 10 cm : 2 en fer recuit, 2 en fil nickelé ou inox. Pesez-les.</li>
+<li>Placez un fer et un nickel dans l'eau du robinet, un fer et un nickel dans l'eau salée à 35 g/L. Fermez et étiquetez.</li>
+<li>Écrivez les demi-équations : Fe = Fe<sup>2+</sup> + 2 e<sup>−</sup> et O<sub>2</sub> + 2 H<sub>2</sub>O + 4 e<sup>−</sup> = 4 HO<sup>−</sup>, puis le bilan 2 Fe + O<sub>2</sub> + 2 H<sub>2</sub>O → 2 Fe<sup>2+</sup> + 4 HO<sup>−</sup>.</li>
+<li>Prévoyez dans quel flacon la corrosion sera la plus rapide, et justifiez.</li>
+</ol>
+<h2>Calculer une vitesse de corrosion</h2>
+<p>Une semaine plus tard, on pèse à nouveau. La vitesse de corrosion se déduit de la perte de masse :</p>
+<p class="formula">v = Δm / (ρ × S × Δt)</p>
+<div class="box">
+<label for="dm">Perte de masse (mg)</label><input id="dm" type="number" value="2" min="0" step="any">
+<label for="dd">Diamètre du fil (mm)</label><input id="dd" type="number" value="0.5" min="0.01" step="any">
+<label for="ll">Longueur du fil (cm)</label><input id="ll" type="number" value="10" min="0.1" step="any">
+<label for="jj">Durée (jours)</label><input id="jj" type="number" value="7" min="0.1" step="any">
+<p>Vitesse : <output id="vc">-</output></p><p class="soft" id="vd"></p></div>
+<script>
+const g=id=>document.getElementById(id);
+function c(){const dm=+g('dm').value*1e-6,d=+g('dd').value/1000,L=+g('ll').value/100,j=+g('jj').value;
+const S=Math.PI*d*L,v=dm/(7870*S*(j/365))*1e6;if(!(S>0&&j>0)){g('vc').textContent='-';return}
+g('vc').textContent=v.toFixed(0)+' µm par an';
+const h=0.15/v*365*24;g('vd').textContent='À cette vitesse, une couche de fer de 150 nm disparaît en environ '+(h<48?h.toFixed(0)+' heures':(h/24).toFixed(0)+' jours')+'. Masse volumique du fer : 7870 kg/m³, surface latérale du fil.';}
+['dm','dd','ll','jj'].forEach(k=>g(k).addEventListener('input',c));c();
+</script>
+<p class="soft">Les résultats varient beaucoup selon l'aération, la température et l'état de surface : c'est un excellent sujet de discussion sur les incertitudes.</p>
+<h2>Ce que le TP complet ajoute</h2>
+<ul><li>La séance 2 : mesures, extrapolation et comparaison avec le nickel (pourquoi le nageur classique porte une couche de titane).</li>
+<li>La séance 3 : aimant doux et aimant dur, un bâtonnet de fer qui suit un champ tournant, rapport des aimantations fer et nickel, fiche de conception et impact environnemental comparé.</li>
+<li>Le corrigé chiffré et une grille d'évaluation sur 20.</li></ul>
+<div class="cta"><h3>Le TP complet, corrigé et prêt à photocopier</h3>
+<p>Le Pack TP n° 2 contient ce TP et le TP « essaim de 2 robots » : fiches élèves, déroulé, matériel, corrigés chiffrés, grilles sur 20, et la correspondance des 8 TP Nanorobot avec les programmes (physique-chimie, SI, STI2D, BTS).</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/7sYeVc7ek9aSgp5eaF6g805">Pack TP n° 2, 29 €</a><a class="btn ghost" href="tp-gratuit.html">Essayer d'abord le TP gratuit</a></div>
+<p class="soft" style="font-size:14px">PDF de 11 pages, téléchargeable dès le paiement. TVA non applicable. Inclus dans la <a href="etablissements.html">licence établissement</a> et l'abonnement.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
