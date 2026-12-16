@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesurer un champ magnétique avec un capteur à effet Hall SS49E et un ESP32 | Nanorobot</title>
+<meta name="description" content="Mesurer un champ magnétique en millitesla avec un capteur à effet Hall SS49E et un ESP32 : câblage, code Arduino, étalonnage et incertitudes. Pour le lycée, le BTS et les makers.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/capteur-effet-hall-esp32.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Mesurer un champ magnétique avec un capteur à effet Hall SS49E et un ESP32 | Nanorobot">
+<meta property="og:description" content="Mesurer un champ magnétique en millitesla avec un capteur à effet Hall SS49E et un ESP32 : câblage, code Arduino, étalonnage et incertitudes. Pour le lycée, le BTS et les makers.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/capteur-effet-hall-esp32.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Mesurer un champ magnétique avec un capteur à effet Hall et un ESP32", "item": "https://aminechabane.github.io/Nanorobot/capteur-effet-hall-esp32.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Mesurer un champ magnétique avec un capteur à effet Hall et un ESP32", "inLanguage": "fr", "estimatedCost": {"@type": "MonetaryAmount", "currency": "EUR", "value": "15"}, "step": [{"@type": "HowToStep", "position": 1, "text": "Câbler le SS49E sur l'ESP32 (3V3, GND, GPIO 34)."}, {"@type": "HowToStep", "position": 2, "text": "Téléverser le code et mesurer la tension de repos."}, {"@type": "HowToStep", "position": 3, "text": "Étalonner au centre d'une paire de bobines de Helmholtz."}, {"@type": "HowToStep", "position": 4, "text": "Mesurer et estimer les incertitudes."}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Mesurer un champ magnétique avec un capteur à effet Hall et un ESP32</h1><p>Un gaussmètre coûte souvent plus de 50 €. Un capteur SS49E à quelques euros et un ESP32 suffisent pour mesurer quelques millitesla, à condition de bien l'étalonner.</p></div>
+</header>
+<main>
+<h2>Le principe</h2>
+<p>Le capteur SS49E délivre une tension proportionnelle au champ qui le traverse. Sans champ, sa sortie vaut environ la moitié de sa tension d'alimentation (V<sub>0</sub>). Chaque millitesla la décale de quelques millivolts : environ 14 mV/mT sous 5 V. La sensibilité est proportionnelle à l'alimentation, soit environ 9 mV/mT sous 3,3 V. Ces valeurs sont typiques : vérifiez la fiche technique de votre capteur.</p>
+<h2>Câblage</h2>
+<div class="scroll"><table><tr><th>SS49E</th><th>ESP32</th></tr><tr><td>Vcc</td><td>3V3</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>Sortie</td><td>GPIO 34 (entrée analogique)</td></tr></table></div>
+<h2>Le code (Arduino IDE, cœur ESP32)</h2>
+<pre class="formula">const int PIN = 34;
+const float SENSIBILITE = 9.2;   // mV par mT sous 3,3 V, à étalonner
+float v0;
+
+float lire(int n) {
+  long s = 0;
+  for (int i = 0; i &lt; n; i++) s += analogReadMilliVolts(PIN);
+  return s / (float)n;
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  v0 = lire(200);               // capteur loin de tout aimant
+}
+
+void loop() {
+  float B = (lire(50) - v0) / SENSIBILITE;
+  Serial.printf("B = %.2f mT\n", B);
+  delay(200);
+}</pre>
+<p>La moyenne sur plusieurs lectures réduit le bruit du convertisseur de l'ESP32. La fonction analogReadMilliVolts corrige une partie de sa non-linéarité.</p>
+<h2>Étalonner</h2>
+<ol>
+<li>Mesurez V<sub>0</sub> loin de tout aimant et de toute bobine.</li>
+<li>Placez le capteur au centre d'une paire de bobines de Helmholtz dont vous connaissez le champ théorique (<a href="bobines-helmholtz-esp32.html">calculateur</a>).</li>
+<li>Relevez la tension pour plusieurs courants, tracez V en fonction de B théorique : la pente est votre sensibilité réelle.</li>
+<li>Retournez le capteur : le signe de B doit s'inverser.</li>
+</ol>
+<h2>Incertitudes</h2>
+<p>La sensibilité varie d'environ ±10 % d'un capteur à l'autre : c'est la principale source d'erreur sans étalonnage. Le champ terrestre (environ 0,05 mT) est négligeable devant quelques millitesla. Gardez le capteur loin des aimants permanents, qui peuvent le saturer au-delà d'environ 100 mT.</p>
+<h2>En classe</h2>
+<p>C'est le TP 2 de notre progression : vérifier la loi B ∝ I et l'uniformité du champ au centre d'une paire de Helmholtz. Le firmware ouvert du pilote sait même s'étalonner seul avec ce capteur (commande CALAUTO).</p>
+<div class="cta"><h3>Les 5 autres TP, corrigés et prêts à photocopier</h3>
+<p>Capteur Hall, champ tournant, nage à petit Reynolds, vitesse et décrochage, mission de micro-assemblage. Chaque TP contient la fiche élève, le déroulé, le matériel, le corrigé et une grille d'évaluation. Avec le pack complet, vous recevez aussi le guide de construction du mini-labo.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Pack complet, 59 €</a><a class="btn ghost" href="https://buy.stripe.com/28EeVc9msevc7Sz9Up6g801">Pack enseignant seul, 49 €</a></div>
+<p class="soft" style="font-size:14px">PDF téléchargeable dès le paiement. TVA non applicable. Licence établissement disponible sur la <a href="./#kits">boutique</a>.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
