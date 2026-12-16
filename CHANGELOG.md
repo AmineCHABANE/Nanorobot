@@ -1,5 +1,10 @@
 # Journal des versions
 
+## v0.8 (16 décembre 2026)
+- **Outil tout-en-un pour Windows** (`appli/`) : `Nanorobot.exe` réunit le catalogue consultable, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage. L'exe est construit par GitHub Actions, vérifié (`--verifier`) puis joint aux releases ; toute la suite de tests tourne aussi sous Windows.
+- **Évitement d'obstacles** (`controle/pilote_auto/chemin.py`, option `--eviter`) : obstacles lus sur l'image, gonflés du rayon du robot, chemin A* simplifié, nouveau calcul si le robot dévie.
+- **Essaim en boucle fermée** (`scripts/essaim_boucle.py`) : mesure, nouveau plan, exécution partielle, recommence. Avec des robots réels 20 % différents du modèle, l'erreur finale passe de plus de 10 µm à moins de 4 µm.
+
 ## v0.7 (16 décembre 2026)
 - **Caractérisation automatique** (`controle/pilote_auto/caracteriser.py`) : balayage de 1 à 60 Hz en aller-retour (le robot reste dans le champ de la caméra), suivi vidéo, fréquence de décrochage mesurée, efficacité magnétique recalée ; durée bornée à 9 min, OFF garanti même en cas d'erreur. Testée sur un film synthétique passé au vrai détecteur.
 - **Référence** : README en anglais, bibliographie sourcée (`docs/references.md`), fichier de citation (`CITATION.cff`), modèles d'issues (résultat d'impression, nouvelle architecture, bogue) et de PR, code de conduite, badge de CI.

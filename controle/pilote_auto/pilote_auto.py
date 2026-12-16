@@ -103,11 +103,21 @@ def main():
     ap.add_argument("--champ", type=float, default=5.0)
     ap.add_argument("--rotation-camera", type=float, default=0.0, help="degrés entre l'image et les bobines")
     ap.add_argument("--helice-gauche", action="store_true", help="si le robot part à l'envers")
+    ap.add_argument("--eviter", action="store_true", help="contourner les obstacles sombres vus sur la première image")
+    ap.add_argument("--rayon-robot", type=float, default=12.0, help="pixels, pour l'évitement")
     a = ap.parse_args()
     import cv2, serial
     ser = serial.Serial(a.port, 115200, timeout=0.1); time.sleep(2)
     ser.write(f"B {a.champ}\n".encode())
-    cam = cv2.VideoCapture(a.camera); reg = Regulateur(tuple(a.cible), rotation_camera=a.rotation_camera, sens_helice=-1 if a.helice_gauche else 1)
+    cam = cv2.VideoCapture(a.camera)
+    kw = dict(rotation_camera=a.rotation_camera, sens_helice=-1 if a.helice_gauche else 1)
+    reg = Regulateur(tuple(a.cible), **kw)
+    if a.eviter:                                    # carte des obstacles prise sur la première image
+        from chemin import Navigateur, gonfler, obstacles_depuis_image
+        ok, img = cam.read()
+        gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        carte = gonfler(obstacles_depuis_image(gris, detecter(gris), a.rayon_robot), a.rayon_robot * 1.5)
+        reg = Navigateur(carte, tuple(a.cible), **kw)
     try:
         while True:
             ok, img = cam.read()
