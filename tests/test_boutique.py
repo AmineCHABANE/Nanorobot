@@ -1,0 +1,69 @@
+"""Contrôle qualité de la boutique (docs/) : liens, paiements, référencement, mentions."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+DOCS = Path(__file__).resolve().parent.parent / "docs"
+PAGES = sorted(DOCS.glob("*.html"))
+STRIPE = re.compile(r"https://buy\.stripe\.com/[A-Za-z0-9]+")
+
+
+def _texte(p):
+    return p.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+def test_liens_internes_existent(page):
+    for lien in re.findall(r'(?:href|src)="([^"]+)"', _texte(page)):
+        if lien.startswith(("http", "mailto:", "#", "data:", "javascript")) or "${" in lien:
+            continue
+        cible = lien.split("#")[0].split("?")[0]
+        if cible:
+            assert (DOCS / cible).exists(), f"{page.name} : lien cassé {lien}"
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+def test_titre_description_et_json_ld(page):
+    s = _texte(page)
+    assert re.search(r"<title>[^<]{10,}</title>", s), page.name
+    assert 'name="description"' in s, page.name
+    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+        json.loads(bloc)
+
+
+def test_sitemap_couvre_toutes_les_pages():
+    plan = _texte(DOCS / "sitemap.xml")
+    absentes = [p.name for p in PAGES if p.name != "index.html" and p.name not in plan]
+    assert not absentes, absentes
+
+
+def test_offres_coherentes_avec_le_json_ld():
+    s = _texte(DOCS / "index.html")
+    offres = re.findall(r'\{n:"[^"]+",p:"(\d+) €".*?u:"([^"]+)"', s)
+    assert len(offres) >= 6
+    produits = next(json.loads(b) for b in re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>', s, re.S) if '"ItemList"' in b)
+    ld = {e["item"]["offers"]["url"]: e["item"]["offers"]["price"] for e in produits["itemListElement"]}
+    for prix, url in offres:
+        assert ld.get(url) == prix, f"prix ou lien différent pour {url}"
+    # Repli sans JavaScript : chaque lien de paiement est aussi en HTML statique.
+    statique = s.split("<noscript>", 1)[1].split("</noscript>", 1)[0]
+    for _, url in offres:
+        assert url in statique
+
+
+def test_liens_de_paiement_connus():
+    connus = set(STRIPE.findall(_texte(DOCS / "index.html")))
+    for p in PAGES:
+        for url in STRIPE.findall(_texte(p)):
+            assert url in connus, f"{p.name} : lien Stripe inconnu de la boutique {url}"
+
+
+def test_mentions_obligatoires():
+    cgv = _texte(DOCS / "cgv.html")
+    assert "293 B" in cgv
+    assert "L221-28" in cgv
+    assert "Hébergeur" in cgv
+    assert "plateforme européenne de règlement en ligne des litiges a fermé" in cgv
