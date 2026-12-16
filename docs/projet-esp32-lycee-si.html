@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet ESP32 pour le lycée (SI, STI2D, BTS) : piloter un champ magnétique 3 axes | Nanorobot</title>
+<meta name="description" content="Un projet ESP32 complet pour les sciences de l'ingénieur : trois ponts en H, PWM, champ magnétique tournant, commandes série et interface web. Firmware libre, idées d'évaluation.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/projet-esp32-lycee-si.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Projet ESP32 pour le lycée (SI, STI2D, BTS) : piloter un champ magnétique 3 axes | Nanorobot">
+<meta property="og:description" content="Un projet ESP32 complet pour les sciences de l'ingénieur : trois ponts en H, PWM, champ magnétique tournant, commandes série et interface web. Firmware libre, idées d'évaluation.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/projet-esp32-lycee-si.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Un projet ESP32 complet pour les sciences de l'ingénieur", "item": "https://aminechabane.github.io/Nanorobot/projet-esp32-lycee-si.html"}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Un projet ESP32 complet pour les sciences de l'ingénieur</h1><p>Chaîne d'information, chaîne de puissance, commande, mesure : piloter un champ magnétique tournant avec un ESP32 coche toutes les cases d'un projet de SI, de STI2D ou de BTS, pour 130 à 190 € de matériel.</p></div>
+</header>
+<main>
+<h2>Le système</h2>
+<div class="scroll"><table><tr><th>Chaîne</th><th>Composant</th><th>Ce que les élèves étudient</th></tr>
+<tr><td>Acquérir</td><td>capteur à effet Hall SS49E</td><td>étalonnage, conversion analogique-numérique</td></tr>
+<tr><td>Traiter</td><td>ESP32</td><td>génération de sinusoïdes, PWM à 20 kHz, protocole série</td></tr>
+<tr><td>Communiquer</td><td>USB, interface web</td><td>commandes texte, Web Serial depuis Chrome ou Edge</td></tr>
+<tr><td>Distribuer</td><td>3 ponts en H BTS7960</td><td>hacheur, sens du courant, rapport cyclique</td></tr>
+<tr><td>Convertir</td><td>3 paires de bobines de Helmholtz</td><td>loi de Biot-Savart, puissance dissipée, échauffement</td></tr>
+<tr><td>Agir</td><td>robot hélicoïdal aimanté</td><td>couple magnétique, nage à petit Reynolds</td></tr></table></div>
+<h2>Les commandes du firmware</h2>
+<p>Le firmware libre se pilote avec des commandes texte, ce qui le rend lisible par les élèves :</p>
+<div class="scroll"><table><tr><th>Commande</th><th>Effet</th></tr>
+<tr><td>ON / OFF</td><td>active ou coupe le champ tournant</td></tr>
+<tr><td>F 5</td><td>fréquence de rotation en hertz (0,5 à 60)</td></tr>
+<tr><td>B 8</td><td>amplitude du champ en millitesla</td></tr>
+<tr><td>DIR 90 0</td><td>direction du champ (lacet, tangage)</td></tr>
+<tr><td>REV</td><td>inverse le sens de rotation : le robot recule</td></tr>
+<tr><td>HOLD</td><td>champ fixe, le robot s'oriente sans avancer</td></tr>
+<tr><td>SEQ</td><td>programme une suite d'étapes chronométrées</td></tr>
+<tr><td>CALAUTO 0</td><td>étalonne un axe tout seul avec le capteur Hall</td></tr>
+<tr><td>STATUS</td><td>affiche l'état</td></tr></table></div>
+<p>Un bouton d'arrêt d'urgence câblé sur une entrée coupe tout, quel que soit l'état du programme.</p>
+<h2>Idées de séquences de projet</h2>
+<ul>
+<li>Dimensionner les bobines pour un champ donné et vérifier l'échauffement (<a href="bobines-helmholtz-esp32.html">calculateur</a>).</li>
+<li>Mesurer le champ réel et comparer au modèle (<a href="capteur-effet-hall-esp32.html">capteur à effet Hall</a>).</li>
+<li>Programmer une séquence qui fait suivre un parcours au robot.</li>
+<li>Trouver la fréquence de décrochage et modéliser la vitesse.</li>
+<li>Ajouter une caméra et faire guider le robot automatiquement.</li>
+</ul>
+<p>Le code, les plans et la nomenclature sont libres sur <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a>. Plus de 200 tests automatiques vérifient le firmware à chaque modification.</p>
+<div class="cta"><h3>Les 5 autres TP, corrigés et prêts à photocopier</h3>
+<p>Capteur Hall, champ tournant, nage à petit Reynolds, vitesse et décrochage, mission de micro-assemblage. Chaque TP contient la fiche élève, le déroulé, le matériel, le corrigé et une grille d'évaluation. Avec le pack complet, vous recevez aussi le guide de construction du mini-labo.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Pack complet, 59 €</a><a class="btn ghost" href="https://buy.stripe.com/28EeVc9msevc7Sz9Up6g801">Pack enseignant seul, 49 €</a></div>
+<p class="soft" style="font-size:14px">PDF téléchargeable dès le paiement. TVA non applicable. Licence établissement disponible sur la <a href="./#kits">boutique</a>.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
