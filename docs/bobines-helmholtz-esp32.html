@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur de bobines de Helmholtz et pilotage ESP32 | Nanorobot</title>
+<meta name="description" content="Calculez le champ au centre d'une paire de bobines de Helmholtz (spires, courant, rayon), la longueur de fil et la puissance. Câblage ESP32 + BTS7960 pour un champ tournant 3 axes.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Calculateur de bobines de Helmholtz et pilotage ESP32 | Nanorobot">
+<meta property="og:description" content="Calculez le champ au centre d'une paire de bobines de Helmholtz (spires, courant, rayon), la longueur de fil et la puissance. Câblage ESP32 + BTS7960 pour un champ tournant 3 axes.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Calculateur de bobines de Helmholtz", "item": "https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculateur de bobines de Helmholtz", "applicationCategory": "EducationalApplication", "operatingSystem": "Navigateur web", "inLanguage": "fr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Calculateur de bobines de Helmholtz</h1><p>Entrez le nombre de spires, le rayon et le courant : vous obtenez le champ au centre, la longueur de fil et la puissance dissipée. Puis câblez trois paires sur un ESP32 pour créer un champ tournant.</p></div>
+</header>
+<main>
+<div class="box">
+<label for="n">Nombre de spires par bobine (N)</label><input id="n" type="number" value="222" min="1">
+<label for="r">Rayon moyen (mm)</label><input id="r" type="number" value="30" min="1" step="0.5">
+<label for="i">Courant (A)</label><input id="i" type="number" value="1.5" min="0" step="0.1">
+<label for="d">Diamètre du fil émaillé (mm)</label><input id="d" type="number" value="0.8" min="0.1" step="0.05">
+<p>Champ au centre : <output id="b">-</output></p>
+<p class="soft" id="det"></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function calc(){const N=+$('n').value,R=+$('r').value/1000,I=+$('i').value,d=+$('d').value/1000;
+if(!(N>0&&R>0&&d>0)){$('b').textContent='-';return}
+const mu=4e-7*Math.PI,B=Math.pow(0.8,1.5)*mu*N*I/R;
+const L=2*N*2*Math.PI*R,rho=1.72e-8,S=Math.PI*d*d/4,Rw=rho*L/S;
+$('b').textContent=(B*1000).toFixed(2)+' mT';
+$('det').textContent='Soit '+(B*1000/(I||1)).toFixed(2)+' mT/A. Fil pour la paire : '+L.toFixed(1)+' m, résistance '+Rw.toFixed(2)+' Ω, tension '+(Rw*I).toFixed(1)+' V, puissance '+(Rw*I*I).toFixed(1)+' W (cuivre à 20 °C). Espacez les deux bobines de '+(R*1000).toFixed(0)+' mm.';}
+['n','r','i','d'].forEach(k=>$(k).addEventListener('input',calc));calc();
+</script>
+<h2>La formule</h2>
+<p class="formula">B = (4/5)^(3/2) × μ0 × N × I / R</p>
+<p>Avec μ<sub>0</sub> = 4π × 10<sup>-7</sup> T·m/A, N le nombre de spires de chaque bobine, I le courant et R le rayon moyen. Les deux bobines sont coaxiales et espacées d'une distance égale au rayon : c'est cette condition qui rend le champ uniforme au centre (à ±1 % sur environ un cinquième du rayon de part et d'autre).</p>
+<h2>Trois paires pour un champ tournant</h2>
+<p>Pour imbriquer trois paires orthogonales, prenez des rayons de 30, 38 et 46 mm et refaites le calcul pour chacune afin d'obtenir le même champ. En envoyant B<sub>X</sub> = B·cos(2πft) et B<sub>Y</sub> = B·sin(2πft), le champ garde la même norme et tourne : c'est lui qui fait tourner, donc avancer, un robot hélicoïdal aimanté.</p>
+<h2>Câblage ESP32 et ponts en H BTS7960</h2>
+<table><tr><th>Axe</th><th>RPWM</th><th>LPWM</th></tr><tr><td>X</td><td>GPIO 25</td><td>GPIO 26</td></tr><tr><td>Y</td><td>GPIO 27</td><td>GPIO 14</td></tr><tr><td>Z</td><td>GPIO 12</td><td>GPIO 13</td></tr></table>
+<p>R_EN et L_EN des trois modules sur GPIO 33, arrêt d'urgence sur GPIO 32 vers la masse, masse commune. Alimentation 12 V, 10 A. Le firmware ouvert (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) et la nomenclature complète sont sur <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a>.</p>
+<p class="warn"><b>Sécurité.</b> Les bobines chauffent : cycles courts et arrêt d'urgence accessible. Tenez les porteurs de stimulateur cardiaque à distance.</p>
+<div class="cta"><h3>Le guide pas à pas</h3>
+<p>Physique utile, dimensionnement des bobines, bobinage, câblage ESP32 et ponts en H, firmware, impression des robots, calibration et dépannage en 7 cas. 14 chapitres en PDF.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cI7sKaqw2Mu4Gn0jP6g800">Acheter le guide, 24 €</a><a class="btn ghost" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 TP, 59 €</a></div>
+<p class="soft" style="font-size:14px">Téléchargement immédiat après paiement par Stripe. TVA non applicable.</p></div><p>Vous enseignez ? Essayez notre <a href="tp-gratuit.html">TP gratuit sur la superposition des champs</a>.</p>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>

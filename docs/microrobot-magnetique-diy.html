@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabriquer un microrobot magnétique : guide maker (impression 3D, ESP32) | Nanorobot</title>
+<meta name="description" content="Comment fabriquer et piloter un microrobot magnétique : robot hélicoïdal imprimé en résine, aimant, bobines de Helmholtz et ESP32. Matériel de 130 à 190 €, plans libres.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/microrobot-magnetique-diy.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Fabriquer un microrobot magnétique : guide maker (impression 3D, ESP32) | Nanorobot">
+<meta property="og:description" content="Comment fabriquer et piloter un microrobot magnétique : robot hélicoïdal imprimé en résine, aimant, bobines de Helmholtz et ESP32. Matériel de 130 à 190 €, plans libres.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/microrobot-magnetique-diy.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Fabriquer un microrobot magnétique", "item": "https://aminechabane.github.io/Nanorobot/microrobot-magnetique-diy.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Fabriquer un microrobot magnétique", "inLanguage": "fr", "estimatedCost": {"@type": "MonetaryAmount", "currency": "EUR", "value": "190"}, "step": [{"@type": "HowToStep", "position": 1, "text": "Dimensionner et bobiner trois paires de bobines de Helmholtz."}, {"@type": "HowToStep", "position": 2, "text": "Câbler l'ESP32 et les ponts en H, flasher le firmware."}, {"@type": "HowToStep", "position": 3, "text": "Imprimer le robot en résine et coller l'aimant."}, {"@type": "HowToStep", "position": 4, "text": "Remplir une cuve de glycérine."}, {"@type": "HowToStep", "position": 5, "text": "Piloter le champ tournant depuis le navigateur."}, {"@type": "HowToStep", "position": 6, "text": "Calibrer en montant la fréquence jusqu'au décrochage."}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Fabriquer un microrobot magnétique</h1><p>Un robot hélicoïdal de quelques millimètres, imprimé en résine, qui nage dans un liquide quand on fait tourner un champ magnétique autour de lui. Voici le chemin complet, avec des plans libres.</p></div>
+</header>
+<main>
+<h2>Le principe en 30 secondes</h2>
+<p>Le robot porte un petit aimant. Trois paires de bobines créent un champ qui tourne. L'aimant suit le champ, le robot tourne sur lui-même, et sa forme en hélice transforme cette rotation en avancée, comme un tire-bouchon. Pas de pile, pas de fil : on l'active en allumant le champ et on l'arrête en le coupant.</p>
+<h2>Le matériel (130 à 190 €)</h2>
+<table><tr><th>Pièce</th><th>Rôle</th><th>Prix estimé</th></tr>
+<tr><td>Carte ESP32 DevKit</td><td>génère les trois courants</td><td>8 €</td></tr>
+<tr><td>3 ponts en H BTS7960</td><td>alimentent les bobines</td><td>24 €</td></tr>
+<tr><td>6 bobines de fil émaillé 0,8 mm</td><td>3 paires de Helmholtz</td><td>48 € de cuivre</td></tr>
+<tr><td>Alimentation 12 V, 10 A</td><td>puissance</td><td>22 €</td></tr>
+<tr><td>Microscope USB x50 à x200</td><td>observation</td><td>30 €</td></tr>
+<tr><td>Imprimante résine (ou service d'impression)</td><td>robots millimétriques</td><td>selon accès</td></tr></table>
+<p class="soft">Prix indicatifs de décembre 2026, à vérifier chez votre fournisseur.</p>
+<h2>Les étapes</h2>
+<ol>
+<li>Dimensionner et bobiner les trois paires (<a href="bobines-helmholtz-esp32.html">calculateur</a>).</li>
+<li>Câbler l'ESP32 et les ponts en H, flasher le firmware ouvert.</li>
+<li>Imprimer les robots en résine à partir des fichiers STL du dépôt, coller l'aimant.</li>
+<li>Remplir une cuve de glycérine : à cette échelle, l'eau est trop peu visqueuse pour une nage régulière.</li>
+<li>Piloter depuis le navigateur (Chrome ou Edge, câble USB), sans installation.</li>
+<li>Calibrer : monter la fréquence jusqu'au décrochage et noter les vitesses.</li>
+</ol>
+<h2>286 robots dans le catalogue ouvert</h2>
+<p>Le dépôt <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a> contient 286 robots répartis en 14 architectures imprimables (hélices, rouleurs, fourches, essaims), avec leurs fichiers STL, une simulation de nage et plus de 200 tests automatiques. Ce sont des points de départ à confirmer par une première impression.</p>
+<div class="cta"><h3>Le guide pas à pas</h3>
+<p>Physique utile, dimensionnement des bobines, bobinage, câblage ESP32 et ponts en H, firmware, impression des robots, calibration et dépannage en 7 cas. 14 chapitres en PDF.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cI7sKaqw2Mu4Gn0jP6g800">Acheter le guide, 24 €</a><a class="btn ghost" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 TP, 59 €</a></div>
+<p class="soft" style="font-size:14px">Téléchargement immédiat après paiement par Stripe. TVA non applicable.</p></div>
+<p class="warn"><b>Ce n'est pas un dispositif médical.</b> Ces robots sont destinés à l'enseignement, au loisir et à la recherche en laboratoire. Aimants dangereux en cas d'ingestion : 14 ans et plus, sous surveillance.</p>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
