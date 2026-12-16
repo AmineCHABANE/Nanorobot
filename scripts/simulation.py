@@ -122,3 +122,41 @@ def adressage_selectif(p, champ_T=0.002):
                 v_petit=nager(petit, champ_T, f), v_grand=nager(grand, champ_T, f),
                 f_commune=0.7 * min(fp, fg),
                 v_petit_commun=nager(petit, champ_T, 0.7 * min(fp, fg)), v_grand_commun=nager(grand, champ_T, 0.7 * min(fp, fg)))
+
+
+# ---------------------------------------------------------------- adressage sélectif de N robots (v0.4)
+def matrice_vitesses(modeles, champ_T, frequences, duree=None):
+    """V[i][j] = vitesse moyenne du robot i à la fréquence j (m/s). Un seul champ commun à tous."""
+    return [[nager(m, champ_T, f, duree) for f in frequences] for m in modeles]
+
+def frequences_de_commande(modeles, champ_T, f_max=60.0):
+    """Une fréquence par « bande » : sous le décrochage du plus lent, puis entre deux décrochages successifs."""
+    fd = sorted(frequence_decrochage(m, champ_T) for m in modeles)
+    if fd[-1] > f_max:
+        raise ValueError("le robot le plus rapide décroche au-delà de la fréquence max du pilote")
+    bornes = [0.0] + fd
+    return [0.7 * fd[0]] + [math.sqrt(bornes[k] * bornes[k + 1]) * 1.05 for k in range(1, len(fd))]
+
+def _resoudre(V, d):
+    """Élimination de Gauss avec pivot partiel (pas de dépendance externe)."""
+    n = len(d); M = [row[:] + [d[i]] for i, row in enumerate(V)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(M[r][c]))
+        if abs(M[p][c]) < 1e-15: raise ValueError("matrice de vitesses singulière : robots non séparables")
+        M[c], M[p] = M[p], M[c]
+        for r in range(n):
+            if r != c:
+                k = M[r][c] / M[c][c]
+                M[r] = [M[r][j] - k * M[c][j] for j in range(n + 1)]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+def planifier(modeles, champ_T, deplacements, f_max=60.0):
+    """Durées (s) à passer à chaque fréquence pour que le robot i parcoure deplacements[i] (m) le long de l'axe commun.
+    Une durée négative = même fréquence avec le sens de rotation inversé (REV). Renvoie [(f, durée), ...]."""
+    fs = frequences_de_commande(modeles, champ_T, f_max)
+    V = matrice_vitesses(modeles, champ_T, fs)
+    return list(zip(fs, _resoudre(V, deplacements))), V
+
+def executer(modeles, champ_T, plan):
+    """Simule l'exécution d'un plan et renvoie le déplacement de chaque robot (m)."""
+    return [sum(math.copysign(1, t) * nager(m, champ_T, f) * abs(t) for f, t in plan) for m in modeles]

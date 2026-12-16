@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilote microrobots</title>
+<style>
+  :root { --fond: #f6f7f9; --carte: #fff; --texte: #1d232b; --doux: #5d6875; --ligne: #dde2e8;
+          --accent: #1f6feb; --ok: #1a7f37; --stop: #cf222e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #0f1318; --carte: #171c22; --texte: #e6ebf1; --doux: #98a3b0; --ligne: #2a323c; --accent: #4c8dff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--texte); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--ligne); background: var(--carte); position: sticky; top: 0; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  #etat { font-size: 13px; color: var(--doux); }
+  main { display: grid; gap: 16px; padding: 16px 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 1200px; margin: 0 auto; }
+  section { background: var(--carte); border: 1px solid var(--ligne); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 14px; margin: 0 0 12px; color: var(--doux); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .primaire { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stop { background: var(--stop); border-color: var(--stop); color: #fff; font-weight: 700; }
+  .rang { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  label { display: block; font-size: 13px; color: var(--doux); margin: 10px 0 4px; }
+  input[type=range] { width: 100%; }
+  .valeur { font-variant-numeric: tabular-nums; color: var(--texte); font-weight: 600; }
+  #cadran { display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
+  textarea, #console { width: 100%; font: 12.5px/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--fond); color: var(--texte); border: 1px solid var(--ligne); border-radius: 8px; padding: 8px; }
+  textarea { height: 150px; resize: vertical; }
+  #console { height: 220px; overflow: auto; white-space: pre-wrap; margin: 0; }
+  .erreur { color: var(--stop); font-size: 13px; min-height: 1.2em; }
+  .note { font-size: 12.5px; color: var(--doux); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pilote microrobots</h1>
+  <span id="etat">Non connecté</span>
+  <button id="connecter" class="primaire">Connecter l'ESP32</button>
+  <button id="arret" class="stop" disabled>ARRÊT</button>
+</header>
+<main>
+  <section>
+    <h2>Champ</h2>
+    <div class="rang">
+      <button data-cmd="ON">Marche</button>
+      <button data-cmd="OFF">Arrêt</button>
+      <button data-cmd="REV">Marche arrière</button>
+      <button data-cmd="HOLD">Maintien</button>
+      <button data-cmd="STATUS">État</button>
+    </div>
+    <label>Fréquence : <span class="valeur" id="vF">5.0</span> Hz</label>
+    <input id="F" type="range" min="0.5" max="60" step="0.5" value="5">
+    <label>Champ : <span class="valeur" id="vB">5.0</span> mT</label>
+    <input id="B" type="range" min="0" max="12" step="0.1" value="5">
+  </section>
+  <section>
+    <h2>Direction</h2>
+    <canvas id="cadran" width="220" height="220" aria-label="Cliquer pour choisir la direction de nage"></canvas>
+    <label>Lacet : <span class="valeur" id="vL">0</span>° · Tangage : <span class="valeur" id="vT">0</span>°</label>
+    <input id="T" type="range" min="-90" max="90" step="5" value="0">
+    <p class="note">Cliquez sur le cadran pour orienter la nage dans le plan, le curseur règle la montée ou la descente.</p>
+  </section>
+  <section>
+    <h2>Séquence et essaim</h2>
+    <textarea id="seq" spellcheck="false" placeholder="Collez ici la sortie de scripts/essaim.py, par exemple :&#10;SEQ CLEAR&#10;SEQ ADD 0 0 9.20 2 4663&#10;SEQ RUN"></textarea>
+    <div class="erreur" id="seqErreur"></div>
+    <div class="rang">
+      <button id="seqEnvoyer">Vérifier et lancer</button>
+      <button data-cmd="SEQ LIST">Lister</button>
+      <button data-cmd="SEQ CLEAR">Effacer</button>
+    </div>
+  </section>
+  <section>
+    <h2>Calibration</h2>
+    <p class="note">Coupez le champ, placez le capteur Hall au centre, orienté selon l'axe à calibrer.</p>
+    <div class="rang">
+      <button data-cmd="CALAUTO 0">Axe X</button>
+      <button data-cmd="CALAUTO 1">Axe Y</button>
+      <button data-cmd="CALAUTO 2">Axe Z</button>
+    </div>
+    <h2 style="margin-top:16px">Console</h2>
+    <pre id="console"></pre>
+  </section>
+</main>
+<script src="protocole.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let port = null, ecrivain = null, lacet = 0;
+
+function journal(t) { const c = $("console"); c.textContent += t + "\n"; c.scrollTop = c.scrollHeight; }
+function connecte(v) {
+  document.querySelectorAll("main button, #arret").forEach(b => b.disabled = !v);
+  $("etat").textContent = v ? "Connecté" : "Non connecté";
+  $("connecter").textContent = v ? "Déconnecter" : "Connecter l'ESP32";
+}
+async function envoyer(cmd) {
+  if (!ecrivain) return;
+  journal("> " + cmd);
+  await ecrivain.write(new TextEncoder().encode(cmd + "\n"));
+}
+async function lire() {
+  const lecteur = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+  let tampon = "";
+  try {
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      tampon += value;
+      let i;
+      while ((i = tampon.indexOf("\n")) >= 0) { journal(tampon.slice(0, i).trim()); tampon = tampon.slice(i + 1); }
+    }
+  } catch (e) { journal("! " + e.message); }
+}
+$("connecter").onclick = async () => {
+  if (!("serial" in navigator)) { journal("! Ce navigateur ne gère pas le port série. Utilisez Chrome ou Edge."); return; }
+  if (port) { await envoyer("OFF"); location.reload(); return; }
+  port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  ecrivain = port.writable.getWriter();
+  connecte(true); lire();
+  await envoyer("STATUS");
+};
+$("arret").onclick = () => envoyer("OFF");
+document.addEventListener("keydown", e => { if (e.key === "Escape") envoyer("OFF"); });
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => envoyer(b.dataset.cmd));
+
+let minuteur = {};
+function differer(cle, fn) { clearTimeout(minuteur[cle]); minuteur[cle] = setTimeout(fn, 120); }
+$("F").oninput = e => { $("vF").textContent = (+e.target.value).toFixed(1); differer("F", () => envoyer(cmdFrequence(e.target.value))); };
+$("B").oninput = e => { $("vB").textContent = (+e.target.value).toFixed(1); differer("B", () => envoyer(cmdChamp(e.target.value))); };
+$("T").oninput = e => { $("vT").textContent = e.target.value; differer("D", () => envoyer(cmdDirection(lacet, $("T").value))); };
+
+const cv = $("cadran"), ctx = cv.getContext("2d");
+function dessiner() {
+  const c = 110, r = 95, couleur = getComputedStyle(document.body).getPropertyValue("--texte");
+  ctx.clearRect(0, 0, 220, 220);
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--ligne"); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.stroke();
+  const a = lacet * Math.PI / 180, x = c + r * 0.8 * Math.cos(a), y = c - r * 0.8 * Math.sin(a);
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--accent"); ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = couleur; ctx.font = "12px system-ui"; ctx.textAlign = "center";
+  ctx.fillText("0°", c + r + 0, c + 4 - 0); ctx.fillText("90°", c, 12); ctx.fillText("180°", 14, c + 4); ctx.fillText("270°", c, 216);
+}
+cv.onpointerdown = e => {
+  const b = cv.getBoundingClientRect();
+  lacet = Math.round(angleDepuisClic(e.clientX - b.left, e.clientY - b.top, b.width / 2, b.height / 2));
+  $("vL").textContent = lacet; dessiner(); envoyer(cmdDirection(lacet, $("T").value));
+};
+dessiner();
+
+$("seqEnvoyer").onclick = async () => {
+  const r = validerSequence($("seq").value);
+  $("seqErreur").textContent = r.erreurs.join(" · ");
+  if (r.erreurs.length || !r.lignes.length) return;
+  for (const l of r.lignes) await envoyer(l);
+  if (!r.lignes.includes("SEQ RUN")) await envoyer("SEQ RUN");
+  journal(`# séquence de ${(r.dureeMs / 1000).toFixed(1)} s lancée`);
+};
+connecte(false); $("connecter").disabled = false;
+</script>
+</body>
+</html>

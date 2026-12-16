@@ -13,6 +13,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-tests.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: python -m pytest -q tests
 
   firmware-esp32:

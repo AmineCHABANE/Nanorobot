@@ -1,0 +1,37 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const P = require("./protocole.js");
+
+test("commandes bornées aux limites du firmware", () => {
+  assert.strictEqual(P.cmdFrequence(1000), "F 60.00");
+  assert.strictEqual(P.cmdFrequence(0), "F 0.50");
+  assert.strictEqual(P.cmdChamp(50), "B 12.00");
+  assert.strictEqual(P.cmdDirection(-90, 120), "DIR 270.0 90.0");
+});
+
+test("angle du cadran : droite 0°, haut 90°, gauche 180°", () => {
+  assert.strictEqual(Math.round(P.angleDepuisClic(110, 50, 50, 50)), 0);
+  assert.strictEqual(Math.round(P.angleDepuisClic(50, 0, 50, 50)), 90);
+  assert.strictEqual(Math.round(P.angleDepuisClic(0, 50, 50, 50)), 180);
+});
+
+test("séquence produite par essaim.py acceptée", () => {
+  const r = P.validerSequence("SEQ CLEAR\nSEQ ADD 0 0 9.20 2 4663\nSEQ ADD 0 0 -20.08 2 4441\nSEQ ADD 0 0 41.80 2 1680\nSEQ RUN\n# fin");
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.strictEqual(r.lignes.length, 5);
+  assert.strictEqual(r.dureeMs, 4663 + 4441 + 1680);
+});
+
+test("séquences dangereuses ou mal formées refusées", () => {
+  assert.ok(P.validerSequence("SEQ ADD 0 0 100 2 1000").erreurs.length);
+  assert.ok(P.validerSequence("SEQ ADD 0 0 10 20 1000").erreurs.length);
+  assert.ok(P.validerSequence("SEQ ADD 0 0 10 2 700000").erreurs.length);
+  assert.ok(P.validerSequence("ON").erreurs.length);
+  assert.ok(P.validerSequence("SEQ ADD 0 0 dix 2 1000").erreurs.length);
+});
+
+test("lecture de la ligne STATUS du firmware", () => {
+  const s = P.lireStatus("mode=TOURNANT f=10.00Hz B=5.00mT dir=(90.0,0.0) sens=-1 cal=(13.00,13.00,13.00)");
+  assert.deepStrictEqual(s, { mode: "TOURNANT", f: 10, b: 5, lacet: 90, tangage: 0, sens: -1 });
+});

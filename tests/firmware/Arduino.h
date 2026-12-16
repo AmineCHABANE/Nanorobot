@@ -24,6 +24,9 @@ namespace sim {
   inline std::map<int, uint32_t> duty;
   inline std::deque<char> rx;
   inline std::string tx;
+  inline int axe_capteur = 0;                  // axe selon lequel le capteur Hall est orienté
+  inline double vraie_calib[3] = {11.0, 12.5, 9.0};   // mT réels à 100 %, inconnus du firmware
+  inline int rpwm[3] = {25, 27, 12}, lpwm[3] = {26, 14, 13};
 }
 inline uint32_t micros() { return sim::us; }
 inline uint32_t millis() { return sim::us / 1000; }
@@ -32,6 +35,14 @@ inline void digitalWrite(int p, int v) { sim::sorties[p] = v; }
 inline int digitalRead(int p) { return sim::entrees.count(p) ? sim::entrees[p] : HIGH; }
 inline bool ledcAttach(int p, uint32_t, uint8_t) { sim::duty[p] = 0; return true; }
 inline bool ledcWrite(int p, uint32_t d) { sim::duty[p] = d; return true; }
+inline void delay(uint32_t ms) { sim::us += ms * 1000; }
+inline uint32_t analogReadMilliVolts(int) {   // SS49E : 1650 mV au repos, 18 mV/mT, petit bruit
+  int a = sim::axe_capteur;
+  double b = ((double)sim::duty[sim::rpwm[a]] - (double)sim::duty[sim::lpwm[a]]) / 1023.0 * sim::vraie_calib[a];
+  if (sim::sorties[33] != 1) b = 0;
+  static int k = 0; k++;
+  return (uint32_t)(1650 + 18.0 * b + ((k * 7) % 5 - 2));
+}
 
 class String {
  public:

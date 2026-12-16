@@ -11,4 +11,6 @@ Guide complet (sources 2026, comparaison des méthodes) : https://claude.ai/arti
 7. Libération dans de l'eau + 0,1 % Tween 20.
 8. Test sous bobines : `B 5`, `F 1`, `ON`, puis monter de 1 Hz en 1 Hz et noter la fréquence de décrochage.
 
+9. Recaler la simulation : noter « fréquence;vitesse » dans un CSV puis `python3 scripts/recalage.py mesures.csv --robot FAB-07-NAG-M --champ 5`.
+
 Les valeurs non sourcées sont des points de départ à confirmer par la matrice de dose.

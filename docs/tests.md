@@ -1,6 +1,6 @@
 # Tests et validation
 
-`python -m pytest -q tests` lance plus de 200 tests (environ une minute). Ils tournent aussi à chaque push grâce à GitHub Actions.
+`python -m pytest -q tests` lance plus de 230 tests (environ une minute). Ils tournent aussi à chaque push grâce à GitHub Actions.
 
 ## Ce qui est vérifié
 
@@ -19,6 +19,10 @@
 | Firmware (ESP32) | Compilation pour la vraie carte | Prêt à téléverser |
 | Nouveaux robots (v0.3) | Foreuse avance/recule, pelleteuse bascule, agitateur dépasse 20 Hz, sphère et culbuteur millimétrique à bas Reynolds, duo : fenêtre de fréquence où le petit va 3 fois plus vite que le grand | Chaque nouveau robot fait ce qu'il promet |
 | Pilote automatique | Détection précise malgré bruit et poussières, arrivée à la cible en boucle fermée, un seul démarrage, coupure si le robot est perdu | Pilotage sûr sans intervention |
+| Essaims (v0.4) | Trio et quatuor : 5 jeux de cibles aléatoires atteints à 1 % près, un robot bouge seul quand on le demande, robots identiques détectés comme non séparables, séquences générées conformes au firmware | Contrôle indépendant prouvé en simulation |
+| Firmware (v0.4) | SEQ : étapes, durées, sens, fin automatique, interruption par l'arrêt d'urgence, refus au-delà de 10 min ; CALAUTO : retrouve des bobines inégales (11 / 12,5 / 9 mT), refus si champ actif, capteur absent détecté | Sûreté des nouvelles commandes |
+| Interface web | Bornes des commandes, cadran, validation des séquences, lecture de STATUS (Node) | L'interface n'envoie rien de dangereux |
+| Recalage | Retrouve une efficacité magnétique de 8 % à 10 % près malgré 5 % de bruit | Outil fiable avant les premières mesures |
 | Catalogue | 225 robots uniques, 19 domaines, avertissement éthique sur la santé, un STL par robot imprimable | Cohérence |
 
 ## Défauts trouvés et corrigés grâce aux tests (v0.2)
