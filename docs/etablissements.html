@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander pour un établissement : devis, licence, facture | Nanorobot</title>
+<meta name="description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 149 €, TVA non applicable.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/etablissements.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Commander pour un établissement : devis, licence, facture | Nanorobot">
+<meta property="og:description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 149 €, TVA non applicable.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/etablissements.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Commander pour un établissement", "item": "https://aminechabane.github.io/Nanorobot/etablissements.html"}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Commander pour un établissement</h1><p>Générez un devis en une minute pour votre gestionnaire, puis réglez par carte : la facture est établie au nom de l'établissement. Aucune TVA à récupérer.</p></div>
+</header>
+<main>
+<h2>Quelle offre choisir ?</h2>
+<div class="scroll"><table><tr><th>Besoin</th><th>Offre</th><th>Prix</th></tr>
+<tr><td>Un enseignant, ses propres classes</td><td>Pack enseignant (6 TP)</td><td>49 €</td></tr>
+<tr><td>Un enseignant qui construit aussi le mini-labo</td><td>Pack complet (guide + 6 TP)</td><td>59 €</td></tr>
+<tr><td>Toute l'équipe, reproduction dans l'établissement</td><td>Licence établissement</td><td>149 €</td></tr></table></div>
+<p class="soft">TVA non applicable, art. 293 B du CGI : le prix affiché est le prix payé.</p>
+<h2>Générer un devis</h2>
+<div class="box noprint">
+<label for="et">Nom de l'établissement</label><input id="et" style="width:100%" placeholder="Lycée ...">
+<label for="ad">Adresse</label><input id="ad" style="width:100%" placeholder="Rue, code postal, ville">
+<label for="ct">Demandeur</label><input id="ct" style="width:100%" placeholder="Nom, discipline">
+<label for="of">Offre</label>
+<select id="of" style="font:inherit;padding:8px;border-radius:6px"><option value="Licence établissement : pack complet (guide + 6 TP), reproduction dans tout l'établissement|149">Licence établissement, 149 €</option><option value="Pack complet : guide de construction + pack enseignant 6 TP, licence individuelle|59">Pack complet, 59 €</option><option value="Pack enseignant : 6 TP corrigés, licence individuelle|49">Pack enseignant, 49 €</option></select>
+<div class="row"><button class="btn" id="go" type="button">Imprimer ou enregistrer le devis en PDF</button></div>
+</div>
+<div id="devis" class="box">
+<h3 style="margin-top:0">Devis <span id="num"></span></h3>
+<p><b>Émetteur</b> : Nanorobot, Amine Chabane, entrepreneur individuel<span id="siret"></span><br>Contenus numériques, <a href="./">aminechabane.github.io/Nanorobot</a></p>
+<p><b>Client</b> : <span id="cli">(nom de l'établissement)</span><br><span id="cad"></span><br><span id="cct"></span></p>
+<p><b>Date</b> : <span id="dt"></span> · <b>Validité</b> : 30 jours</p>
+<table><tr><th>Désignation</th><th>Qté</th><th>Prix</th></tr><tr><td id="lib"></td><td>1</td><td id="px"></td></tr>
+<tr><td><b>Total net à payer</b></td><td></td><td><b id="tot"></b></td></tr></table>
+<p style="font-size:14px">TVA non applicable, art. 293 B du CGI. Livraison immédiate par téléchargement après paiement. Paiement par carte bancaire (carte achat acceptée) sur la page sécurisée Stripe indiquée sur la boutique ; une facture au nom de l'établissement est émise automatiquement. Conditions générales de vente : aminechabane.github.io/Nanorobot/cgv.html</p>
+</div>
+<style>@media print{header,footer,.noprint,.cta,h2,.scroll,.soft,main>p{display:none!important}#devis{background:none}}</style>
+<script>
+const q=id=>document.getElementById(id);const SIRET="";
+const d=new Date();q('dt').textContent=d.toLocaleDateString('fr-FR');
+q('num').textContent='D-'+d.toISOString().slice(0,10).replace(/-/g,'')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+if(SIRET)q('siret').textContent=', SIRET '+SIRET;
+function maj(){const [l,p]=q('of').value.split('|');q('lib').textContent=l;q('px').textContent=p+',00 €';q('tot').textContent=p+',00 €';
+q('cli').textContent=q('et').value||'(nom de l\'établissement)';q('cad').textContent=q('ad').value;q('cct').textContent=q('ct').value?'Demandé par '+q('ct').value:'';}
+['et','ad','ct','of'].forEach(k=>q(k).addEventListener('input',maj));maj();q('go').onclick=()=>window.print();
+</script>
+<h2>Ensuite</h2>
+<ol><li>Faites valider le devis par votre gestionnaire.</li>
+<li>Réglez par carte (y compris carte achat) : saisissez le nom de l'établissement au paiement, il figurera sur la facture.</li>
+<li>Téléchargez les PDF dès la confirmation et partagez-les avec votre équipe selon la licence.</li></ol>
+<div class="cta"><h3>Licence établissement</h3><p>Pack complet pour toute l'équipe, reproduction autorisée dans tout l'établissement, facture au nom de l'établissement.</p><div class="row"><a class="btn" href="https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803">Acheter la licence, 149 €</a><a class="btn ghost" href="tp-gratuit.html">Voir le TP gratuit</a></div></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
