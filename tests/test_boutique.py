@@ -67,3 +67,8 @@ def test_mentions_obligatoires():
     assert "L221-28" in cgv
     assert "Hébergeur" in cgv
     assert "plateforme européenne de règlement en ligne des litiges a fermé" in cgv
+
+
+def test_contact_email_publie():
+    for page in ("cgv.html", "index.html", "etablissements.html"):
+        assert "chabane.amine7@icloud.com" in _texte(DOCS / page), page
