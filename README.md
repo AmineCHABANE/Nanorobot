@@ -2,7 +2,7 @@
 
 **[Boutique : guides PDF et 6 TP corrigés](https://aminechabane.github.io/Nanorobot/)** · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
 
-Un catalogue de 286 microrobots (14 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.4 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
+Un catalogue de 300 microrobots (15 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.5 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
@@ -10,7 +10,7 @@ Un catalogue de 286 microrobots (14 architectures imprimables) pour 19 domaines 
 ## Démarrer
 
 ```bash
-python3 scripts/catalogue.py --stl build/stl      # 286 robots, 271 fichiers STL
+python3 scripts/catalogue.py --stl build/stl      # 300 robots, 285 fichiers STL
 python3 scripts/helice.py helice.stl --longueur 150 --tours 4   # un robot sur mesure
 python3 controle/calcul/bobines_helmholtz.py --champ 10 --rayon 30
 ```
@@ -21,13 +21,14 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 
 | Dossier | Contenu |
 | --- | --- |
-| [`catalogue/`](catalogue/README.md) | Les 286 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
-| `scripts/formes.py` | Quatorze architectures paramétriques (tableau ci-dessous) |
+| [`catalogue/`](catalogue/README.md) | Les 300 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
+| `scripts/formes.py` | Quinze architectures paramétriques (tableau ci-dessous) |
 | `scripts/essaim.py` | Calcule la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa propre cible |
 | `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
 | [`controle/web/pilote.html`](controle/web/pilote.html) | Interface de pilotage dans le navigateur (Chrome ou Edge, câble USB), sans installation |
 | `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible |
 | [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
+| [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Versions, comment ajouter un robot |
 | `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
 | `tests/` | Plus de 200 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
@@ -39,7 +40,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | [`docs/surete.md`](docs/surete.md) | Règles de sûreté |
 | [`docs/modele-economique.md`](docs/modele-economique.md) | Kits, formations et services |
 
-## Les quatorze architectures
+## Les quinze architectures
 
 | Code | Architecture | Taille | Fabrication | Pilotage |
 | --- | --- | --- | --- | --- |
@@ -57,15 +58,17 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | DUO | Duo à adressage sélectif | 2 robots | Deux photons + Ni/Ti | Une fréquence fait nager l'un sans l'autre |
 | TRI | Trio à trajectoires indépendantes | 3 robots | Deux photons + Ni/Ti | 3 fréquences enchaînées : chaque robot va à sa cible |
 | QUA | Quatuor à trajectoires indépendantes | 4 robots | Deux photons + Ni/Ti | 4 fréquences enchaînées |
+| NAF | Nageur biodégradable | 60 à 200 µm | Deux photons + fer, sans titane | Champ tournant, puis se dissout |
 
 Deux architectures non imprimables sont aussi décrites dans le catalogue : l'origami ADN (ADN) et le disque optique poussé par la lumière (OPT).
 
 ## Piloter
 
 - **Navigateur** : ouvrir `controle/web/pilote.html` dans Chrome ou Edge, brancher l'ESP32 en USB, cliquer sur « Connecter ». Échap ou le bouton rouge coupent le champ.
-- **Essaim** : `python3 scripts/essaim.py QUA 100 -200 300 -400` puis coller le résultat dans l'onglet Séquence.
+- **Essaim** : `python3 scripts/essaim.py QUA 100 -200 300 -400` (ou `TRI --2d x1 y1 x2 y2 x3 y3` pour des cibles en 2D) puis coller le résultat dans l'onglet Séquence.
+- **Caméra** : `pilote_auto.py --rotation-camera 90 --helice-gauche` si l'image est tournée par rapport aux bobines ou si le robot part à l'envers.
 - **Calibration** : capteur Hall SS49E sur GPIO 34, commande `CALAUTO 0`, `1` puis `2`.
-- **Commandes du firmware** : `ON`, `OFF`, `F`, `B`, `DIR`, `REV`, `HOLD`, `CAL`, `CALAUTO`, `SEQ ADD/RUN/LIST/CLEAR`, `STATUS`.
+- **Commandes du firmware** : `ON`, `OFF`, `F`, `B`, `DIR`, `REV`, `SENS`, `HOLD`, `CAL`, `CALAUTO`, `SEQ ADD/RUN/LIST/CLEAR`, `STATUS`.
 
 ## Activation et désactivation
 

@@ -24,10 +24,55 @@ def detecter(image, seuil=None, aire_min=20):
     proche = (np.abs(xs - mx) < 4 * xs.std() + 3) & (np.abs(ys - my) < 4 * ys.std() + 3)
     return float(xs[proche].mean()), float(ys[proche].mean())
 
+def detecter_tous(image, seuil=None, aire_min=20):
+    """Toutes les taches sombres : [(x, y, aire)], triées de la plus petite à la plus grande.
+    Étiquetage en composantes connexes (8 voisins) sans dépendance autre que numpy."""
+    img = np.asarray(image, dtype=float)
+    if seuil is None:
+        med = np.median(img); mad = np.median(np.abs(img - med)) * 1.4826
+        seuil = med - max(6 * mad, 25)
+    masque = img < seuil
+    vu = np.zeros_like(masque)
+    h, w = masque.shape
+    taches = []
+    for y0, x0 in zip(*np.nonzero(masque)):
+        if vu[y0, x0]:
+            continue
+        pile, xs, ys = [(y0, x0)], [], []
+        vu[y0, x0] = True
+        while pile:
+            y, x = pile.pop(); xs.append(x); ys.append(y)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w and masque[yy, xx] and not vu[yy, xx]:
+                        vu[yy, xx] = True; pile.append((yy, xx))
+        if len(xs) >= aire_min:
+            taches.append((float(np.mean(xs)), float(np.mean(ys)), len(xs)))
+    return sorted(taches, key=lambda t: t[2])
+
+def suivre(precedents, taches, saut_max=40.0):
+    """Associe chaque robot suivi à la tache la plus proche (identité conservée d'une image à l'autre).
+    precedents : {nom: (x, y)}. Renvoie {nom: (x, y) ou None si perdu}."""
+    libres = list(taches); res = {}
+    for nom, (px, py) in precedents.items():
+        if not libres:
+            res[nom] = None; continue
+        t = min(libres, key=lambda t: math.hypot(t[0] - px, t[1] - py))
+        if math.hypot(t[0] - px, t[1] - py) > saut_max:
+            res[nom] = None
+        else:
+            res[nom] = (t[0], t[1]); libres.remove(t)
+    return res
+
 class Regulateur:
     """Calcule la commande à envoyer à chaque image."""
-    def __init__(self, cible, rayon_arrivee=8.0, f_croisiere=20.0, f_approche=5.0, distance_lente=60.0):
+    def __init__(self, cible, rayon_arrivee=8.0, f_croisiere=20.0, f_approche=5.0, distance_lente=60.0,
+                 rotation_camera=0.0, sens_helice=1):
+        """rotation_camera : angle (degrés) de l'axe x de l'image par rapport à l'axe X des bobines.
+        sens_helice : 1 pour une hélice droite, -1 si le robot part à l'envers (hélice gauche)."""
         self.cible = cible; self.rayon = rayon_arrivee
+        self.rotation = rotation_camera; self.sens = sens_helice
         self.fc, self.fa, self.dl = f_croisiere, f_approche, distance_lente
         self.actif = False; self.derniere = None
 
@@ -38,11 +83,11 @@ class Regulateur:
         dist = math.hypot(dx, dy)
         if dist < self.rayon:
             return self._envoyer(["OFF"], "OFF")
-        angle = math.degrees(math.atan2(-dy, dx))          # repère image : y vers le bas
+        angle = (math.degrees(math.atan2(-dy, dx)) + self.rotation) % 360   # repère image : y vers le bas
         f = self.fa if dist < self.dl else self.fc
         cmds = [f"DIR {angle:.0f} 0", f"F {f:g}"]
         if not self.actif:
-            cmds.append("ON")
+            cmds = [f"SENS {self.sens}"] + cmds + ["ON"]
         return self._envoyer(cmds, "ON")
 
     def _envoyer(self, cmds, etat):
@@ -56,11 +101,13 @@ def main():
     ap.add_argument("--port", required=True); ap.add_argument("--camera", type=int, default=0)
     ap.add_argument("--cible", type=float, nargs=2, required=True, metavar=("X", "Y"))
     ap.add_argument("--champ", type=float, default=5.0)
+    ap.add_argument("--rotation-camera", type=float, default=0.0, help="degrés entre l'image et les bobines")
+    ap.add_argument("--helice-gauche", action="store_true", help="si le robot part à l'envers")
     a = ap.parse_args()
     import cv2, serial
     ser = serial.Serial(a.port, 115200, timeout=0.1); time.sleep(2)
     ser.write(f"B {a.champ}\n".encode())
-    cam = cv2.VideoCapture(a.camera); reg = Regulateur(tuple(a.cible))
+    cam = cv2.VideoCapture(a.camera); reg = Regulateur(tuple(a.cible), rotation_camera=a.rotation_camera, sens_helice=-1 if a.helice_gauche else 1)
     try:
         while True:
             ok, img = cam.read()

@@ -10,6 +10,7 @@
 //    B <mT>             amplitude du champ, 0 à BMAX_mT
 //    DIR <lacet> <tangage>  direction de nage en degrés
 //    REV                inverse le sens de rotation (le robot recule)
+//    SENS <1|-1>        fixe le sens absolu (utile au pilote automatique ; -1 si l'hélice est gauche)
 //    HOLD               champ fixe : le robot s'aligne et s'immobilise
 //    CAL <x> <y> <z>    mT obtenus à 100 % de rapport cyclique sur chaque axe
 //    STATUS             affiche l'état
@@ -180,6 +181,7 @@ void traiter(String l) {
   else if (s == "OFF")    { couper("commande"); }
   else if (s == "HOLD")   { activer(FIXE); Serial.println("HOLD"); }
   else if (s == "REV")    { sens = -sens; Serial.printf("sens=%d\n", sens); }
+  else if (s == "SENS" && k >= 2 && (a == 1 || a == -1)) { sens = (int)a; Serial.printf("sens=%d\n", sens); }
   else if (s == "F" && k >= 2)   { freqHz = constrain(a, 0.5f, 60.0f); Serial.printf("f=%.2f\n", freqHz); }
   else if (s == "B" && k >= 2)   { amplitude_mT = constrain(a, 0.0f, BMAX_mT); Serial.printf("B=%.2f\n", amplitude_mT); }
   else if (s == "DIR" && k >= 3) { lacet = a; tangage = constrain(b, -90.0f, 90.0f); calculerBase(); Serial.println("DIR ok"); }

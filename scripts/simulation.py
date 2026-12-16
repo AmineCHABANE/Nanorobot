@@ -12,6 +12,11 @@ from dataclasses import dataclass
 
 G = 9.81
 MS_NI = 4.85e5          # A/m
+MATERIAUX = {          # aimantation à saturation (A/m) des revêtements magnétiques
+    "Ni": 4.85e5,      # stable, toxique sans couche de titane
+    "Fe": 1.71e6,      # biodégradable par corrosion, 3,5 fois plus aimanté
+    "Co": 1.40e6,      # très aimanté, toxique
+}
 BR_NDFEB = 1.3          # T, aimantation rémanente d'un aimant N42
 MU0 = 4e-7 * math.pi
 RHO_RESINE = 1200.0     # kg/m³, IP-S polymérisée (approximation)
@@ -37,7 +42,7 @@ class ModeleHelice:
     longueur: float  # m
 
 def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, efficacite_moment=0.05, unite=1e-6,
-                  aimant=None, charge_d=0.0):
+                  aimant=None, charge_d=0.0, materiau="Ni"):
     """charge_d : diamètre d'une charge ou d'un outil porté en bout d'axe (cage, fourche), traité comme une sphère."""
     mu = liquide.viscosite
     R = (D - d) / 2 * unite; a = d / 2 * unite
@@ -63,7 +68,7 @@ def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, e
         At += 6 * math.pi * mu * (va * 3 / (4 * math.pi)) ** (1 / 3)
         Dt += 8 * math.pi * mu * (va * 3 / (4 * math.pi))
     else:
-        m = MS_NI * Lf * math.pi * a * ep_ni_nm * 1e-9 * efficacite_moment
+        m = MATERIAUX[materiau] * Lf * math.pi * a * ep_ni_nm * 1e-9 * efficacite_moment
     return ModeleHelice(A + At, B, Dr + Dt - B * B / (A + At), m, vol, L * unite)
 
 def frequence_decrochage(mod: ModeleHelice, champ_T):
@@ -160,3 +165,19 @@ def planifier(modeles, champ_T, deplacements, f_max=60.0):
 def executer(modeles, champ_T, plan):
     """Simule l'exécution d'un plan et renvoie le déplacement de chaque robot (m)."""
     return [sum(math.copysign(1, t) * nager(m, champ_T, f) * abs(t) for f, t in plan) for m in modeles]
+
+
+def planifier_2d(modeles, champ_T, cibles_xy, f_max=60.0):
+    """Cibles en 2D : un plan le long de x (DIR 0) puis un plan le long de y (DIR 90).
+    Renvoie [(lacet_deg, f, durée), ...]."""
+    px, _ = planifier(modeles, champ_T, [c[0] for c in cibles_xy], f_max)
+    py, _ = planifier(modeles, champ_T, [c[1] for c in cibles_xy], f_max)
+    return [(0.0, f, t) for f, t in px] + [(90.0, f, t) for f, t in py]
+
+def executer_2d(modeles, champ_T, plan):
+    pos = [[0.0, 0.0] for _ in modeles]
+    for lacet, f, t in plan:
+        axe = 0 if lacet == 0 else 1
+        for i, m in enumerate(modeles):
+            pos[i][axe] += math.copysign(1, t) * nager(m, champ_T, f) * abs(t)
+    return pos

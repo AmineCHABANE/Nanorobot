@@ -1,6 +1,6 @@
 # Tests et validation
 
-`python -m pytest -q tests` lance plus de 230 tests (environ une minute). Ils tournent aussi à chaque push grâce à GitHub Actions.
+`python -m pytest -q tests` lance plus de 290 tests (environ une minute). Ils tournent aussi à chaque push grâce à GitHub Actions.
 
 ## Ce qui est vérifié
 
@@ -23,6 +23,8 @@
 | Firmware (v0.4) | SEQ : étapes, durées, sens, fin automatique, interruption par l'arrêt d'urgence, refus au-delà de 10 min ; CALAUTO : retrouve des bobines inégales (11 / 12,5 / 9 mT), refus si champ actif, capteur absent détecté | Sûreté des nouvelles commandes |
 | Interface web | Bornes des commandes, cadran, validation des séquences, lecture de STATUS (Node) | L'interface n'envoie rien de dangereux |
 | Recalage | Retrouve une efficacité magnétique de 8 % à 10 % près malgré 5 % de bruit | Outil fiable avant les premières mesures |
+| Robustesse (v0.5) | 60 robots aux paramètres tirés au hasard (60 à 160 % des tailles) : toujours fermés et d'un seul tenant | Un utilisateur peut modifier les tailles sans casser le robot |
+| Essaim 2D, matériaux, suivi (v0.5) | Cibles 2D aléatoires atteintes à 3 µm près ; fer 3,5 fois plus aimanté que le nickel ; trois robots détectés et identifiés par leur taille, identités conservées quand deux robots se croisent | Nouvelles fonctions fiables |
 | Catalogue | 225 robots uniques, 19 domaines, avertissement éthique sur la santé, un STL par robot imprimable | Cohérence |
 
 ## Défauts trouvés et corrigés grâce aux tests (v0.2)
@@ -37,6 +39,12 @@
 
 6. **Pelleteuse L trop grande** pour le champ d'écriture de 500 µm : réduite à 340 µm.
 7. **Seuil de détection** : un seuil statistique détectait du bruit sur une image vide ; remplacé par un seuil robuste (médiane).
+
+## Défauts trouvés en v0.5
+
+8. **Robots cassés pour un nombre de tours non entier** (20 cas sur 168 tirages) : jonctions qui ne faisaient que se toucher. Corrigé par des soudures sphériques.
+9. **Hélice du millirobot hors du socle** pour certaines tailles : reliée maintenant par l'axe.
+10. **Pilote automatique** : supposait la caméra alignée sur les bobines et une hélice droite.
 
 ## Limites
 

@@ -1,7 +1,7 @@
 """Le recalage doit retrouver les vrais paramètres à partir de mesures bruitées."""
 import math, random
 import simulation as S
-from recalage import recaler, vitesses_depuis_traces, ajuster, vitesse_modele
+from recalage import recaler, vitesses_depuis_traces, vitesse_modele
 
 P = (100, 30, 6, 3, 20, 6)
 

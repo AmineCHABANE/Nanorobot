@@ -58,6 +58,9 @@ ARCH = {
              pilotage="Champ 2 mT, 4 fréquences enchaînées (SEQ) : chaque robot atteint sa propre cible",
              fabrication="Deux photons (IP-S, 25x) + Ni / Ti, quatre tailles sur un même lot",
              tailles={"M": (30, 60, 15, 3, 3, 12, 4, 100, 30, 6, 3, 20, 6, 200, 50, 8, 4, 36, 8, 300, 70, 10, 4, 50, 10)}, pieces=4),
+ "NAF": dict(nom="Nageur biodégradable (fer)", forme=F.nageur, unite="µm", pilotage="Champ magnétique tournant 5-10 mT, 1-60 Hz",
+             fabrication="Deux photons (IP-S ou résine biodégradable) + fer 150 nm sans titane : se corrode et disparaît (durée à mesurer)",
+             tailles={"S": (60, 15, 3, 3, 12, 4), "M": (100, 30, 6, 3, 20, 6), "L": (200, 50, 8, 4, 36, 8)}, materiau="Fe"),
  "ADN": dict(nom="Nanorobot origami ADN", forme=None, unite="nm", pilotage="Clé moléculaire (aptamère), lumière, pH",
              fabrication="Origami ADN : brin M13 + ~200 agrafes, conception caDNAno, vérification oxDNA",
              tailles={"S": (40,), "M": (60,), "L": (100,)}),
@@ -69,7 +72,7 @@ TAILLE_TXT = {"NAG": "L{0} x D{1}", "CAG": "L{0} x D{1}, cage {6}", "FOU": "L{0}
               "CUL": "{0} x {1} x {2}", "BRO": "L{0} x D{1}", "MIL": "L{0} x D{1}, aimant {4}x{5}",
               "ADN": "{0}", "OPT": "D{0}", "FOR": "L{0} x D{1}, pointe {6}", "PEL": "{0} x {1} x {2}, pelle {3}",
               "AGI": "L{0} x d{1}", "SPH": "D{0}", "CUM": "{0} x {1} x {2}, aimant {3}x{4}", "DUO": "L{0} + L{3}",
-              "TRI": "L{1} + L{7} + L{13}", "QUA": "L{1} + L{7} + L{13} + L{19}"}
+              "TRI": "L{1} + L{7} + L{13}", "NAF": "L{0} x D{1}", "QUA": "L{1} + L{7} + L{13} + L{19}"}
 
 # ------------------------------------------------------------------ usages
 # (code, domaine, usage, architectures, fonctionnalisation, maturité)
@@ -144,7 +147,7 @@ def detail_min(arch, p):
             "CUL": lambda: p[2], "BRO": lambda: p[4], "MIL": lambda: min(p[2], 0.7),
             "FOR": lambda: p[2], "PEL": lambda: p[2] / 2, "AGI": lambda: p[1], "SPH": lambda: p[1],
             "CUM": lambda: 0.7, "DUO": lambda: min(p[2], p[5]),
-            "TRI": lambda: min(p[3::6]), "QUA": lambda: min(p[3::6])}[arch]()
+            "TRI": lambda: min(p[3::6]), "NAF": lambda: p[2], "QUA": lambda: min(p[3::6])}[arch]()
 DETAIL_MIN_IMPRIMABLE = {"µm": 2.0, "mm": 0.5}   # 2 µm en deux photons 25x, 0,5 mm en résine de bureau
 VOLUME_MAX = {"µm": (500.0, 500.0, 500.0), "mm": (50.0, 50.0, 60.0)}  # champ d'écriture / plateau
 
@@ -184,7 +187,7 @@ def evaluer(arch, p):
         fd = S.frequence_decrochage(mod, CHAMP_MAX_T); fo = min(0.7 * fd, F_MAX_FIRMWARE); v = S.nager(mod, CHAMP_MAX_T, fo)
         return dict(liquide="eau ou gel", champ_mT=CHAMP_MAX_T * 1e3, frequence_utile_Hz=round(fo, 1), decrochage_Hz=round(fd, 1),
                     vitesse_utile=f"{v * 1e6:.3g} µm/s (eau)", reynolds=float(f"{S.reynolds(v, mod.longueur, S.EAU):.2g}"))
-    if arch in ("NAG", "CAG", "FOU", "MIL"):
+    if arch in ("NAG", "CAG", "FOU", "MIL", "NAF"):
         if arch == "MIL":
             liq, B = S.GLYCERINE, 0.005
             mod = S.modele_helice(p[0], p[1], p[2], p[3], p[4] + 1.6, 1.0, liquide=liq, unite=1e-3, aimant=(p[4], p[5]))
@@ -192,7 +195,7 @@ def evaluer(arch, p):
         else:
             liq, B = S.EAU, CHAMP_MAX_T
             charge = {"CAG": lambda: p[6], "FOU": lambda: p[6] + 2 * p[8]}.get(arch, lambda: 0.0)()
-            mod = S.modele_helice(*p[:6], liquide=liq, charge_d=charge)
+            mod = S.modele_helice(*p[:6], liquide=liq, charge_d=charge, materiau=ARCH[arch].get("materiau", "Ni"))
             fmax, u, k = F_MAX_FIRMWARE, "µm/s", 1e6
         fd = S.frequence_decrochage(mod, B)
         fo = min(0.7 * fd, fmax)
@@ -231,6 +234,13 @@ USAGES += [   # ajouts v0.3 (ajoutés en fin de liste pour garder les identifian
  ("REC", "Recherche et biologie", "Essaim de quatre robots aux trajectoires indépendantes", "QUA", "Aucune", 2),
  ("SAN", "Santé (préclinique)", "Livraison de trois substances à trois endroits d'un modèle", "TRI", "Hydrogels chargés", 3),
  ("ENV", "Environnement et eau", "Échantillonnage simultané en quatre points d'un canal", "QUA", "Surfaces de capture", 3),
+ # v0.5
+ ("ENV", "Environnement et eau", "Dépollution sans laisser de robot dans le milieu", "NAF", "Couche de TiO2 ou chitosane", 3),
+ ("SAN", "Santé (préclinique)", "Livraison puis disparition du robot sur modèle", "NAF", "Médicament dans un hydrogel", 2),
+ ("AGR", "Agriculture", "Traitement localisé de cultures in vitro sans résidu", "NAF", "Nutriment ou fongicide encapsulé", 3),
+ ("REC", "Recherche et biologie", "Mesure de la vitesse de dégradation d'un robot", "NAF", "Aucune", 2),
+ ("FAB", "Fabrication", "Positionnement 2D de trois pièces en parallèle", "TRI", "Aucune", 2),
+ ("EDU", "Éducation", "Défi de programmation : trois robots, trois cibles, un seul champ", "TRI", "Aucune", 2),
 ]
 
 SURETE_SANTE = "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire"
