@@ -165,3 +165,80 @@ def millirobot(L, D, d, tours, aimant_d, aimant_h):
         tris += tube([(r * math.cos(t), r * math.sin(t), socle_h * 0.5), (r * math.cos(t), r * math.sin(t), socle_h + aimant_h * 0.9)], 0.35, seg=8)
     tris += deplacer(tube(helice_pts((D - d) / 2, 0, L, tours), d / 2), dz=-L + 0.3)  # hélice sous le socle
     return deplacer(tris, dz=L)
+
+# ---------------------------------------------------------------- primitives supplémentaires
+def sphere(centre, rayon, seg=24, anneaux=12):
+    cx, cy, cz = centre; P = []
+    for i in range(anneaux + 1):
+        t = math.pi * i / anneaux
+        P.append([(cx + rayon * math.sin(t) * math.cos(2 * math.pi * j / seg),
+                   cy + rayon * math.sin(t) * math.sin(2 * math.pi * j / seg), cz + rayon * math.cos(t)) for j in range(seg)])
+    tris = []
+    for i in range(anneaux):
+        for j in range(seg):
+            a, b = P[i][j], P[i][(j + 1) % seg]; c, d = P[i + 1][(j + 1) % seg], P[i + 1][j]
+            if i > 0: tris.append((a, d, b))
+            if i < anneaux - 1: tris.append((b, d, c))
+    return tris
+
+def cone(base, rayon, hauteur, seg=24):
+    """Cône plein, base dans le plan z = base[2], pointe vers +z."""
+    cx, cy, cz = base; sommet = (cx, cy, cz + hauteur); tris = []
+    for j in range(seg):
+        p0, p1 = 2 * math.pi * j / seg, 2 * math.pi * (j + 1) / seg
+        a = (cx + rayon * math.cos(p0), cy + rayon * math.sin(p0), cz); b = (cx + rayon * math.cos(p1), cy + rayon * math.sin(p1), cz)
+        tris += [((cx, cy, cz), b, a), (a, b, sommet)]
+    return tris
+
+def prisme(points_bas, hauteur_vec):
+    """Prisme convexe : polygone (sens trigonométrique vu de dessus) extrudé selon hauteur_vec."""
+    n = len(points_bas); haut = [tuple(p[k] + hauteur_vec[k] for k in range(3)) for p in points_bas]
+    tris = []
+    for i in range(1, n - 1):
+        tris += [(points_bas[0], points_bas[i + 1], points_bas[i]), (haut[0], haut[i], haut[i + 1])]
+    for i in range(n):
+        a, b = points_bas[i], points_bas[(i + 1) % n]; c, d = haut[(i + 1) % n], haut[i]
+        tris += [(a, b, c), (a, c, d)]
+    return tris
+
+# ---------------------------------------------------------------- nouvelles architectures (v0.3)
+def foreuse(L, D, d, tours, tete_d, tete_h, pointe_l):
+    """Nageur-foreuse : hélice + pointe conique pour pénétrer un gel ou un biofilm (tire-bouchon)."""
+    tris = nageur(L, D, d, tours, tete_d, tete_h)
+    return tris + cone((0, 0, L - d), d * 1.2, pointe_l + d)
+
+def pelleteuse(L, l, e, pelle_l, angle_deg):
+    """Culbuteur avec une pelle inclinée à l'avant : pousse et rassemble des particules."""
+    tris = boite((-L / 2, -l / 2, 0), (L / 2, l / 2, e))
+    a = math.radians(angle_deg); ep = e * 0.5
+    x0 = L / 2 - ep
+    base = [(x0, -l / 2, 0), (x0 + ep, -l / 2, 0), (x0 + ep + pelle_l * math.cos(a), -l / 2, pelle_l * math.sin(a)),
+            (x0 + pelle_l * math.cos(a), -l / 2, pelle_l * math.sin(a))]
+    base = [base[0], base[1], base[2], base[3]]
+    return tris + prisme(base[::-1], (0, l, 0))
+
+def agitateur(L, d, socle_h):
+    """Barreau agitateur : bâtonnet aimanté qui tourne sur place au fond d'un micro-puits."""
+    z = socle_h + d / 2
+    return tube([(-L / 2, 0, z), (L / 2, 0, z)], d / 2, seg=16) + cylindre((0, 0, 0), d * 0.6, socle_h + d / 2, seg=16)
+
+def sphere_roulante(D, pied_d, pied_h):
+    """Sphère à demi-couche magnétique (Janus) qui roule sur une surface ; pied détachable pour l'impression."""
+    return sphere((0, 0, pied_h + D / 2), D / 2) + cylindre((0, 0, 0), pied_d / 2, pied_h + D * 0.1, seg=12)
+
+def culbuteur_milli(L, l, e, aimant_d, aimant_h):
+    """Culbuteur millimétrique pour le kit : plaque + godet d'aimant au centre (résine de bureau)."""
+    tris = boite((-L / 2, -l / 2, 0), (L / 2, l / 2, e))
+    r = aimant_d / 2 + 0.55
+    for k in range(4):
+        t = math.pi / 2 * k + math.pi / 4
+        tris += tube([(r * math.cos(t), r * math.sin(t), e * 0.5), (r * math.cos(t), r * math.sin(t), e + aimant_h * 0.9)], 0.35, seg=8)
+    tris += tube(cercle((0, 0, e + aimant_h * 0.6), r), 0.35, seg=8, ferme=True)
+    return tris
+
+def duo(L1, D1, d1, L2, D2, d2, ecart):
+    """Deux nageurs de tailles différentes sur un même substrat : ils décrochent à des fréquences différentes,
+    ce qui permet de piloter l'un sans l'autre avec un seul champ (adressage sélectif)."""
+    a = nageur(L1, D1, d1, 3, D1 * 0.7, d1)
+    b = nageur(L2, D2, d2, 4, D2 * 0.7, d2)
+    return a + deplacer(b, dx=ecart)

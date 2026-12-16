@@ -4,7 +4,7 @@ from catalogue import construire, USAGES, ARCH
 def test_centaines_de_robots_uniques():
     robots = [r for r, _, _ in construire()]
     ids = [r["id"] for r in robots]
-    assert len(robots) >= 200 and len(set(ids)) == len(ids)
+    assert len(robots) >= 250 and len(set(ids)) == len(ids)
     assert len({r["domaine"] for r in robots}) >= 15
 
 def test_architectures_connues():

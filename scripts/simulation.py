@@ -101,3 +101,24 @@ def couple_culbuteur(L, l, e, champ_T, ep_ni_nm=150.0, efficacite_moment=0.5, li
 
 def vitesse_roulement(perimetre_m, f_hz, glissement=0.5):
     return perimetre_m * f_hz * (1 - glissement)
+
+
+def decrochage_agitateur(L, d, champ_T, ep_ni_nm=150.0, efficacite_moment=0.3, liquide=EAU, unite=1e-6):
+    """Fréquence de décrochage d'un bâtonnet qui tourne sur place (théorie des corps élancés)."""
+    L, d = L * unite, d * unite
+    xn = 4 * math.pi * liquide.viscosite / (math.log(L / d) + 0.5)
+    traine = xn * L ** 3 / 12
+    m = MS_NI * L * math.pi * d / 2 * ep_ni_nm * 1e-9 * efficacite_moment
+    return m * champ_T / (2 * math.pi * traine)
+
+def adressage_selectif(p, champ_T=0.002):
+    """Duo de nageurs : fréquence où le petit nage et le grand décroche. Renvoie les deux vitesses."""
+    L1, D1, d1, L2, D2, d2, _ = p
+    petit = modele_helice(L1, D1, d1, 3, D1 * 0.7, d1)
+    grand = modele_helice(L2, D2, d2, 4, D2 * 0.7, d2)
+    fp, fg = frequence_decrochage(petit, champ_T), frequence_decrochage(grand, champ_T)
+    f = min(0.85 * fp, 60.0)
+    return dict(champ_T=champ_T, fd_petit=fp, fd_grand=fg, f_selective=f,
+                v_petit=nager(petit, champ_T, f), v_grand=nager(grand, champ_T, f),
+                f_commune=0.7 * min(fp, fg),
+                v_petit_commun=nager(petit, champ_T, 0.7 * min(fp, fg)), v_grand_commun=nager(grand, champ_T, 0.7 * min(fp, fg)))

@@ -1,6 +1,6 @@
 # Tests et validation
 
-`python -m pytest -q tests` lance 121 tests (environ 40 secondes). Ils tournent aussi à chaque push grâce à GitHub Actions.
+`python -m pytest -q tests` lance plus de 200 tests (environ une minute). Ils tournent aussi à chaque push grâce à GitHub Actions.
 
 ## Ce qui est vérifié
 
@@ -17,6 +17,8 @@
 | Physique (millirobots) | Reynolds < 1 dans la glycérine | Démonstration fidèle au monde micro |
 | Firmware (sur PC) | Coupé au démarrage, amplitude constante, champ perpendiculaire à la direction, 10 Hz exacts, REV, HOLD, OFF, arrêt d'urgence, coupure après 10 min, limites B et F | Sûreté et fonctionnement du pilote |
 | Firmware (ESP32) | Compilation pour la vraie carte | Prêt à téléverser |
+| Nouveaux robots (v0.3) | Foreuse avance/recule, pelleteuse bascule, agitateur dépasse 20 Hz, sphère et culbuteur millimétrique à bas Reynolds, duo : fenêtre de fréquence où le petit va 3 fois plus vite que le grand | Chaque nouveau robot fait ce qu'il promet |
+| Pilote automatique | Détection précise malgré bruit et poussières, arrivée à la cible en boucle fermée, un seul démarrage, coupure si le robot est perdu | Pilotage sûr sans intervention |
 | Catalogue | 225 robots uniques, 19 domaines, avertissement éthique sur la santé, un STL par robot imprimable | Cohérence |
 
 ## Défauts trouvés et corrigés grâce aux tests (v0.2)
@@ -26,6 +28,11 @@
 3. **Ancrage fragile** : l'hélice ne touchait le disque d'ancrage que sur 1 µm. Ajout d'un bras d'ancrage.
 4. **Millirobots dans l'eau** : nombre de Reynolds de 13 à 84, l'inertie domine et la démonstration ne ressemble plus au monde micro. Le kit utilise désormais de la glycérine (Reynolds 0,02 à 0,1).
 5. **Traînée de la charge** : la cage et la fourche n'étaient pas comptées dans la vitesse. Elles le sont maintenant (la cage M passe de 557 à 180 µm/s).
+
+## Défauts trouvés en v0.3
+
+6. **Pelleteuse L trop grande** pour le champ d'écriture de 500 µm : réduite à 340 µm.
+7. **Seuil de détection** : un seuil statistique détectait du bruit sur une image vide ; remplacé par un seuil robuste (médiane).
 
 ## Limites
 

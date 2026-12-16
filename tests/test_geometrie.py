@@ -29,7 +29,7 @@ def test_coques_fermees_et_orientees(cas):
 
 def test_une_seule_piece(cas):
     """Les coques doivent se chevaucher (pas seulement se toucher) pour former un seul objet."""
-    _, _, _, coques = cas
+    a, _, _, coques = cas
     import networkx as nx
     g = nx.Graph(); g.add_nodes_from(range(len(coques)))
     for i, c in enumerate(coques):
@@ -37,7 +37,8 @@ def test_une_seule_piece(cas):
         for j in range(i):
             if np.any(coques[j].contains(pts)):
                 g.add_edge(i, j)
-    assert nx.number_connected_components(g) == 1, "le robot se brise en plusieurs morceaux"
+    attendu = ARCH[a].get("pieces", 1)    # le duo = deux robots séparés, voulu
+    assert nx.number_connected_components(g) == attendu, "le robot se brise en plusieurs morceaux"
 
 def test_details_imprimables(cas):
     a, p, _, _ = cas

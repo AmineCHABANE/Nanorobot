@@ -1,28 +1,28 @@
 # Catalogue des robots (version 0.2)
 
-225 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
+282 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
 
 | Domaine | Robots |
 | --- | --- |
-| [Fabrication](#fabrication) | 36 |
-| [Électronique](#électronique) | 12 |
+| [Fabrication](#fabrication) | 45 |
+| [Électronique](#électronique) | 15 |
 | [Énergie](#énergie) | 9 |
-| [Environnement et eau](#environnement-et-eau) | 24 |
-| [Agriculture](#agriculture) | 12 |
-| [Alimentation](#alimentation) | 9 |
-| [Santé (préclinique)](#santé-préclinique) | 30 |
-| [Pharmacie](#pharmacie) | 6 |
-| [Recherche et biologie](#recherche-et-biologie) | 24 |
-| [Chimie](#chimie) | 9 |
-| [Matériaux et construction](#matériaux-et-construction) | 6 |
+| [Environnement et eau](#environnement-et-eau) | 27 |
+| [Agriculture](#agriculture) | 15 |
+| [Alimentation](#alimentation) | 12 |
+| [Santé (préclinique)](#santé-préclinique) | 33 |
+| [Pharmacie](#pharmacie) | 9 |
+| [Recherche et biologie](#recherche-et-biologie) | 33 |
+| [Chimie](#chimie) | 12 |
+| [Matériaux et construction](#matériaux-et-construction) | 12 |
 | [Textile](#textile) | 6 |
 | [Cosmétique](#cosmétique) | 3 |
 | [Optique](#optique) | 3 |
 | [Métrologie](#métrologie) | 6 |
 | [Patrimoine](#patrimoine) | 6 |
-| [Espace](#espace) | 6 |
-| [Éducation](#éducation) | 9 |
-| [Art et design](#art-et-design) | 9 |
+| [Espace](#espace) | 9 |
+| [Éducation](#éducation) | 15 |
+| [Art et design](#art-et-design) | 12 |
 
 ## Fabrication
 
@@ -64,6 +64,15 @@
 | `FAB-09-CAG-S` | Lubrification ponctuelle de micro-mécanismes | Nageur à cage de transport | L80 x D20, cage 25 µm | Cage chargée d'huile en gel | eau | 55.0 | 225 µm/s | Concept à valider |
 | `FAB-09-CAG-M` | Lubrification ponctuelle de micro-mécanismes | Nageur à cage de transport | L120 x D30, cage 40 µm | Cage chargée d'huile en gel | eau | 27.7 | 180 µm/s | Concept à valider |
 | `FAB-09-CAG-L` | Lubrification ponctuelle de micro-mécanismes | Nageur à cage de transport | L200 x D50, cage 70 µm | Cage chargée d'huile en gel | eau | 16.8 | 154 µm/s | Concept à valider |
+| `FAB-10-PEL-S` | Balayage et regroupement de micro-pièces | Pelleteuse (culbuteur à pelle) | 100 x 50 x 15, pelle 40 µm | Aucune | eau | 5.0 | 575 µm/s | Recherche active |
+| `FAB-10-PEL-M` | Balayage et regroupement de micro-pièces | Pelleteuse (culbuteur à pelle) | 200 x 100 x 30, pelle 80 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Recherche active |
+| `FAB-10-PEL-L` | Balayage et regroupement de micro-pièces | Pelleteuse (culbuteur à pelle) | 340 x 180 x 45, pelle 120 µm | Aucune | eau | 5.0 | 1.92e+03 µm/s | Recherche active |
+| `FAB-11-SPH-S` | Transport de micro-billes sur surface plane ou inclinée | Sphère roulante Janus | D30 µm | Aucune | eau | 5.0 | 236 µm/s | Recherche active |
+| `FAB-11-SPH-M` | Transport de micro-billes sur surface plane ou inclinée | Sphère roulante Janus | D60 µm | Aucune | eau | 5.0 | 471 µm/s | Recherche active |
+| `FAB-11-SPH-L` | Transport de micro-billes sur surface plane ou inclinée | Sphère roulante Janus | D120 µm | Aucune | eau | 5.0 | 942 µm/s | Recherche active |
+| `FAB-12-DUO-S` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Recherche active |
+| `FAB-12-DUO-M` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
+| `FAB-12-DUO-L` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
 
 ## Électronique
 
@@ -81,6 +90,9 @@
 | `ELE-04-CUL-S` | Inspection de soudures de micro-composants | Culbuteur (microtumbler) | 100 x 50 x 15 µm | Marqueur fluorescent | eau | 5.0 | 575 µm/s | Concept à valider |
 | `ELE-04-CUL-M` | Inspection de soudures de micro-composants | Culbuteur (microtumbler) | 200 x 100 x 30 µm | Marqueur fluorescent | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
 | `ELE-04-CUL-L` | Inspection de soudures de micro-composants | Culbuteur (microtumbler) | 400 x 200 x 50 µm | Marqueur fluorescent | eau | 5.0 | 2.25e+03 µm/s | Concept à valider |
+| `ELE-05-PEL-S` | Ramassage de micro-billes de soudure égarées | Pelleteuse (culbuteur à pelle) | 100 x 50 x 15, pelle 40 µm | Aucune | eau | 5.0 | 575 µm/s | Concept à valider |
+| `ELE-05-PEL-M` | Ramassage de micro-billes de soudure égarées | Pelleteuse (culbuteur à pelle) | 200 x 100 x 30, pelle 80 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
+| `ELE-05-PEL-L` | Ramassage de micro-billes de soudure égarées | Pelleteuse (culbuteur à pelle) | 340 x 180 x 45, pelle 120 µm | Aucune | eau | 5.0 | 1.92e+03 µm/s | Concept à valider |
 
 ## Énergie
 
@@ -124,6 +136,9 @@
 | `ENV-06-MIL-S` | Surveillance d'aquarium et d'hydroponie | Millirobot à aimant | L8 x D3, aimant 2x1 mm | Aucune | glycérine | 5.0 | 1.63 mm/s | Concept à valider |
 | `ENV-06-MIL-M` | Surveillance d'aquarium et d'hydroponie | Millirobot à aimant | L12 x D4, aimant 3x1.5 mm | Aucune | glycérine | 5.0 | 2.91 mm/s | Concept à valider |
 | `ENV-06-MIL-L` | Surveillance d'aquarium et d'hydroponie | Millirobot à aimant | L20 x D6, aimant 5x2 mm | Aucune | glycérine | 5.0 | 4.18 mm/s | Concept à valider |
+| `ENV-07-PEL-S` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 100 x 50 x 15, pelle 40 µm | Aucune | eau | 5.0 | 575 µm/s | Concept à valider |
+| `ENV-07-PEL-M` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 200 x 100 x 30, pelle 80 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
+| `ENV-07-PEL-L` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 340 x 180 x 45, pelle 120 µm | Aucune | eau | 5.0 | 1.92e+03 µm/s | Concept à valider |
 
 ## Agriculture
 
@@ -141,6 +156,9 @@
 | `AGR-04-CAG-S` | Détection de pathogènes dans des échantillons de sol | Nageur à cage de transport | L80 x D20, cage 25 µm | Anticorps ou ADN de capture | eau | 55.0 | 225 µm/s | Recherche active |
 | `AGR-04-CAG-M` | Détection de pathogènes dans des échantillons de sol | Nageur à cage de transport | L120 x D30, cage 40 µm | Anticorps ou ADN de capture | eau | 27.7 | 180 µm/s | Recherche active |
 | `AGR-04-CAG-L` | Détection de pathogènes dans des échantillons de sol | Nageur à cage de transport | L200 x D50, cage 70 µm | Anticorps ou ADN de capture | eau | 16.8 | 154 µm/s | Recherche active |
+| `AGR-05-FOR-S` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L60 x D15, pointe 10 µm | Aucune | eau ou gel | 60.0 | 220 µm/s (eau) | Concept à valider |
+| `AGR-05-FOR-M` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L100 x D30, pointe 20 µm | Aucune | eau ou gel | 60.0 | 373 µm/s (eau) | Concept à valider |
+| `AGR-05-FOR-L` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L200 x D50, pointe 35 µm | Aucune | eau ou gel | 44.4 | 497 µm/s (eau) | Concept à valider |
 
 ## Alimentation
 
@@ -155,6 +173,9 @@
 | `ALI-03-CAG-S` | Contrôle de fermentation (échantillonnage de levures) | Nageur à cage de transport | L80 x D20, cage 25 µm | Aucune | eau | 55.0 | 225 µm/s | Concept à valider |
 | `ALI-03-CAG-M` | Contrôle de fermentation (échantillonnage de levures) | Nageur à cage de transport | L120 x D30, cage 40 µm | Aucune | eau | 27.7 | 180 µm/s | Concept à valider |
 | `ALI-03-CAG-L` | Contrôle de fermentation (échantillonnage de levures) | Nageur à cage de transport | L200 x D50, cage 70 µm | Aucune | eau | 16.8 | 154 µm/s | Concept à valider |
+| `ALI-04-AGI-S` | Micro-agitateur pour tests de goût et d'émulsion | Barreau agitateur | L80 x d10 µm | Aucune | eau | 60.0 | tourne sur place | Concept à valider |
+| `ALI-04-AGI-M` | Micro-agitateur pour tests de goût et d'émulsion | Barreau agitateur | L150 x d20 µm | Aucune | eau | 60.0 | tourne sur place | Concept à valider |
+| `ALI-04-AGI-L` | Micro-agitateur pour tests de goût et d'émulsion | Barreau agitateur | L300 x d40 µm | Aucune | eau | 40.8 | tourne sur place | Concept à valider |
 
 ## Santé (préclinique)
 
@@ -190,6 +211,9 @@
 | `SAN-09-ADN-S` | Ouverture conditionnelle d'une cage en présence d'une cible | Nanorobot origami ADN | 40 nm | Aptamères verrous |  |  |  | Démontré en laboratoire |
 | `SAN-09-ADN-M` | Ouverture conditionnelle d'une cage en présence d'une cible | Nanorobot origami ADN | 60 nm | Aptamères verrous |  |  |  | Démontré en laboratoire |
 | `SAN-09-ADN-L` | Ouverture conditionnelle d'une cage en présence d'une cible | Nanorobot origami ADN | 100 nm | Aptamères verrous |  |  |  | Démontré en laboratoire |
+| `SAN-10-FOR-S` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L60 x D15, pointe 10 µm | Revêtement Ti biocompatible | eau ou gel | 60.0 | 220 µm/s (eau) | Recherche active |
+| `SAN-10-FOR-M` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L100 x D30, pointe 20 µm | Revêtement Ti biocompatible | eau ou gel | 60.0 | 373 µm/s (eau) | Recherche active |
+| `SAN-10-FOR-L` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L200 x D50, pointe 35 µm | Revêtement Ti biocompatible | eau ou gel | 44.4 | 497 µm/s (eau) | Recherche active |
 
 ## Pharmacie
 
@@ -201,6 +225,9 @@
 | `PHA-02-NAG-S` | Tests de dissolution contrôlée | Nageur hélicoïdal | L60 x D15 µm | Aucune | eau | 60.0 | 252 µm/s | Concept à valider |
 | `PHA-02-NAG-M` | Tests de dissolution contrôlée | Nageur hélicoïdal | L100 x D30 µm | Aucune | eau | 60.0 | 428 µm/s | Concept à valider |
 | `PHA-02-NAG-L` | Tests de dissolution contrôlée | Nageur hélicoïdal | L200 x D50 µm | Aucune | eau | 46.0 | 562 µm/s | Concept à valider |
+| `PHA-03-AGI-S` | Agitation douce de cultures cellulaires en micro-puits | Barreau agitateur | L80 x d10 µm | Revêtement Ti inerte | eau | 60.0 | tourne sur place | Recherche active |
+| `PHA-03-AGI-M` | Agitation douce de cultures cellulaires en micro-puits | Barreau agitateur | L150 x d20 µm | Revêtement Ti inerte | eau | 60.0 | tourne sur place | Recherche active |
+| `PHA-03-AGI-L` | Agitation douce de cultures cellulaires en micro-puits | Barreau agitateur | L300 x d40 µm | Revêtement Ti inerte | eau | 40.8 | tourne sur place | Recherche active |
 
 ## Recherche et biologie
 
@@ -230,6 +257,15 @@
 | `REC-06-OPT-S` | Piégeage de bactéries par la lumière | Disque optique poussé par la lumière | D1.0 µm | Aucune |  |  |  | Démontré en laboratoire |
 | `REC-06-OPT-M` | Piégeage de bactéries par la lumière | Disque optique poussé par la lumière | D1.5 µm | Aucune |  |  |  | Démontré en laboratoire |
 | `REC-06-OPT-L` | Piégeage de bactéries par la lumière | Disque optique poussé par la lumière | D3.0 µm | Aucune |  |  |  | Démontré en laboratoire |
+| `REC-07-FOR-S` | Pénétration de biofilms et de gels modèles | Nageur-foreuse | L60 x D15, pointe 10 µm | Revêtement glissant (PEG) | eau ou gel | 60.0 | 220 µm/s (eau) | Recherche active |
+| `REC-07-FOR-M` | Pénétration de biofilms et de gels modèles | Nageur-foreuse | L100 x D30, pointe 20 µm | Revêtement glissant (PEG) | eau ou gel | 60.0 | 373 µm/s (eau) | Recherche active |
+| `REC-07-FOR-L` | Pénétration de biofilms et de gels modèles | Nageur-foreuse | L200 x D50, pointe 35 µm | Revêtement glissant (PEG) | eau ou gel | 44.4 | 497 µm/s (eau) | Recherche active |
+| `REC-08-SPH-S` | Modèle de roulement de cellules sur une paroi | Sphère roulante Janus | D30 µm | Surface adhésive | eau | 5.0 | 236 µm/s | Recherche active |
+| `REC-08-SPH-M` | Modèle de roulement de cellules sur une paroi | Sphère roulante Janus | D60 µm | Surface adhésive | eau | 5.0 | 471 µm/s | Recherche active |
+| `REC-08-SPH-L` | Modèle de roulement de cellules sur une paroi | Sphère roulante Janus | D120 µm | Surface adhésive | eau | 5.0 | 942 µm/s | Recherche active |
+| `REC-09-DUO-S` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Recherche active |
+| `REC-09-DUO-M` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
+| `REC-09-DUO-L` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
 
 ## Chimie
 
@@ -244,6 +280,9 @@
 | `CHI-02-CAG-S` | Catalyse mobile en micro-réacteur | Nageur à cage de transport | L80 x D20, cage 25 µm | Platine ou palladium | eau | 55.0 | 225 µm/s | Recherche active |
 | `CHI-02-CAG-M` | Catalyse mobile en micro-réacteur | Nageur à cage de transport | L120 x D30, cage 40 µm | Platine ou palladium | eau | 27.7 | 180 µm/s | Recherche active |
 | `CHI-02-CAG-L` | Catalyse mobile en micro-réacteur | Nageur à cage de transport | L200 x D50, cage 70 µm | Platine ou palladium | eau | 16.8 | 154 µm/s | Recherche active |
+| `CHI-03-AGI-S` | Agitation de micro-puits de plaques de criblage | Barreau agitateur | L80 x d10 µm | Revêtement Ti inerte | eau | 60.0 | tourne sur place | Démontré en laboratoire |
+| `CHI-03-AGI-M` | Agitation de micro-puits de plaques de criblage | Barreau agitateur | L150 x d20 µm | Revêtement Ti inerte | eau | 60.0 | tourne sur place | Démontré en laboratoire |
+| `CHI-03-AGI-L` | Agitation de micro-puits de plaques de criblage | Barreau agitateur | L300 x d40 µm | Revêtement Ti inerte | eau | 40.8 | tourne sur place | Démontré en laboratoire |
 
 ## Matériaux et construction
 
@@ -255,6 +294,12 @@
 | `MAT-02-CUL-S` | Inspection de micro-porosités sur échantillons | Culbuteur (microtumbler) | 100 x 50 x 15 µm | Aucune | eau | 5.0 | 575 µm/s | Concept à valider |
 | `MAT-02-CUL-M` | Inspection de micro-porosités sur échantillons | Culbuteur (microtumbler) | 200 x 100 x 30 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
 | `MAT-02-CUL-L` | Inspection de micro-porosités sur échantillons | Culbuteur (microtumbler) | 400 x 200 x 50 µm | Aucune | eau | 5.0 | 2.25e+03 µm/s | Concept à valider |
+| `MAT-03-FOR-S` | Forage et injection de résine dans des micro-fissures | Nageur-foreuse | L60 x D15, pointe 10 µm | Résine encapsulée | eau ou gel | 60.0 | 220 µm/s (eau) | Concept à valider |
+| `MAT-03-FOR-M` | Forage et injection de résine dans des micro-fissures | Nageur-foreuse | L100 x D30, pointe 20 µm | Résine encapsulée | eau ou gel | 60.0 | 373 µm/s (eau) | Concept à valider |
+| `MAT-03-FOR-L` | Forage et injection de résine dans des micro-fissures | Nageur-foreuse | L200 x D50, pointe 35 µm | Résine encapsulée | eau ou gel | 44.4 | 497 µm/s (eau) | Concept à valider |
+| `MAT-03-CAG-S` | Forage et injection de résine dans des micro-fissures | Nageur à cage de transport | L80 x D20, cage 25 µm | Résine encapsulée | eau | 55.0 | 225 µm/s | Concept à valider |
+| `MAT-03-CAG-M` | Forage et injection de résine dans des micro-fissures | Nageur à cage de transport | L120 x D30, cage 40 µm | Résine encapsulée | eau | 27.7 | 180 µm/s | Concept à valider |
+| `MAT-03-CAG-L` | Forage et injection de résine dans des micro-fissures | Nageur à cage de transport | L200 x D50, cage 70 µm | Résine encapsulée | eau | 16.8 | 154 µm/s | Concept à valider |
 
 ## Textile
 
@@ -315,6 +360,9 @@
 | `ESP-01-FOU-S` | Manipulation d'échantillons en microgravité | Nageur à fourche | L80 x D20, fourche 12 µm | Aucune | eau | 60.0 | 270 µm/s | Concept à valider |
 | `ESP-01-FOU-M` | Manipulation d'échantillons en microgravité | Nageur à fourche | L120 x D30, fourche 20 µm | Aucune | eau | 54.1 | 393 µm/s | Concept à valider |
 | `ESP-01-FOU-L` | Manipulation d'échantillons en microgravité | Nageur à fourche | L200 x D50, fourche 40 µm | Aucune | eau | 29.4 | 293 µm/s | Concept à valider |
+| `ESP-02-AGI-S` | Agitation de cultures en microgravité | Barreau agitateur | L80 x d10 µm | Aucune | eau | 60.0 | tourne sur place | Concept à valider |
+| `ESP-02-AGI-M` | Agitation de cultures en microgravité | Barreau agitateur | L150 x d20 µm | Aucune | eau | 60.0 | tourne sur place | Concept à valider |
+| `ESP-02-AGI-L` | Agitation de cultures en microgravité | Barreau agitateur | L300 x d40 µm | Aucune | eau | 40.8 | tourne sur place | Concept à valider |
 
 ## Éducation
 
@@ -329,6 +377,12 @@
 | `EDU-03-MIL-S` | Labyrinthe magnétique et initiation au pilotage | Millirobot à aimant | L8 x D3, aimant 2x1 mm | Aucune | glycérine | 5.0 | 1.63 mm/s | Démontré en laboratoire |
 | `EDU-03-MIL-M` | Labyrinthe magnétique et initiation au pilotage | Millirobot à aimant | L12 x D4, aimant 3x1.5 mm | Aucune | glycérine | 5.0 | 2.91 mm/s | Démontré en laboratoire |
 | `EDU-03-MIL-L` | Labyrinthe magnétique et initiation au pilotage | Millirobot à aimant | L20 x D6, aimant 5x2 mm | Aucune | glycérine | 5.0 | 4.18 mm/s | Démontré en laboratoire |
+| `EDU-04-CUM-S` | Course de culbuteurs et parcours d'obstacles | Culbuteur millimétrique à aimant | 6 x 4 x 1.0, aimant 2x1 mm | Aucune | glycérine | 2.0 | 14 mm/s | Démontré en laboratoire |
+| `EDU-04-CUM-M` | Course de culbuteurs et parcours d'obstacles | Culbuteur millimétrique à aimant | 10 x 6 x 1.5, aimant 3x1.5 mm | Aucune | glycérine | 2.0 | 23 mm/s | Démontré en laboratoire |
+| `EDU-04-CUM-L` | Course de culbuteurs et parcours d'obstacles | Culbuteur millimétrique à aimant | 16 x 10 x 2.0, aimant 5x2 mm | Aucune | glycérine | 2.0 | 36 mm/s | Démontré en laboratoire |
+| `EDU-05-CUM-S` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 6 x 4 x 1.0, aimant 2x1 mm | Aucune | glycérine | 2.0 | 14 mm/s | Démontré en laboratoire |
+| `EDU-05-CUM-M` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 10 x 6 x 1.5, aimant 3x1.5 mm | Aucune | glycérine | 2.0 | 23 mm/s | Démontré en laboratoire |
+| `EDU-05-CUM-L` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 16 x 10 x 2.0, aimant 5x2 mm | Aucune | glycérine | 2.0 | 36 mm/s | Démontré en laboratoire |
 
 ## Art et design
 
@@ -343,3 +397,6 @@
 | `ART-02-CAG-S` | Dessin par dépôt de pigments | Nageur à cage de transport | L80 x D20, cage 25 µm | Pigment en gel | eau | 55.0 | 225 µm/s | Concept à valider |
 | `ART-02-CAG-M` | Dessin par dépôt de pigments | Nageur à cage de transport | L120 x D30, cage 40 µm | Pigment en gel | eau | 27.7 | 180 µm/s | Concept à valider |
 | `ART-02-CAG-L` | Dessin par dépôt de pigments | Nageur à cage de transport | L200 x D50, cage 70 µm | Pigment en gel | eau | 16.8 | 154 µm/s | Concept à valider |
+| `ART-03-DUO-S` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Concept à valider |
+| `ART-03-DUO-M` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Concept à valider |
+| `ART-03-DUO-L` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Concept à valider |
