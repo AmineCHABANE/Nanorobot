@@ -29,9 +29,17 @@ test("séquences dangereuses ou mal formées refusées", () => {
   assert.ok(P.validerSequence("SEQ ADD 0 0 10 2 700000").erreurs.length);
   assert.ok(P.validerSequence("ON").erreurs.length);
   assert.ok(P.validerSequence("SEQ ADD 0 0 dix 2 1000").erreurs.length);
+  assert.ok(P.validerSequence("SEQ ADD 0 0 10 2 1000.5").erreurs.length, "durée non entière");
+  assert.ok(P.validerSequence("SEQ ADD 0 120 10 2 1000").erreurs.length, "tangage hors bornes");
+  assert.ok(P.validerSequence("SEQ ADD 0 0 Infinity 2 1000").erreurs.length, "infini refusé");
 });
 
 test("lecture de la ligne STATUS du firmware", () => {
   const s = P.lireStatus("mode=TOURNANT f=10.00Hz B=5.00mT dir=(90.0,0.0) sens=-1 cal=(13.00,13.00,13.00)");
   assert.deepStrictEqual(s, { mode: "TOURNANT", f: 10, b: 5, lacet: 90, tangage: 0, sens: -1 });
+});
+
+test("STATUS v0.6 : charge thermique lue", () => {
+  const s = P.lireStatus("mode=ARRET f=10.00Hz B=5.00mT dir=(0.0,0.0) sens=1 cal=(13.00,13.00,13.00) charge=42s");
+  assert.strictEqual(s.charge, 42);
 });

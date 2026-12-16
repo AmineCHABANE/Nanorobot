@@ -24,14 +24,17 @@ function validerSequence(texte) {
     const m = l.toUpperCase().split(/\s+/);
     if (m[0] !== "SEQ") { erreurs.push(`ligne ${i + 1} : doit commencer par SEQ`); return; }
     if (m[1] === "ADD") {
-      if (m.length !== 7 || m.slice(2).some(v => isNaN(+v))) { erreurs.push(`ligne ${i + 1} : SEQ ADD lacet tangage Hz mT ms`); return; }
-      const f = Math.abs(+m[4]), b = +m[5], ms = +m[6];
+      if (m.length !== 7 || m.slice(2).some(v => !Number.isFinite(+v))) { erreurs.push(`ligne ${i + 1} : SEQ ADD lacet tangage Hz mT ms`); return; }
+      const t = +m[3], f = Math.abs(+m[4]), b = +m[5], ms = +m[6];
+      if (t < -90 || t > 90) erreurs.push(`ligne ${i + 1} : tangage hors -90 à 90°`);
       if (f < LIMITES.fMin || f > LIMITES.fMax) erreurs.push(`ligne ${i + 1} : fréquence hors 0,5-60 Hz`);
       if (b < 0 || b > LIMITES.bMax) erreurs.push(`ligne ${i + 1} : champ hors 0-12 mT`);
-      if (!(ms > 0)) erreurs.push(`ligne ${i + 1} : durée invalide`);
+      if (!(ms > 0) || !Number.isInteger(ms)) erreurs.push(`ligne ${i + 1} : durée invalide (millisecondes entières)`);
       dureeMs += ms; etapes++;
     } else if (!["RUN", "CLEAR", "LIST"].includes(m[1])) { erreurs.push(`ligne ${i + 1} : ${m[1]} inconnu`); return; }
-    lignes.push(m.join(" "));
+    const ligne = m.join(" ");
+    if (ligne.length > 64) erreurs.push(`ligne ${i + 1} : plus de 64 caractères`);
+    lignes.push(ligne);
   });
   if (etapes > LIMITES.seqMax) erreurs.push(`plus de ${LIMITES.seqMax} étapes`);
   if (dureeMs > LIMITES.dureeMaxMs) erreurs.push("séquence de plus de 10 minutes");
@@ -42,7 +45,10 @@ function validerSequence(texte) {
 function lireStatus(ligne) {
   const m = /mode=(\w+) f=([\d.]+)Hz B=([\d.]+)mT dir=\(([-\d.]+),([-\d.]+)\) sens=(-?1)/.exec(ligne);
   if (!m) return null;
-  return { mode: m[1], f: +m[2], b: +m[3], lacet: +m[4], tangage: +m[5], sens: +m[6] };
+  const r = { mode: m[1], f: +m[2], b: +m[3], lacet: +m[4], tangage: +m[5], sens: +m[6] };
+  const c = /charge=([\d.]+)s/.exec(ligne);       // firmware v0.6 : budget thermique
+  if (c) r.charge = +c[1];
+  return r;
 }
 
 if (typeof module !== "undefined") module.exports = { LIMITES, cmdFrequence, cmdChamp, cmdDirection, angleDepuisClic, validerSequence, lireStatus };

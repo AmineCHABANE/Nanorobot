@@ -10,6 +10,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simulation as S
 from catalogue import ARCH, robots_du_groupe
 
+SEQ_MAX, DUREE_MAX_MS = 32, 10 * 60 * 1000      # limites du firmware champ_tournant
+
+def _verifier(lignes):
+    """Refuse une séquence que le firmware rejetterait à moitié (étapes ou durée)."""
+    adds = [l for l in lignes if l.startswith("SEQ ADD")]
+    total = sum(int(l.split()[-1]) for l in adds)
+    if len(adds) > SEQ_MAX:
+        raise ValueError(f"{len(adds)} étapes : le firmware en accepte {SEQ_MAX}")
+    if total > DUREE_MAX_MS:
+        raise ValueError(f"manœuvre de {total / 60000:.1f} min : le firmware limite à 10 min, rapprocher les cibles")
+    return lignes
+
 def commandes_2d(arch, cibles_xy_um, champ_mT=2.0):
     """Cibles (x, y) en µm dans le repère des bobines : un passage selon x puis un selon y."""
     mods = robots_du_groupe(ARCH[arch]["tailles"]["M"])
@@ -18,7 +30,7 @@ def commandes_2d(arch, cibles_xy_um, champ_mT=2.0):
     plan = S.planifier_2d(mods, champ_mT / 1000, [(x * 1e-6, y * 1e-6) for x, y in cibles_xy_um])
     lignes = ["SEQ CLEAR"] + [f"SEQ ADD {l:g} 0 {f if t > 0 else -f:.2f} {champ_mT:g} {round(abs(t) * 1000)}"
                               for l, f, t in plan if abs(t) * 1000 >= 1]
-    return lignes + ["SEQ RUN"], plan
+    return _verifier(lignes + ["SEQ RUN"]), plan
 
 def commandes(arch, cibles_um, direction=0.0, champ_mT=2.0):
     mods = robots_du_groupe(ARCH[arch]["tailles"]["M"])
@@ -30,7 +42,7 @@ def commandes(arch, cibles_um, direction=0.0, champ_mT=2.0):
         if abs(t) * 1000 < 1:
             continue
         lignes.append(f"SEQ ADD {direction:g} 0 {f if t > 0 else -f:.2f} {champ_mT:g} {round(abs(t) * 1000)}")
-    return lignes + ["SEQ RUN"], plan
+    return _verifier(lignes + ["SEQ RUN"]), plan
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

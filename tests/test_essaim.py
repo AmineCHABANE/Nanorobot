@@ -64,3 +64,10 @@ def test_fer_plus_aimante_que_nickel():
     fe = S.modele_helice(100, 30, 6, 3, 20, 6, materiau="Fe")
     rapport = S.frequence_decrochage(fe, 0.01) / S.frequence_decrochage(ni, 0.01)
     assert abs(rapport - S.MATERIAUX["Fe"] / S.MATERIAUX["Ni"]) < 1e-9
+
+
+def test_manoeuvre_trop_longue_refusee():
+    import pytest
+    import essaim
+    with pytest.raises(ValueError, match="10 min"):
+        essaim.commandes("TRI", [50000, -40000, 30000])
