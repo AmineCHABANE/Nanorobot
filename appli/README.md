@@ -13,7 +13,7 @@ Une seule application pour tout le projet, sans ligne de commande :
 
 ## Installer
 
-**Sans rien installer** : télécharger `Nanorobot.exe` depuis la page *Releases* du dépôt et le lancer. Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » parce que l'exe n'est pas signé : cliquer sur « Informations complémentaires » puis « Exécuter quand même ». L'exe est construit automatiquement par GitHub Actions à partir des sources de ce dépôt (workflow `.github/workflows/windows.yml`), qui le vérifie avant de le publier.
+**Sans rien installer** : télécharger `Nanorobot.exe` depuis la page [Releases](https://github.com/AmineCHABANE/Nanorobot/releases/latest) du dépôt (mise à jour automatiquement à chaque nouvelle version sur main) et le lancer. Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » parce que l'exe n'est pas signé : cliquer sur « Informations complémentaires » puis « Exécuter quand même ». L'exe est construit automatiquement par GitHub Actions à partir des sources de ce dépôt (workflow `.github/workflows/windows.yml`), qui le vérifie avant de le publier.
 
 **Depuis les sources** : installer Python 3 depuis python.org (cocher « Add python.exe to PATH »), télécharger le dépôt (bouton *Code* puis *Download ZIP*), puis double-cliquer sur `appli/Nanorobot.bat`.
 
