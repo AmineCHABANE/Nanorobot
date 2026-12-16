@@ -23,3 +23,8 @@ Le firmware se teste sur PC (`tests/firmware/`) avec un Arduino simulé ; toute 
 - Pas d'énergie embarquée, pas d'auto-réplication.
 - Tout robot du domaine Santé reste marqué « laboratoire uniquement ».
 - Chaque valeur non mesurée est signalée comme supposition dans la documentation.
+
+
+## Sources et mesures
+
+Toute nouvelle architecture cite sa source dans [docs/references.md](docs/references.md). Les mesures réelles se partagent avec le modèle d'issue « Résultat d'impression » ; le JSON produit par `controle/pilote_auto/caracteriser.py` suffit.

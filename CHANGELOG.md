@@ -1,5 +1,9 @@
 # Journal des versions
 
+## v0.7 (16 décembre 2026)
+- **Caractérisation automatique** (`controle/pilote_auto/caracteriser.py`) : balayage de 1 à 60 Hz en aller-retour (le robot reste dans le champ de la caméra), suivi vidéo, fréquence de décrochage mesurée, efficacité magnétique recalée ; durée bornée à 9 min, OFF garanti même en cas d'erreur. Testée sur un film synthétique passé au vrai détecteur.
+- **Référence** : README en anglais, bibliographie sourcée (`docs/references.md`), fichier de citation (`CITATION.cff`), modèles d'issues (résultat d'impression, nouvelle architecture, bogue) et de PR, code de conduite, badge de CI.
+
 ## v0.6 (16 décembre 2026)
 - **Sûreté (audit)** : le firmware refuse les valeurs non finies (`B nan`), les calibrations hors de 1 à 50 mT (`CAL 0 0 0` donnait la pleine puissance) et les lignes de plus de 64 caractères (avant : tronquées en silence) ; `STATUS` n'entretient plus le champ ; budget thermique des bobines (coupure vers 8 min à pleine puissance, ON refusé tant qu'elles sont chaudes) ; chien de garde matériel de 3 s ; axe Z déplacé du GPIO 12 (broche de démarrage) vers 18/19 ; double arrêt d'urgence (matériel en série avec EN + logiciel) et rappel 10 kΩ sur EN. **Recâbler l'axe Z.**
 - **Physique** : rendements magnétiques centralisés et justifiés (`EFFICACITE_HELICE`, `_PLAQUE`, `_BATONNET`) ; le revêtement magnétique compte dans le poids (CAG-L et FOU-L ne nagent plus que 2,7 et 4,7 fois plus vite qu'ils ne coulent : viser 10 à 20° vers le haut) ; boucle infinie de `nager` avec un champ négatif corrigée ; géométries impossibles refusées ; matrice d'essaim mal conditionnée détectée ; `essaim.py` refuse les manœuvres que le firmware rejetterait (plus de 32 étapes ou de 10 min).

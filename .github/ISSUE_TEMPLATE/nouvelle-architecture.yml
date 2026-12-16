@@ -1,0 +1,25 @@
+name: Nouvelle architecture de robot / New robot design
+description: Proposer un robot. Propose a robot design.
+labels: ["architecture"]
+body:
+  - type: textarea
+    id: principe
+    attributes:
+      label: Principe de mouvement et usage
+    validations:
+      required: true
+  - type: textarea
+    id: geometrie
+    attributes:
+      label: Géométrie paramétrable (dimensions chiffrées) et fabrication
+  - type: input
+    id: source
+    attributes:
+      label: Source (article, DOI, lien)
+  - type: checkboxes
+    id: surete
+    attributes:
+      label: Sûreté
+      options:
+        - label: Pas d'énergie embarquée, pas d'auto-réplication, arrêt quand le champ est coupé
+          required: true

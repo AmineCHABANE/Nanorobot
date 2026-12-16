@@ -1,0 +1,27 @@
+name: Résultat d'impression ou de mesure / Print or measurement result
+description: Partager une impression, une vitesse mesurée ou un échec. Share a print, a measured speed or a failure.
+labels: ["mesure"]
+body:
+  - type: input
+    id: robot
+    attributes:
+      label: Robot (identifiant du catalogue, ex. FAB-07-NAG-M)
+    validations:
+      required: true
+  - type: textarea
+    id: fabrication
+    attributes:
+      label: Fabrication
+      description: Machine, résine, objectif ou résolution, revêtement (métal, épaisseur), post-traitement.
+    validations:
+      required: true
+  - type: textarea
+    id: mesures
+    attributes:
+      label: Mesures
+      description: Liquide, champ (mT), fréquences et vitesses, ou le JSON de controle/pilote_auto/caracteriser.py. Joindre photo ou vidéo si possible.
+  - type: textarea
+    id: ecart
+    attributes:
+      label: Écart avec la simulation
+      description: Ce qui diffère des valeurs du catalogue, et vos hypothèses.

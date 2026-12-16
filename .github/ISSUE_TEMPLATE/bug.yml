@@ -1,0 +1,18 @@
+name: Bogue / Bug
+description: Un script, un test, le firmware ou l'interface ne fait pas ce qui est attendu.
+labels: ["bogue"]
+body:
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce qui s'est passé et ce qui était attendu
+    validations:
+      required: true
+  - type: textarea
+    id: reproduire
+    attributes:
+      label: Commande ou étapes pour reproduire
+  - type: input
+    id: version
+    attributes:
+      label: Version (CHANGELOG) ou commit
