@@ -19,7 +19,7 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Robot à interrupteur thermique | prochaine | Désactivation définitive programmée | Hydrogel qui se dissout au-dessus d'une température |
 | Trajectoires programmées (SEQ) | fait | Enchaîner directions, fréquences et durées | `SEQ ADD/RUN`, arrêt d'urgence prioritaire |
 | Robot porte-capteur fluorescent | recherche | Mesure locale de pH ou d'oxygène | Colorant sensible greffé sur la cage |
-| Nageur biodégradable | recherche | Disparaît après usage | Fer ou zinc au lieu du nickel (Johns Hopkins 2026) |
+| Nageur biodégradable (NAF) | fait (simulation) | Disparaît après usage | Fer sans titane ; durée de dégradation à mesurer |
 | Disque optique (OPT) | recherche | Pilotage par la lumière seule | Lithographie électronique, banc laser |
 | Cage ADN à verrou (ADN) | recherche | Ouverture sur une molécule cible | Origami ADN, aptamères |
 
@@ -33,8 +33,11 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Calibration automatique au capteur à effet Hall | fait | `CALAUTO`, compense des bobines inégales |
 | Interface web de pilotage (WebSerial) | fait | `controle/web/pilote.html` |
 | Recalage de la simulation sur des mesures | fait | `scripts/recalage.py` corrige l'efficacité magnétique |
-| Essaim en 2D (directions différentes par robot) | prochaine | Combiner adressage par fréquence et changements de direction |
-| Suivi vidéo multi-robots | prochaine | Mesurer un essaim entier d'un coup |
+| Essaim en 2D | fait | `essaim.py --2d` : un passage selon x puis selon y |
+| Essaim en boucle fermée | prochaine | Corriger chaque robot en continu grâce au suivi multi-robots |
+| Évitement d'obstacles | prochaine | Planifier un chemin autour d'obstacles vus à la caméra |
+| Robot à couche fer + hydrogel thermosensible | recherche | Désactivation par chauffage magnétique |
+| Suivi vidéo multi-robots | fait | `detecter_tous` + `suivre` : identité conservée même quand ils se croisent |
 
 ## Hors périmètre, volontairement
 

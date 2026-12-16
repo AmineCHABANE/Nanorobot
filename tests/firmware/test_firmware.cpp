@@ -53,6 +53,10 @@ int main() {
   for (int k = 0; k < 100; k++) { avancer(0.001); Vec v = champ(); maxy = std::max(maxy, std::fabs(v.y)); }
   VERIFIE(maxy < 0.05, "DIR 90 : champ perpendiculaire à y");
 
+  envoyer("SENS -1"); VERIFIE(sens == -1, "SENS -1 fixe le sens");
+  envoyer("SENS -1"); VERIFIE(sens == -1, "SENS est absolu (pas une bascule)");
+  envoyer("SENS 3"); VERIFIE(sens == -1, "SENS refuse une valeur autre que 1 ou -1");
+  envoyer("SENS 1"); VERIFIE(sens == 1, "SENS 1");
   envoyer("HOLD"); Vec h0 = champ(); avancer(0.05); Vec h1 = champ();
   VERIFIE(std::fabs(h0.x - h1.x) + std::fabs(h0.y - h1.y) + std::fabs(h0.z - h1.z) < 1e-9 && h0.norme() > 4.9, "HOLD : champ fixe");
 

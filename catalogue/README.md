@@ -1,18 +1,18 @@
 # Catalogue des robots (version 0.2)
 
-286 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
+300 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
 
 | Domaine | Robots |
 | --- | --- |
-| [Fabrication](#fabrication) | 46 |
+| [Fabrication](#fabrication) | 47 |
 | [Électronique](#électronique) | 15 |
 | [Énergie](#énergie) | 9 |
-| [Environnement et eau](#environnement-et-eau) | 28 |
-| [Agriculture](#agriculture) | 15 |
+| [Environnement et eau](#environnement-et-eau) | 31 |
+| [Agriculture](#agriculture) | 18 |
 | [Alimentation](#alimentation) | 12 |
-| [Santé (préclinique)](#santé-préclinique) | 34 |
+| [Santé (préclinique)](#santé-préclinique) | 37 |
 | [Pharmacie](#pharmacie) | 9 |
-| [Recherche et biologie](#recherche-et-biologie) | 34 |
+| [Recherche et biologie](#recherche-et-biologie) | 37 |
 | [Chimie](#chimie) | 12 |
 | [Matériaux et construction](#matériaux-et-construction) | 12 |
 | [Textile](#textile) | 6 |
@@ -21,7 +21,7 @@
 | [Métrologie](#métrologie) | 6 |
 | [Patrimoine](#patrimoine) | 6 |
 | [Espace](#espace) | 9 |
-| [Éducation](#éducation) | 15 |
+| [Éducation](#éducation) | 16 |
 | [Art et design](#art-et-design) | 12 |
 
 ## Fabrication
@@ -74,6 +74,7 @@
 | `FAB-12-DUO-M` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
 | `FAB-12-DUO-L` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
 | `FAB-13-TRI-M` | Assemblage coordonné à trois robots indépendants | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
+| `FAB-14-TRI-M` | Positionnement 2D de trois pièces en parallèle | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
 
 ## Électronique
 
@@ -141,6 +142,9 @@
 | `ENV-07-PEL-M` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 200 x 100 x 30, pelle 80 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
 | `ENV-07-PEL-L` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 340 x 180 x 45, pelle 120 µm | Aucune | eau | 5.0 | 1.92e+03 µm/s | Concept à valider |
 | `ENV-08-QUA-M` | Échantillonnage simultané en quatre points d'un canal | Quatuor à trajectoires indépendantes | L60 + L100 + L200 + L300 µm | Surfaces de capture | eau | 6 / 11 / 20 / 42 | manœuvre type en 22 s | Concept à valider |
+| `ENV-09-NAF-S` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L60 x D15 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 252 µm/s | Concept à valider |
+| `ENV-09-NAF-M` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L100 x D30 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 428 µm/s | Concept à valider |
+| `ENV-09-NAF-L` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L200 x D50 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 735 µm/s | Concept à valider |
 
 ## Agriculture
 
@@ -161,6 +165,9 @@
 | `AGR-05-FOR-S` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L60 x D15, pointe 10 µm | Aucune | eau ou gel | 60.0 | 220 µm/s (eau) | Concept à valider |
 | `AGR-05-FOR-M` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L100 x D30, pointe 20 µm | Aucune | eau ou gel | 60.0 | 373 µm/s (eau) | Concept à valider |
 | `AGR-05-FOR-L` | Prélèvement dans des tissus végétaux modèles | Nageur-foreuse | L200 x D50, pointe 35 µm | Aucune | eau ou gel | 44.4 | 497 µm/s (eau) | Concept à valider |
+| `AGR-06-NAF-S` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L60 x D15 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 252 µm/s | Concept à valider |
+| `AGR-06-NAF-M` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L100 x D30 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 428 µm/s | Concept à valider |
+| `AGR-06-NAF-L` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L200 x D50 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 735 µm/s | Concept à valider |
 
 ## Alimentation
 
@@ -217,6 +224,9 @@
 | `SAN-10-FOR-M` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L100 x D30, pointe 20 µm | Revêtement Ti biocompatible | eau ou gel | 60.0 | 373 µm/s (eau) | Recherche active |
 | `SAN-10-FOR-L` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L200 x D50, pointe 35 µm | Revêtement Ti biocompatible | eau ou gel | 44.4 | 497 µm/s (eau) | Recherche active |
 | `SAN-11-TRI-M` | Livraison de trois substances à trois endroits d'un modèle | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Hydrogels chargés | eau | 9 / 20 / 42 | manœuvre type en 11 s | Concept à valider |
+| `SAN-12-NAF-S` | Livraison puis disparition du robot sur modèle | Nageur biodégradable (fer) | L60 x D15 µm | Médicament dans un hydrogel | eau | 60.0 | 252 µm/s | Recherche active |
+| `SAN-12-NAF-M` | Livraison puis disparition du robot sur modèle | Nageur biodégradable (fer) | L100 x D30 µm | Médicament dans un hydrogel | eau | 60.0 | 428 µm/s | Recherche active |
+| `SAN-12-NAF-L` | Livraison puis disparition du robot sur modèle | Nageur biodégradable (fer) | L200 x D50 µm | Médicament dans un hydrogel | eau | 60.0 | 735 µm/s | Recherche active |
 
 ## Pharmacie
 
@@ -270,6 +280,9 @@
 | `REC-09-DUO-M` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
 | `REC-09-DUO-L` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
 | `REC-10-QUA-M` | Essaim de quatre robots aux trajectoires indépendantes | Quatuor à trajectoires indépendantes | L60 + L100 + L200 + L300 µm | Aucune | eau | 6 / 11 / 20 / 42 | manœuvre type en 22 s | Recherche active |
+| `REC-11-NAF-S` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L60 x D15 µm | Aucune | eau | 60.0 | 252 µm/s | Recherche active |
+| `REC-11-NAF-M` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L100 x D30 µm | Aucune | eau | 60.0 | 428 µm/s | Recherche active |
+| `REC-11-NAF-L` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L200 x D50 µm | Aucune | eau | 60.0 | 735 µm/s | Recherche active |
 
 ## Chimie
 
@@ -387,6 +400,7 @@
 | `EDU-05-CUM-S` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 6 x 4 x 1.0, aimant 2x1 mm | Aucune | glycérine | 2.0 | 14 mm/s | Démontré en laboratoire |
 | `EDU-05-CUM-M` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 10 x 6 x 1.5, aimant 3x1.5 mm | Aucune | glycérine | 2.0 | 23 mm/s | Démontré en laboratoire |
 | `EDU-05-CUM-L` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 16 x 10 x 2.0, aimant 5x2 mm | Aucune | glycérine | 2.0 | 36 mm/s | Démontré en laboratoire |
+| `EDU-06-TRI-M` | Défi de programmation : trois robots, trois cibles, un seul champ | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
 
 ## Art et design
 

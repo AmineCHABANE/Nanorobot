@@ -10,6 +10,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simulation as S
 from catalogue import ARCH, robots_du_groupe
 
+def commandes_2d(arch, cibles_xy_um, champ_mT=2.0):
+    """Cibles (x, y) en µm dans le repère des bobines : un passage selon x puis un selon y."""
+    mods = robots_du_groupe(ARCH[arch]["tailles"]["M"])
+    if len(cibles_xy_um) != len(mods):
+        raise ValueError(f"{arch} compte {len(mods)} robots : donner {len(mods)} cibles")
+    plan = S.planifier_2d(mods, champ_mT / 1000, [(x * 1e-6, y * 1e-6) for x, y in cibles_xy_um])
+    lignes = ["SEQ CLEAR"] + [f"SEQ ADD {l:g} 0 {f if t > 0 else -f:.2f} {champ_mT:g} {round(abs(t) * 1000)}"
+                              for l, f, t in plan if abs(t) * 1000 >= 1]
+    return lignes + ["SEQ RUN"], plan
+
 def commandes(arch, cibles_um, direction=0.0, champ_mT=2.0):
     mods = robots_du_groupe(ARCH[arch]["tailles"]["M"])
     if len(cibles_um) != len(mods):
@@ -25,13 +35,20 @@ def commandes(arch, cibles_um, direction=0.0, champ_mT=2.0):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("arch", choices=["TRI", "QUA"])
-    ap.add_argument("cibles", type=float, nargs="+", help="déplacement de chaque robot, en µm, du plus petit au plus grand")
+    ap.add_argument("cibles", type=float, nargs="+",
+                    help="déplacement de chaque robot en µm, du plus petit au plus grand (avec --2d : x1 y1 x2 y2 ...)")
+    ap.add_argument("--2d", dest="deux_d", action="store_true", help="cibles en 2D")
     ap.add_argument("--direction", type=float, default=0.0)
     ap.add_argument("--champ", type=float, default=2.0, help="mT")
     a = ap.parse_args()
-    lignes, plan = commandes(a.arch, a.cibles, a.direction, a.champ)
+    if a.deux_d:
+        lignes, plan = commandes_2d(a.arch, list(zip(a.cibles[::2], a.cibles[1::2])), a.champ)
+        duree = sum(abs(p[-1]) for p in plan)
+    else:
+        lignes, plan = commandes(a.arch, a.cibles, a.direction, a.champ)
+        duree = sum(abs(t) for _, t in plan)
     print("\n".join(lignes))
-    print(f"# durée totale : {sum(abs(t) for _, t in plan):.1f} s", file=sys.stderr)
+    print(f"# durée totale : {duree:.1f} s", file=sys.stderr)
 
 if __name__ == "__main__":
     main()
