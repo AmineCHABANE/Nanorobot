@@ -1,0 +1,353 @@
+{
+ "verifie_le": "2026-12-17",
+ "entrees": [
+  {
+   "type": "labo",
+   "nom": "Multi-Scale Robotics Lab (Bradley Nelson)",
+   "lieu": "ETH Zurich, Institute of Robotics and Intelligent Systems",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "Microrobots magnétiques pour la médecine peu invasive, dont la chirurgie de l'œil",
+    "en": "Magnetic microrobots for minimally invasive medicine, including eye surgery"
+   },
+   "source": "https://en.wikipedia.org/wiki/Institute_of_Robotics_and_Intelligent_Systems"
+  },
+  {
+   "type": "labo",
+   "nom": "Microbiorobotic Systems Laboratory (Selman Sakar)",
+   "lieu": "EPFL, Lausanne",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "Microrobots souples et biohybrides",
+    "en": "Soft and biohybrid microrobots"
+   },
+   "source": "https://www.epfl.ch/labs/microbs"
+  },
+  {
+   "type": "labo",
+   "nom": "Département Physical Intelligence",
+   "lieu": "Max Planck Institute for Intelligent Systems, Stuttgart",
+   "pays": {
+    "fr": "Allemagne",
+    "en": "Germany"
+   },
+   "quoi": {
+    "fr": "Microrobots magnétiques, essaims, microalgues rendues magnétiques",
+    "en": "Magnetic microrobots, swarms, magnetised microalgae"
+   },
+   "source": "https://is.mpg.de/pi/news",
+   "nom_en": "Physical Intelligence Department"
+  },
+  {
+   "type": "labo",
+   "nom": "Micro Nano and Molecular Systems (Peer Fischer)",
+   "lieu": "Université de Heidelberg",
+   "pays": {
+    "fr": "Allemagne",
+    "en": "Germany"
+   },
+   "quoi": {
+    "fr": "Micro- et nanohélices propulsées, systèmes moléculaires",
+    "en": "Propelled micro- and nanohelices, molecular systems"
+   },
+   "source": "https://www.imseam.uni-heidelberg.de/en/fischer",
+   "lieu_en": "Heidelberg University"
+  },
+  {
+   "type": "labo",
+   "nom": "Microrobotique (Oliver G. Schmidt)",
+   "lieu": "TU Chemnitz",
+   "pays": {
+    "fr": "Allemagne",
+    "en": "Germany"
+   },
+   "quoi": {
+    "fr": "Microrobots intelligents qui communiquent et collaborent dans l'eau",
+    "en": "Smart microrobots that communicate and collaborate in water"
+   },
+   "source": "https://www.tu-chemnitz.de/tu/pressestelle/aktuell/13085/en",
+   "nom_en": "Microrobotics (Oliver G. Schmidt)"
+  },
+  {
+   "type": "labo",
+   "nom": "Smart Nano-Bio-Devices (Samuel Sánchez)",
+   "lieu": "IBEC, Barcelone",
+   "pays": {
+    "fr": "Espagne",
+    "en": "Spain"
+   },
+   "quoi": {
+    "fr": "Nanomoteurs et nanorobots autopropulsés pour la biomédecine",
+    "en": "Self-propelled nanomotors and nanorobots for biomedicine"
+   },
+   "source": "https://www.icrea.cat/community/icreas/17705/samuel-sanchez-ordonez",
+   "lieu_en": "IBEC, Barcelona"
+  },
+  {
+   "type": "labo",
+   "nom": "Microrobotique et nanobiocapteurs (Mariana Medina-Sánchez)",
+   "lieu": "CIC nanoGUNE, Saint-Sébastien",
+   "pays": {
+    "fr": "Espagne",
+    "en": "Spain"
+   },
+   "quoi": {
+    "fr": "Microrobotique, nanobiocapteurs et IA pour la procréation assistée",
+    "en": "Microrobotics, nanobiosensors and AI for assisted reproduction"
+   },
+   "source": "https://www.nanogune.eu/en/research/nanobiosystems/news/mariana-medina-sanchez-sinergy-microrobotics-nanobiosensors-ai-transforming-assisted-reproduction",
+   "nom_en": "Microrobotics and nanobiosensors (Mariana Medina-Sánchez)",
+   "lieu_en": "CIC nanoGUNE, San Sebastián"
+  },
+  {
+   "type": "labo",
+   "nom": "Medical Microrobotics Lab",
+   "lieu": "Scuola Superiore Sant'Anna, Institut de BioRobotique, Pise",
+   "pays": {
+    "fr": "Italie",
+    "en": "Italy"
+   },
+   "quoi": {
+    "fr": "Microrobots médicaux et robotique chirurgicale",
+    "en": "Medical microrobots and surgical robotics"
+   },
+   "source": "https://www.santannapisa.it/en/institute/biorobotics/medical-microrobotics-lab",
+   "lieu_en": "Scuola Superiore Sant'Anna, BioRobotics Institute, Pisa"
+  },
+  {
+   "type": "labo",
+   "nom": "Smart Bio-Interfaces (Gianni Ciofani)",
+   "lieu": "Istituto Italiano di Tecnologia, Pontedera",
+   "pays": {
+    "fr": "Italie",
+    "en": "Italy"
+   },
+   "quoi": {
+    "fr": "Nanomatériaux et nanorobots en interface avec le vivant",
+    "en": "Nanomaterials and nanorobots interfacing with living systems"
+   },
+   "source": "https://www.iit.it/en-US/web/guest/staff/-/people/gianni-ciofani"
+  },
+  {
+   "type": "labo",
+   "nom": "Surgical Robotics Laboratory",
+   "lieu": "Université de Twente, Enschede",
+   "pays": {
+    "fr": "Pays-Bas",
+    "en": "Netherlands"
+   },
+   "quoi": {
+    "fr": "Microrobots magnétiques collaboratifs, robotique chirurgicale",
+    "en": "Collaborative magnetic microrobots, surgical robotics"
+   },
+   "source": "https://www.utwente.nl/en/et/be/research/sr/",
+   "lieu_en": "University of Twente, Enschede"
+  },
+  {
+   "type": "labo",
+   "nom": "Micro- et nanorobotique, département AS2M",
+   "lieu": "Institut FEMTO-ST, Besançon",
+   "pays": {
+    "fr": "France",
+    "en": "France"
+   },
+   "quoi": {
+    "fr": "Micromanipulation, microassemblage et nanorobotique",
+    "en": "Micromanipulation, microassembly and nanorobotics"
+   },
+   "source": "https://teams.femto-st.fr/micro-and-nano-robotics",
+   "nom_en": "Micro- and nanorobotics, AS2M department",
+   "lieu_en": "FEMTO-ST Institute, Besançon"
+  },
+  {
+   "type": "labo",
+   "nom": "Microrobotique mobile",
+   "lieu": "ISIR, Sorbonne Université, Paris",
+   "pays": {
+    "fr": "France",
+    "en": "France"
+   },
+   "quoi": {
+    "fr": "Microrobots mobiles, manipulation de cellules",
+    "en": "Mobile microrobots, cell manipulation"
+   },
+   "source": "https://www.isir.upmc.fr/projects/mobile-microrobotics/?lang=en",
+   "nom_en": "Mobile microrobotics",
+   "lieu_en": "ISIR, Sorbonne University, Paris"
+  },
+  {
+   "type": "labo",
+   "nom": "Nanorobots (Martin Pumera)",
+   "lieu": "VŠB, Université technique d'Ostrava",
+   "pays": {
+    "fr": "Tchéquie",
+    "en": "Czechia"
+   },
+   "quoi": {
+    "fr": "Micro- et nanorobots pour la biomédecine et l'environnement",
+    "en": "Micro- and nanorobots for biomedicine and the environment"
+   },
+   "source": "https://nanorobots.vsb.cz/en/people/about-martin/",
+   "lieu_en": "VŠB – Technical University of Ostrava"
+  },
+  {
+   "type": "labo",
+   "nom": "STORM Lab (Pietro Valdastri)",
+   "lieu": "Université de Leeds",
+   "pays": {
+    "fr": "Royaume-Uni",
+    "en": "United Kingdom"
+   },
+   "quoi": {
+    "fr": "Petits robots magnétiques pour l'endoscopie et le cancer",
+    "en": "Small magnetic robots for endoscopy and cancer care"
+   },
+   "source": "https://www.leeds.ac.uk/news/article/5354/tiny-surgical-robots-could-transform-detection-and-treatment-of-cancers",
+   "lieu_en": "University of Leeds"
+  },
+  {
+   "type": "projet",
+   "nom": "I-BOT : Implantable microroBOT",
+   "lieu": "Scuola Superiore Sant'Anna (coordinateur)",
+   "pays": {
+    "fr": "Italie",
+    "en": "Italy"
+   },
+   "quoi": {
+    "fr": "ERC, 2025-2029, 1,50 M€ de l'UE",
+    "en": "ERC, 2025-2029, EUR 1.50 M EU contribution"
+   },
+   "source": "https://cordis.europa.eu/project/id/101162939",
+   "nom_en": "I-BOT: Implantable microroBOT",
+   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)"
+  },
+  {
+   "type": "projet",
+   "nom": "SOFTINVADERS : microrobots ultra-souples contre les tumeurs",
+   "lieu": "Scuola Superiore Sant'Anna (coordinateur)",
+   "pays": {
+    "fr": "Italie",
+    "en": "Italy"
+   },
+   "quoi": {
+    "fr": "ERC, 2025-2027, 150 000 € de l'UE",
+    "en": "ERC, 2025-2027, EUR 150,000 EU contribution"
+   },
+   "source": "https://cordis.europa.eu/project/id/101213190",
+   "nom_en": "SOFTINVADERS: ultra-soft microrobots for tumour penetration",
+   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)"
+  },
+  {
+   "type": "projet",
+   "nom": "MAGMAbots : hyperthermie par microrobots magnétiques",
+   "lieu": "Istituto Italiano di Tecnologia (coordinateur)",
+   "pays": {
+    "fr": "Italie",
+    "en": "Italy"
+   },
+   "quoi": {
+    "fr": "Marie Skłodowska-Curie, 2026-2028, 209 000 € de l'UE",
+    "en": "Marie Skłodowska-Curie, 2026-2028, EUR 209,000 EU contribution"
+   },
+   "source": "https://cordis.europa.eu/project/id/101277686",
+   "nom_en": "MAGMAbots: magnetic hyperthermia with microrobots",
+   "lieu_en": "Istituto Italiano di Tecnologia (coordinator)"
+  },
+  {
+   "type": "projet",
+   "nom": "SmartMicroBiopsy : biopsie cérébrale par microrobot",
+   "lieu": "Robeauté (coordinateur)",
+   "pays": {
+    "fr": "France",
+    "en": "France"
+   },
+   "quoi": {
+    "fr": "EIC, 2025-2027, 2,50 M€ de l'UE",
+    "en": "EIC, 2025-2027, EUR 2.50 M EU contribution"
+   },
+   "source": "https://cordis.europa.eu/project/id/101217497",
+   "nom_en": "SmartMicroBiopsy: microrobotic brain biopsy",
+   "lieu_en": "Robeauté (coordinator)"
+  },
+  {
+   "type": "projet",
+   "nom": "Microrobots biohybrides à partir de nageurs magnétiques",
+   "lieu": "Université d'Exeter (coordinateur)",
+   "pays": {
+    "fr": "Royaume-Uni",
+    "en": "United Kingdom"
+   },
+   "quoi": {
+    "fr": "ERC, 2018-2024, 1,77 M€ de l'UE (terminé)",
+    "en": "ERC, 2018-2024, EUR 1.77 M EU contribution (completed)"
+   },
+   "source": "https://cordis.europa.eu/project/id/803894",
+   "nom_en": "Biohybrid microrobots from magnetic swimmers and S-layers",
+   "lieu_en": "University of Exeter (coordinator)"
+  },
+  {
+   "type": "entreprise",
+   "nom": "Robeauté",
+   "lieu": "Paris",
+   "pays": {
+    "fr": "France",
+    "en": "France"
+   },
+   "quoi": {
+    "fr": "Microrobot neurochirurgical de la taille d'un grain de riz",
+    "en": "Rice-grain-sized neurosurgical microrobot"
+   },
+   "source": "https://tech.eu/2026/01/02/robeaut-is-turning-microrobotics-into-a-surgical-platform-for-the-brain/"
+  },
+  {
+   "type": "entreprise",
+   "nom": "MagnebotiX",
+   "lieu": "Zurich",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "Générateurs de champ magnétique pour la microrobotique et la biologie",
+    "en": "Magnetic field generators for microrobotics and biology"
+   },
+   "source": "https://magneticsmag.com/magnebotix-in-zurich-enables-new-frontiers-in-micro-robotics-and-biotech/"
+  },
+  {
+   "type": "evenement",
+   "nom": "IEEE MARSS",
+   "lieu": "Conférence internationale, lieu variable",
+   "pays": {
+    "fr": "International",
+    "en": "International"
+   },
+   "quoi": {
+    "fr": "Manipulation, automatisation et robotique aux petites échelles, chaque année",
+    "en": "Manipulation, automation and robotics at small scales, yearly"
+   },
+   "source": "https://ieeenano.org/conferences/marss/",
+   "lieu_en": "International conference, changing venue"
+  },
+  {
+   "type": "formation",
+   "nom": "Microrobotics (ETH Zurich)",
+   "lieu": "Cours en ligne",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "Cours d'introduction à la microrobotique de l'ETH Zurich",
+    "en": "ETH Zurich introductory microrobotics course"
+   },
+   "source": "https://classcentral.com/course/engineering-eth-zurich-microrobotics-349976",
+   "lieu_en": "Online course"
+  }
+ ]
+}

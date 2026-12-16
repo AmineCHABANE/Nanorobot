@@ -72,3 +72,16 @@ def test_mentions_obligatoires():
 def test_contact_email_publie():
     for page in ("cgv.html", "index.html", "etablissements.html"):
         assert "chabane.amine7@icloud.com" in _texte(DOCS / page), page
+
+
+def test_annuaire_europeen():
+    donnees = json.loads(_texte(DOCS / "annuaire-europe.json"))
+    assert len(donnees["entrees"]) >= 20
+    for x in donnees["entrees"]:
+        assert x["source"].startswith("https://"), x["nom"]
+        assert x["pays"]["fr"] and x["pays"]["en"] and x["quoi"]["fr"] and x["quoi"]["en"], x["nom"]
+    for page in ("annuaire-europeen-microrobotique.html", "european-microrobotics-directory.html"):
+        s = _texte(DOCS / page)
+        assert 'hreflang="fr"' in s and 'hreflang="en"' in s
+        for x in donnees["entrees"]:
+            assert x["source"].replace("&", "&amp;") in s or x["source"] in s, (page, x["nom"])
