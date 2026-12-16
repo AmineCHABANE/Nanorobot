@@ -58,9 +58,12 @@ const uint32_t DUREE_MAX_MS = 10UL * 60UL * 1000UL;  // 10 min
 const uint32_t PERIODE_US = 500;     // mise à jour du champ à 2 kHz
 const float    CAL_MIN_mT = 1.0f, CAL_MAX_mT = 50.0f;   // calibration plausible
 const unsigned LIGNE_MAX  = 64;      // caractères par commande
-// Budget thermique : charge = intégrale à fuite de (B/BMAX)², constante TAU_S.
-// À pleine puissance, coupure après TAU_S·ln(5) ≈ 8 min ; ON refusé tant que
-// la charge n'est pas redescendue sous CHARGE_REPRISE.
+// Budget thermique (par bobine, v0.9) : pour chaque axe, intégrale à fuite du carré du
+// rapport cyclique (la chaleur dégagée est en R·I², I proportionnel au rapport cyclique),
+// constante TAU_S. Une bobine à 100 % en continu est coupée après TAU_S·ln(5) ≈ 8 min ;
+// ON refusé tant que la bobine la plus chaude n'est pas redescendue sous CHARGE_REPRISE.
+// Tient compte de la calibration (une bobine faible travaille plus près de 100 %) et du
+// mode : en champ tournant chaque bobine ne chauffe qu'à moitié, en HOLD une seule chauffe.
 const float    TAU_S = 300.0f, CHARGE_COUPURE = 240.0f, CHARGE_REPRISE = 120.0f;
 const uint32_t WDT_S = 3;            // chien de garde matériel
 
@@ -75,7 +78,9 @@ float  lacet = 0.0f, tangage = 0.0f;   // degrés
 int    sens = 1;
 double phase = 0.0;
 uint32_t dernierUs = 0, derniereCommandeMs = 0;
-float  charge_s = 0.0f;                // budget thermique consommé (s équivalentes à BMAX)
+float  charge_s = 0.0f;                // budget thermique de la bobine la plus chaude (s équivalentes à 100 %)
+float  charge_axe[3] = {0, 0, 0};
+float  dutyCarre[3] = {0, 0, 0};      // carré du rapport cyclique appliqué à chaque axe
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
 
 // ---- Séquences (trajectoires programmées, essaims) -------------------
@@ -101,6 +106,7 @@ void appliquerAxe(int i, float b_mT) {
   float d = b_mT / calib_mT[i];
   d = constrain(d, -1.0f, 1.0f);
   uint32_t duty = (uint32_t)(fabsf(d) * ((1 << PWM_BITS) - 1));
+  dutyCarre[i] = d * d;
   if (d >= 0) { PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); PWM_WRITE(AXES[i].rpwm, 2*i, duty); }
   else        { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, duty); }
 }
@@ -108,7 +114,7 @@ void appliquerAxe(int i, float b_mT) {
 void couper(const char *raison) {
   mode = ARRET;
   etapeCourante = -1;
-  for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); }
+  for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); dutyCarre[i] = 0; }
   digitalWrite(PIN_EN, LOW);
   digitalWrite(PIN_LED, LOW);
   Serial.printf("OFF (%s)\n", raison);
@@ -277,9 +283,13 @@ void loop() {
   if (now - dernierUs < PERIODE_US) return;
   float dt = (now - dernierUs) * 1e-6f;
   dernierUs = now;
-  float p = mode == TOURNANT || mode == FIXE ? amplitude_mT / BMAX_mT : 0.0f;
-  charge_s += (p * p - charge_s / TAU_S) * dt;
-  if (charge_s < 0) charge_s = 0;
+  charge_s = 0;
+  for (int i = 0; i < 3; i++) {
+    float q = mode == ARRET ? 0.0f : dutyCarre[i];
+    charge_axe[i] += (q - charge_axe[i] / TAU_S) * dt;
+    if (charge_axe[i] < 0) charge_axe[i] = 0;
+    if (charge_axe[i] > charge_s) charge_s = charge_axe[i];
+  }
   if (mode != ARRET && charge_s > CHARGE_COUPURE) couper("budget thermique");
   if (mode == ARRET) return;
 

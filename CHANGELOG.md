@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Non publié (cycle technique du 16 décembre 2026)
+- **Sûreté** : budget thermique calculé bobine par bobine à partir du rapport cyclique réel. L'ancien calcul sur (B/BMAX)² sous-estimait d'un facteur 4 l'échauffement d'une bobine faible (calibrée à 6 mT) poussée à 100 % ; elle est maintenant coupée comme les autres. En champ tournant, la puissance se répartit entre deux bobines et la coupure ne tombe plus à tort.
+
 ## v0.7 (16 décembre 2026)
 - **Caractérisation automatique** (`controle/pilote_auto/caracteriser.py`) : balayage de 1 à 60 Hz en aller-retour (le robot reste dans le champ de la caméra), suivi vidéo, fréquence de décrochage mesurée, efficacité magnétique recalée ; durée bornée à 9 min, OFF garanti même en cas d'erreur. Testée sur un film synthétique passé au vrai détecteur.
 - **Référence** : README en anglais, bibliographie sourcée (`docs/references.md`), fichier de citation (`CITATION.cff`), modèles d'issues (résultat d'impression, nouvelle architecture, bogue) et de PR, code de conduite, badge de CI.

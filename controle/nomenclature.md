@@ -40,4 +40,4 @@ Ajouter un fusible de 3 A sur l'alimentation de chaque module.
 
 ### Protections logicielles (v0.6)
 
-Chien de garde matériel de 3 s, coupure après 10 min sans commande (STATUS ne compte pas), budget thermique (environ 8 min à pleine puissance, puis refus de ON tant que les bobines n'ont pas refroidi), refus des valeurs non finies, des lignes de plus de 64 caractères et des calibrations hors de 1 à 50 mT.
+Chien de garde matériel de 3 s, coupure après 10 min sans commande (STATUS ne compte pas), budget thermique par bobine (une bobine à 100 % en continu est coupée vers 8 min, en tenant compte de la calibration ; en champ tournant chaque bobine ne chauffe qu'à moitié ; ON refusé tant que la plus chaude n'a pas refroidi), refus des valeurs non finies, des lignes de plus de 64 caractères et des calibrations hors de 1 à 50 mT.
