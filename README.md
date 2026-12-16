@@ -1,6 +1,6 @@
 # Nanorobot : microrobots magnétiques imprimables
 
-Un catalogue de 225 microrobots pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Tout est en version 0 : chaque robot est un point de départ à améliorer par l'essai.
+Un catalogue de 225 microrobots pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.2 : chaque robot passe 121 tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Les six architectures](docs/images/architectures.png)
 
@@ -12,7 +12,7 @@ python3 scripts/helice.py helice.stl --longueur 150 --tours 4   # un robot sur m
 python3 controle/calcul/bobines_helmholtz.py --champ 10 --rayon 30
 ```
 
-Python 3.8 ou plus, sans dépendance externe.
+Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requirements-tests.txt` puis `python -m pytest -q tests`.
 
 ## Contenu
 
@@ -20,6 +20,8 @@ Python 3.8 ou plus, sans dépendance externe.
 | --- | --- |
 | [`catalogue/`](catalogue/README.md) | Les 225 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
 | `scripts/formes.py` | Six architectures paramétriques : nageur hélicoïdal, nageur à cage, nageur à fourche, culbuteur, rouleau-brosse, millirobot à aimant |
+| `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
+| `tests/` | 121 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
 | `design/helice-v1/` | Hélice v1, le premier robot recommandé |
 | `controle/firmware/` | Firmware ESP32 du champ magnétique tournant 3 axes (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) |
@@ -38,7 +40,7 @@ Python 3.8 ou plus, sans dépendance externe.
 | FOU | Nageur à fourche | 80 à 245 µm | Deux photons + Ni/Ti | Champ tournant puis fixe |
 | CUL | Culbuteur | 100 à 400 µm | Deux photons + Ni ou résine magnétique | Champ tournant, roule |
 | BRO | Rouleau-brosse | 100 à 300 µm | Deux photons + Ni/Ti | Champ tournant |
-| MIL | Millirobot à aimant | 8 à 20 mm | Imprimante résine de bureau + aimant NdFeB | Aimant ou bobines |
+| MIL | Millirobot à aimant | 8 à 20 mm | Imprimante résine de bureau + aimant NdFeB | Aimant ou bobines, dans la glycérine |
 
 Deux architectures non imprimables sont aussi décrites dans le catalogue : l'origami ADN (ADN) et le disque optique poussé par la lumière (OPT).
 

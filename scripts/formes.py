@@ -13,30 +13,41 @@ def _n(u):
     return [c / m for c in u]
 
 def tube(points, rayon, seg=12, ferme=False):
-    """Balaye un cercle le long d'une polyligne (liste de points 3D). Extrémités bouchées sauf si ferme."""
-    pts = list(points)
-    if ferme: pts = pts + [pts[0], pts[1]]
+    """Balaye un cercle le long d'une polyligne (liste de points 3D).
+
+    ferme=False : extrémités bouchées. ferme=True : boucle (anneau), le dernier point rejoint le premier.
+    Le repère est transporté parallèlement pour éviter les torsions.
+    """
+    pts = [tuple(p) for p in points]
+    n = len(pts)
+    def tangente(i):
+        if ferme: a, b = pts[(i - 1) % n], pts[(i + 1) % n]
+        else: a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        return _n(_v(a, b))
+    T0 = tangente(0)
+    ref = [0, 0, 1] if abs(T0[2]) < 0.9 else [1, 0, 0]
+    N = _n(_x(ref, T0))
     anneaux = []
-    ref_prec = None
-    for i, p in enumerate(pts if not ferme else pts[:-1]):
-        a = pts[max(i - 1, 0)]; b = pts[min(i + 1, len(pts) - 1)]
-        T = _n(_v(a, b))
-        ref = ref_prec or ([0, 0, 1] if abs(T[2]) < 0.9 else [1, 0, 0])
-        N = _n(_x(ref, T)) if ref_prec is None else _n(_x(T, _x(ref_prec, T)))
-        if ref_prec is not None:
-            N = _n([ref_prec[k] - sum(ref_prec[j]*T[j] for j in range(3)) * T[k] for k in range(3)])
-        B = _x(T, N); ref_prec = N
-        anneaux.append([tuple(p[k] + rayon * (math.cos(t) * N[k] + math.sin(t) * B[k]) for k in range(3))
+    for i in range(n):
+        T = tangente(i)
+        N = _n([N[k] - sum(N[j] * T[j] for j in range(3)) * T[k] for k in range(3)])  # transport parallèle
+        B = _x(T, N)
+        anneaux.append([tuple(pts[i][k] + rayon * (math.cos(t) * N[k] + math.sin(t) * B[k]) for k in range(3))
                         for t in (2 * math.pi * j / seg for j in range(seg))])
     tris = []
-    for i in range(len(anneaux) - 1):
-        r0, r1 = anneaux[i], anneaux[i + 1]
+    paires = [(i, i + 1) for i in range(n - 1)] + ([(n - 1, 0)] if ferme else [])
+    for i0, i1 in paires:
+        r0, r1 = anneaux[i0], anneaux[i1]
+        dec = 0
+        if ferme and i1 == 0:
+            dec = min(range(seg), key=lambda d: sum((r0[0][k] - r1[d][k]) ** 2 for k in range(3)))
         for j in range(seg):
-            a, b, c, e = r0[j], r0[(j + 1) % seg], r1[(j + 1) % seg], r1[j]
+            a, b = r0[j], r0[(j + 1) % seg]
+            c, e = r1[(j + 1 + dec) % seg], r1[(j + dec) % seg]
             tris += [(a, b, c), (a, c, e)]
     if not ferme:
-        for idx, inv in ((0, True), (len(anneaux) - 1, False)):
-            c = tuple(pts[idx])
+        for idx, inv in ((0, True), (n - 1, False)):
+            c = pts[idx]
             for j in range(seg):
                 a, b = anneaux[idx][j], anneaux[idx][(j + 1) % seg]
                 tris.append((c, b, a) if inv else (c, a, b))
@@ -89,9 +100,11 @@ def nageur(L, D, d, tours, tete_d, tete_h):
     """Hélice sur disque d'ancrage (référence : Hélice v1)."""
     z0 = tete_h + d / 2 - min(1.0, d / 4)
     R = (D - d) / 2
-    rayon_ancrage = [(0, 0, z0), (R, 0, z0)]            # relie solidement l'hélice au disque
-    return (cylindre((0, 0, 0), tete_d / 2, tete_h) + tube(rayon_ancrage, d / 2, seg=12)
-            + tube(helice_pts(R, z0, L - tete_h - d, tours), d / 2))
+    pts = helice_pts(R, z0, L - tete_h - d, tours)
+    bas = [(0, 0, z0), pts[0]]                      # relie l'hélice au disque d'ancrage
+    haut = [pts[-1], (0, 0, pts[-1][2])]            # ramène le sommet sur l'axe (fixe cage, fourche)
+    return (cylindre((0, 0, 0), tete_d / 2, tete_h) + tube(bas, d / 2, seg=12)
+            + tube(pts, d / 2) + tube(haut, d / 2, seg=12))
 
 def nageur_cage(L, D, d, tours, tete_d, tete_h, cage_d, barreau):
     """Hélice + cage sphérique ajourée au sommet pour transporter une charge (cellule, bille, gel)."""

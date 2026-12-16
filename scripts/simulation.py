@@ -1,0 +1,103 @@
+"""Simulation physique simplifiée des robots (bas nombre de Reynolds).
+
+Modèles :
+- nageurs hélicoïdaux : théorie des forces résistives (Gray et Hancock) + couple magnétique,
+  intégration temporelle de l'angle du robot qui suit (ou décroche de) un champ tournant ;
+- culbuteurs et rouleaux : roulement sans glissement idéalisé, couple magnétique contre poids ;
+- millirobots : aimant NdFeB, vérification du nombre de Reynolds dans le liquide choisi.
+Ordres de grandeur : à recaler sur les premières mesures (paramètre efficacite_moment).
+"""
+import math
+from dataclasses import dataclass
+
+G = 9.81
+MS_NI = 4.85e5          # A/m
+BR_NDFEB = 1.3          # T, aimantation rémanente d'un aimant N42
+MU0 = 4e-7 * math.pi
+RHO_RESINE = 1200.0     # kg/m³, IP-S polymérisée (approximation)
+RHO_NI = 8900.0
+
+@dataclass
+class Liquide:
+    nom: str
+    viscosite: float      # Pa.s
+    densite: float        # kg/m³
+
+EAU = Liquide("eau", 1.0e-3, 1000.0)
+GLYCERINE = Liquide("glycérine", 1.0, 1260.0)
+SIROP = Liquide("sirop de glucose", 10.0, 1400.0)
+
+@dataclass
+class ModeleHelice:
+    A: float       # N.s/m : traînée axiale (hélice + tête)
+    B: float       # N.s   : couplage rotation -> poussée
+    D: float       # N.m.s : traînée en rotation effective
+    m: float       # A.m²  : moment magnétique perpendiculaire à l'axe
+    volume: float  # m³
+    longueur: float  # m
+
+def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, efficacite_moment=0.05, unite=1e-6,
+                  aimant=None, charge_d=0.0):
+    """charge_d : diamètre d'une charge ou d'un outil porté en bout d'axe (cage, fourche), traité comme une sphère."""
+    mu = liquide.viscosite
+    R = (D - d) / 2 * unite; a = d / 2 * unite
+    lam = (L - tete_h - d) / tours * unite
+    Lf = tours * math.hypot(2 * math.pi * R, lam)
+    psi = math.atan2(2 * math.pi * R, lam); s, c = math.sin(psi), math.cos(psi)
+    lg = math.log(2 * lam / a)
+    xt = 2 * math.pi * mu / (lg - 0.5); xn = 4 * math.pi * mu / (lg + 0.5)
+    A = Lf * (xt * c * c + xn * s * s)
+    B = Lf * (xn - xt) * s * c * R
+    Dr = Lf * R * R * (xt * s * s + xn * c * c)
+    rt = (tete_d * tete_h * 0.75) ** 0.5 / 2 * unite
+    At, Dt = 6 * math.pi * mu * rt, 8 * math.pi * mu * rt ** 3
+    if charge_d:
+        rc = charge_d / 2 * unite
+        At += 6 * math.pi * mu * rc
+        Dt += 8 * math.pi * mu * rc ** 3
+    vol = Lf * math.pi * a * a + math.pi * (tete_d / 2 * unite) ** 2 * tete_h * unite
+    if aimant:                                    # (diamètre, hauteur) dans la même unité
+        ad, ah = aimant[0] * unite, aimant[1] * unite
+        va = math.pi * (ad / 2) ** 2 * ah
+        m = BR_NDFEB / MU0 * va
+        At += 6 * math.pi * mu * (va * 3 / (4 * math.pi)) ** (1 / 3)
+        Dt += 8 * math.pi * mu * (va * 3 / (4 * math.pi))
+    else:
+        m = MS_NI * Lf * math.pi * a * ep_ni_nm * 1e-9 * efficacite_moment
+    return ModeleHelice(A + At, B, Dr + Dt - B * B / (A + At), m, vol, L * unite)
+
+def frequence_decrochage(mod: ModeleHelice, champ_T):
+    return mod.m * champ_T / (2 * math.pi * mod.D)
+
+def nager(mod: ModeleHelice, champ_T, f_hz, duree=None, pas=None):
+    """Intègre dphi/dt = (m B / D) sin(theta_champ - phi). Renvoie la vitesse moyenne (m/s)."""
+    if champ_T == 0 or f_hz == 0:
+        return 0.0
+    w = 2 * math.pi * f_hz
+    k = mod.m * champ_T / mod.D
+    periode = 1 / abs(f_hz)
+    duree = duree or 40 * periode
+    pas = pas or min(periode / 400, 0.05 / k)
+    t = phi = x = 0.0
+    while t < duree:
+        dphi = k * math.sin(w * t - phi)
+        phi += dphi * pas
+        x += mod.B / mod.A * dphi * pas
+        t += pas
+    return x / duree
+
+def vitesse_sedimentation(mod: ModeleHelice, liquide=EAU, densite=RHO_RESINE):
+    return (densite - liquide.densite) * mod.volume * G / mod.A
+
+def reynolds(vitesse, longueur, liquide):
+    return liquide.densite * abs(vitesse) * longueur / liquide.viscosite
+
+def couple_culbuteur(L, l, e, champ_T, ep_ni_nm=150.0, efficacite_moment=0.5, liquide=EAU, unite=1e-6):
+    """Rapport couple magnétique / couple de basculement dû au poids (doit être > 1)."""
+    L, l, e = L * unite, l * unite, e * unite
+    m = MS_NI * L * l * ep_ni_nm * 1e-9 * efficacite_moment
+    poids = (RHO_RESINE - liquide.densite) * L * l * e * G
+    return m * champ_T / (poids * L / 2)
+
+def vitesse_roulement(perimetre_m, f_hz, glissement=0.5):
+    return perimetre_m * f_hz * (1 - glissement)

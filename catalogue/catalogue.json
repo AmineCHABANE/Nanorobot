@@ -13,8 +13,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-01-FOU-M",
@@ -30,8 +35,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-01-FOU-L",
@@ -47,8 +57,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "FAB-01-CUL-S",
@@ -64,8 +79,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "FAB-01-CUL-M",
@@ -81,8 +101,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "FAB-01-CUL-L",
@@ -98,8 +123,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-01-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "FAB-02-FOU-S",
@@ -115,8 +145,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-02-FOU-M",
@@ -132,8 +167,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-02-FOU-L",
@@ -149,8 +189,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "FAB-02-CUL-S",
@@ -166,8 +211,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "FAB-02-CUL-M",
@@ -183,8 +233,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "FAB-02-CUL-L",
@@ -200,8 +255,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-02-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "FAB-03-BRO-S",
@@ -217,8 +277,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-03-BRO-M",
@@ -234,8 +299,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "FAB-03-BRO-L",
@@ -251,8 +321,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "FAB-03-NAG-S",
@@ -268,8 +343,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "FAB-03-NAG-M",
@@ -285,8 +365,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "FAB-03-NAG-L",
@@ -302,8 +387,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-03-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "FAB-04-CAG-S",
@@ -319,8 +409,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-04-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "FAB-04-CAG-M",
@@ -336,8 +431,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-04-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-04-CAG-L",
@@ -353,8 +453,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-04-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "FAB-05-BRO-S",
@@ -370,8 +475,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-05-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-05-BRO-M",
@@ -387,8 +497,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-05-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "FAB-05-BRO-L",
@@ -404,8 +519,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-05-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "FAB-06-FOU-S",
@@ -421,8 +541,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-06-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-06-FOU-M",
@@ -438,8 +563,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-06-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-06-FOU-L",
@@ -455,8 +585,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-06-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "FAB-07-NAG-S",
@@ -472,8 +607,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-07-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "FAB-07-NAG-M",
@@ -489,8 +629,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-07-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "FAB-07-NAG-L",
@@ -506,8 +651,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-07-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "FAB-08-FOU-S",
@@ -523,8 +673,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-08-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-08-FOU-M",
@@ -540,8 +695,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-08-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "FAB-08-FOU-L",
@@ -557,8 +717,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-08-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "FAB-09-CAG-S",
@@ -574,8 +739,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-09-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "FAB-09-CAG-M",
@@ -591,8 +761,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-09-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "FAB-09-CAG-L",
@@ -608,8 +783,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/FAB-09-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ELE-01-FOU-S",
@@ -625,8 +805,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-01-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ELE-01-FOU-M",
@@ -642,8 +827,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-01-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ELE-01-FOU-L",
@@ -659,8 +849,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-01-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "ELE-02-CAG-S",
@@ -676,8 +871,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-02-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ELE-02-CAG-M",
@@ -693,8 +893,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-02-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ELE-02-CAG-L",
@@ -710,8 +915,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-02-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ELE-03-BRO-S",
@@ -727,8 +937,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-03-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ELE-03-BRO-M",
@@ -744,8 +959,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-03-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ELE-03-BRO-L",
@@ -761,8 +981,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-03-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "ELE-04-CUL-S",
@@ -778,8 +1003,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-04-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "ELE-04-CUL-M",
@@ -795,8 +1025,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-04-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "ELE-04-CUL-L",
@@ -812,8 +1047,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ELE-04-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "ENE-01-CUL-S",
@@ -829,8 +1069,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-01-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "ENE-01-CUL-M",
@@ -846,8 +1091,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-01-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "ENE-01-CUL-L",
@@ -863,8 +1113,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-01-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "ENE-02-NAG-S",
@@ -880,8 +1135,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ENE-02-NAG-M",
@@ -897,8 +1157,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ENE-02-NAG-L",
@@ -914,8 +1179,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENE-03-BRO-S",
@@ -931,8 +1201,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-03-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ENE-03-BRO-M",
@@ -948,8 +1223,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-03-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENE-03-BRO-L",
@@ -965,8 +1245,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENE-03-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "ENV-01-CAG-S",
@@ -982,8 +1267,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ENV-01-CAG-M",
@@ -999,8 +1289,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ENV-01-CAG-L",
@@ -1016,8 +1311,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ENV-01-BRO-S",
@@ -1033,8 +1333,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ENV-01-BRO-M",
@@ -1050,8 +1355,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENV-01-BRO-L",
@@ -1067,8 +1377,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-01-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "ENV-02-NAG-S",
@@ -1084,8 +1399,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ENV-02-NAG-M",
@@ -1101,8 +1421,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ENV-02-NAG-L",
@@ -1118,8 +1443,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENV-02-CAG-S",
@@ -1135,8 +1465,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ENV-02-CAG-M",
@@ -1152,8 +1487,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ENV-02-CAG-L",
@@ -1169,8 +1509,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-02-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ENV-03-NAG-S",
@@ -1186,8 +1531,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-03-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ENV-03-NAG-M",
@@ -1203,8 +1553,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-03-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ENV-03-NAG-L",
@@ -1220,8 +1575,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-03-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENV-04-BRO-S",
@@ -1237,8 +1597,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-04-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ENV-04-BRO-M",
@@ -1254,8 +1619,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-04-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ENV-04-BRO-L",
@@ -1271,8 +1641,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-04-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "ENV-05-CAG-S",
@@ -1288,8 +1663,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-05-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ENV-05-CAG-M",
@@ -1305,8 +1685,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-05-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ENV-05-CAG-L",
@@ -1322,8 +1707,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-05-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ENV-06-MIL-S",
@@ -1333,14 +1723,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-06-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "ENV-06-MIL-M",
@@ -1350,14 +1745,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-06-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "ENV-06-MIL-L",
@@ -1367,14 +1767,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ENV-06-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "AGR-01-CAG-S",
@@ -1390,8 +1795,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-01-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "AGR-01-CAG-M",
@@ -1407,8 +1817,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-01-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "AGR-01-CAG-L",
@@ -1424,8 +1839,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-01-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "AGR-02-MIL-S",
@@ -1435,14 +1855,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-02-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "AGR-02-MIL-M",
@@ -1452,14 +1877,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-02-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "AGR-02-MIL-L",
@@ -1469,14 +1899,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-02-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "AGR-03-FOU-S",
@@ -1492,8 +1927,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-03-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "AGR-03-FOU-M",
@@ -1509,8 +1949,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-03-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "AGR-03-FOU-L",
@@ -1526,8 +1971,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-03-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "AGR-04-CAG-S",
@@ -1543,8 +1993,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-04-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "AGR-04-CAG-M",
@@ -1560,8 +2015,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-04-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "AGR-04-CAG-L",
@@ -1577,8 +2037,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/AGR-04-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "ALI-01-NAG-S",
@@ -1594,8 +2059,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-01-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ALI-01-NAG-M",
@@ -1611,8 +2081,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-01-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ALI-01-NAG-L",
@@ -1628,8 +2103,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-01-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ALI-02-NAG-S",
@@ -1645,8 +2125,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ALI-02-NAG-M",
@@ -1662,8 +2147,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ALI-02-NAG-L",
@@ -1679,8 +2169,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ALI-03-CAG-S",
@@ -1696,8 +2191,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-03-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ALI-03-CAG-M",
@@ -1713,8 +2213,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-03-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ALI-03-CAG-L",
@@ -1730,8 +2235,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ALI-03-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "SAN-01-CAG-S",
@@ -1747,8 +2257,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-01-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "SAN-01-CAG-M",
@@ -1764,8 +2279,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-01-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "SAN-01-CAG-L",
@@ -1781,8 +2301,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-01-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "SAN-01-ADN-S",
@@ -1798,8 +2323,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "SAN-01-ADN-M",
@@ -1815,8 +2345,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "SAN-01-ADN-L",
@@ -1832,8 +2367,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "SAN-02-CAG-S",
@@ -1849,8 +2389,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-02-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "SAN-02-CAG-M",
@@ -1866,8 +2411,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-02-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "SAN-02-CAG-L",
@@ -1883,8 +2433,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-02-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "SAN-03-NAG-S",
@@ -1900,8 +2455,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-03-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "SAN-03-NAG-M",
@@ -1917,8 +2477,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-03-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "SAN-03-NAG-L",
@@ -1934,8 +2499,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-03-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "SAN-04-FOU-S",
@@ -1951,8 +2521,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-04-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "SAN-04-FOU-M",
@@ -1968,8 +2543,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-04-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "SAN-04-FOU-L",
@@ -1985,8 +2565,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-04-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "SAN-05-CAG-S",
@@ -2002,8 +2587,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-05-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "SAN-05-CAG-M",
@@ -2019,8 +2609,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-05-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "SAN-05-CAG-L",
@@ -2036,8 +2631,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-05-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "SAN-06-NAG-S",
@@ -2053,8 +2653,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-06-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "SAN-06-NAG-M",
@@ -2070,8 +2675,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-06-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "SAN-06-NAG-L",
@@ -2087,8 +2697,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-06-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "SAN-07-BRO-S",
@@ -2104,8 +2719,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-07-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "SAN-07-BRO-M",
@@ -2121,8 +2741,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-07-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "SAN-07-BRO-L",
@@ -2138,8 +2763,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-07-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "SAN-08-NAG-S",
@@ -2155,8 +2785,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-08-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "SAN-08-NAG-M",
@@ -2172,8 +2807,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-08-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "SAN-08-NAG-L",
@@ -2189,8 +2829,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": true,
   "fichier": "stl/SAN-08-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "SAN-09-ADN-S",
@@ -2206,8 +2851,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "SAN-09-ADN-M",
@@ -2223,8 +2873,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "SAN-09-ADN-L",
@@ -2240,8 +2895,13 @@
   "surete": "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "PHA-01-NAG-S",
@@ -2257,8 +2917,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-01-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "PHA-01-NAG-M",
@@ -2274,8 +2939,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-01-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "PHA-01-NAG-L",
@@ -2291,8 +2961,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-01-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "PHA-02-NAG-S",
@@ -2308,8 +2983,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "PHA-02-NAG-M",
@@ -2325,8 +3005,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "PHA-02-NAG-L",
@@ -2342,8 +3027,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PHA-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "REC-01-FOU-S",
@@ -2359,8 +3049,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-01-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "REC-01-FOU-M",
@@ -2376,8 +3071,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-01-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "REC-01-FOU-L",
@@ -2393,8 +3093,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-01-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "REC-01-OPT-S",
@@ -2410,8 +3115,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-01-OPT-M",
@@ -2427,8 +3137,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-01-OPT-L",
@@ -2444,8 +3159,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-02-NAG-S",
@@ -2461,8 +3181,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "REC-02-NAG-M",
@@ -2478,8 +3203,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "REC-02-NAG-L",
@@ -2495,8 +3225,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "REC-03-NAG-S",
@@ -2512,8 +3247,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-03-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "REC-03-NAG-M",
@@ -2529,8 +3269,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-03-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "REC-03-NAG-L",
@@ -2546,8 +3291,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-03-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "REC-04-NAG-S",
@@ -2563,8 +3313,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "REC-04-NAG-M",
@@ -2580,8 +3335,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "REC-04-NAG-L",
@@ -2597,8 +3357,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "REC-04-MIL-S",
@@ -2608,14 +3373,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "REC-04-MIL-M",
@@ -2625,14 +3395,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "REC-04-MIL-L",
@@ -2642,14 +3417,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/REC-04-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "REC-05-ADN-S",
@@ -2665,8 +3445,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-05-ADN-M",
@@ -2682,8 +3467,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-05-ADN-L",
@@ -2699,8 +3489,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-06-OPT-S",
@@ -2716,8 +3511,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-06-OPT-M",
@@ -2733,8 +3533,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "REC-06-OPT-L",
@@ -2750,8 +3555,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": false,
   "fichier": "",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "",
+  "champ_mT": "",
+  "frequence_utile_Hz": "",
+  "decrochage_Hz": "",
+  "vitesse_utile": "",
+  "reynolds": ""
  },
  {
   "id": "CHI-01-NAG-S",
@@ -2767,8 +3577,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-01-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "CHI-01-NAG-M",
@@ -2784,8 +3599,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-01-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "CHI-01-NAG-L",
@@ -2801,8 +3621,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-01-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "CHI-02-NAG-S",
@@ -2818,8 +3643,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "CHI-02-NAG-M",
@@ -2835,8 +3665,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "CHI-02-NAG-L",
@@ -2852,8 +3687,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "CHI-02-CAG-S",
@@ -2869,8 +3709,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "CHI-02-CAG-M",
@@ -2886,8 +3731,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "CHI-02-CAG-L",
@@ -2903,8 +3753,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/CHI-02-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "MAT-01-CAG-S",
@@ -2920,8 +3775,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-01-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "MAT-01-CAG-M",
@@ -2937,8 +3797,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-01-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "MAT-01-CAG-L",
@@ -2954,8 +3819,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-01-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  },
  {
   "id": "MAT-02-CUL-S",
@@ -2971,8 +3841,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-02-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "MAT-02-CUL-M",
@@ -2988,8 +3863,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-02-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "MAT-02-CUL-L",
@@ -3005,8 +3885,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MAT-02-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "TEX-01-CUL-S",
@@ -3022,8 +3907,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "TEX-01-CUL-M",
@@ -3039,8 +3929,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "TEX-01-CUL-L",
@@ -3056,8 +3951,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "TEX-01-FOU-S",
@@ -3073,8 +3973,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "TEX-01-FOU-M",
@@ -3090,8 +3995,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "TEX-01-FOU-L",
@@ -3107,8 +4017,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/TEX-01-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "COS-01-NAG-S",
@@ -3124,8 +4039,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/COS-01-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "COS-01-NAG-M",
@@ -3141,8 +4061,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/COS-01-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "COS-01-NAG-L",
@@ -3158,8 +4083,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/COS-01-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "OPQ-01-BRO-S",
@@ -3175,8 +4105,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/OPQ-01-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "OPQ-01-BRO-M",
@@ -3192,8 +4127,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/OPQ-01-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "OPQ-01-BRO-L",
@@ -3209,8 +4149,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/OPQ-01-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "MET-01-CUL-S",
@@ -3226,8 +4171,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-01-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "MET-01-CUL-M",
@@ -3243,8 +4193,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-01-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "MET-01-CUL-L",
@@ -3260,8 +4215,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-01-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "MET-02-NAG-S",
@@ -3277,8 +4237,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-02-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "MET-02-NAG-M",
@@ -3294,8 +4259,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-02-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "MET-02-NAG-L",
@@ -3311,8 +4281,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/MET-02-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "PAT-01-BRO-S",
@@ -3328,8 +4303,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-BRO-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "471 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "PAT-01-BRO-M",
@@ -3345,8 +4325,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-BRO-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "707 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "PAT-01-BRO-L",
@@ -3362,8 +4347,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-BRO-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.41e+03 µm/s",
+  "reynolds": 0.42
  },
  {
   "id": "PAT-01-MIL-S",
@@ -3373,14 +4363,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Poils souples (IP-PDMS)",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "PAT-01-MIL-M",
@@ -3390,14 +4385,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Poils souples (IP-PDMS)",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "PAT-01-MIL-L",
@@ -3407,14 +4407,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Poils souples (IP-PDMS)",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/PAT-01-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ESP-01-MIL-S",
@@ -3424,14 +4429,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "ESP-01-MIL-M",
@@ -3441,14 +4451,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "ESP-01-MIL-L",
@@ -3458,14 +4473,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Concept à valider",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ESP-01-FOU-S",
@@ -3481,8 +4501,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-FOU-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.5,
+  "vitesse_utile": "270 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ESP-01-FOU-M",
@@ -3498,8 +4523,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-FOU-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 54.1,
+  "decrochage_Hz": 77.3,
+  "vitesse_utile": "393 µm/s",
+  "reynolds": 0.047
  },
  {
   "id": "ESP-01-FOU-L",
@@ -3515,8 +4545,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ESP-01-FOU-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 29.4,
+  "decrochage_Hz": 42.0,
+  "vitesse_utile": "293 µm/s",
+  "reynolds": 0.059
  },
  {
   "id": "EDU-01-MIL-S",
@@ -3526,14 +4561,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-01-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "EDU-01-MIL-M",
@@ -3543,14 +4583,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-01-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "EDU-01-MIL-L",
@@ -3560,14 +4605,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-01-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "EDU-02-MIL-S",
@@ -3577,14 +4627,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-02-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "EDU-02-MIL-M",
@@ -3594,14 +4649,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-02-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "EDU-02-MIL-L",
@@ -3611,14 +4671,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-02-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "EDU-03-MIL-S",
@@ -3628,14 +4693,19 @@
   "taille": "S",
   "dimensions": "L8 x D3, aimant 2x1 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-03-MIL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 20.8,
+  "vitesse_utile": "1.63 mm/s",
+  "reynolds": 0.016
  },
  {
   "id": "EDU-03-MIL-M",
@@ -3645,14 +4715,19 @@
   "taille": "M",
   "dimensions": "L12 x D4, aimant 3x1.5 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-03-MIL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 29.8,
+  "vitesse_utile": "2.91 mm/s",
+  "reynolds": 0.044
  },
  {
   "id": "EDU-03-MIL-L",
@@ -3662,14 +4737,19 @@
   "taille": "L",
   "dimensions": "L20 x D6, aimant 5x2 mm",
   "fonctionnalisation": "Aucune",
-  "pilotage": "Aimant permanent à la main ou bobines, 0,5-5 Hz",
+  "pilotage": "Aimant permanent ou bobines 5 mT, 0,5-5 Hz, dans la glycérine (bas Reynolds)",
   "fabrication": "Imprimante résine de bureau (MSLA, 25-50 µm) + aimant NdFeB collé",
   "maturite": "Démontré en laboratoire",
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/EDU-03-MIL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "glycérine",
+  "champ_mT": 5.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": 25.2,
+  "vitesse_utile": "4.18 mm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ART-01-NAG-S",
@@ -3685,8 +4765,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-NAG-S.stl",
-  "vitesse_10Hz_um_s": 42,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 284.8,
+  "vitesse_utile": "252 µm/s",
+  "reynolds": 0.015
  },
  {
   "id": "ART-01-NAG-M",
@@ -3702,8 +4787,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-NAG-M.stl",
-  "vitesse_10Hz_um_s": 71,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 60.0,
+  "decrochage_Hz": 139.1,
+  "vitesse_utile": "428 µm/s",
+  "reynolds": 0.043
  },
  {
   "id": "ART-01-NAG-L",
@@ -3719,8 +4809,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-NAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 46.0,
+  "decrochage_Hz": 65.7,
+  "vitesse_utile": "562 µm/s",
+  "reynolds": 0.11
  },
  {
   "id": "ART-01-CUL-S",
@@ -3736,8 +4831,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-CUL-S.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "575 µm/s",
+  "reynolds": 0.057
  },
  {
   "id": "ART-01-CUL-M",
@@ -3753,8 +4853,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-CUL-M.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "1.15e+03 µm/s",
+  "reynolds": 0.23
  },
  {
   "id": "ART-01-CUL-L",
@@ -3770,8 +4875,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-01-CUL-L.stl",
-  "vitesse_10Hz_um_s": "",
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 5.0,
+  "decrochage_Hz": "",
+  "vitesse_utile": "2.25e+03 µm/s",
+  "reynolds": 0.9
  },
  {
   "id": "ART-02-CAG-S",
@@ -3787,8 +4897,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-02-CAG-S.stl",
-  "vitesse_10Hz_um_s": 57,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 55.0,
+  "decrochage_Hz": 78.6,
+  "vitesse_utile": "225 µm/s",
+  "reynolds": 0.018
  },
  {
   "id": "ART-02-CAG-M",
@@ -3804,8 +4919,13 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-02-CAG-M.stl",
-  "vitesse_10Hz_um_s": 93,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 27.7,
+  "decrochage_Hz": 39.5,
+  "vitesse_utile": "180 µm/s",
+  "reynolds": 0.022
  },
  {
   "id": "ART-02-CAG-L",
@@ -3821,7 +4941,12 @@
   "surete": "Aucune énergie ni capacité de copie embarquée ; arrêt dès que le champ est coupé",
   "imprimable": true,
   "fichier": "stl/ART-02-CAG-L.stl",
-  "vitesse_10Hz_um_s": 123,
-  "version": "v0"
+  "version": "v0.2",
+  "liquide": "eau",
+  "champ_mT": 10.0,
+  "frequence_utile_Hz": 16.8,
+  "decrochage_Hz": 23.9,
+  "vitesse_utile": "154 µm/s",
+  "reynolds": 0.031
  }
 ]
