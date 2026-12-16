@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to build a magnetic microrobot: 3D printing, coils and ESP32 | Nanorobot</title>
+<meta name="description" content="How to build and drive a magnetic microrobot: resin-printed helical robot, magnet, Helmholtz coils and ESP32. €130 to €190 of parts, open-source plans.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/en/build-magnetic-microrobot.html">
+<link rel="alternate" hreflang="en" href="https://aminechabane.github.io/Nanorobot/en/build-magnetic-microrobot.html">
+<link rel="alternate" hreflang="fr" href="https://aminechabane.github.io/Nanorobot/microrobot-magnetique-diy.html">
+<link rel="alternate" hreflang="x-default" href="https://aminechabane.github.io/Nanorobot/microrobot-magnetique-diy.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="How to build a magnetic microrobot: 3D printing, coils and ESP32 | Nanorobot">
+<meta property="og:description" content="How to build and drive a magnetic microrobot: resin-printed helical robot, magnet, Helmholtz coils and ESP32. €130 to €190 of parts, open-source plans.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/en/build-magnetic-microrobot.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/en/"}, {"@type": "ListItem", "position": 2, "name": "Build a magnetic microrobot", "item": "https://aminechabane.github.io/Nanorobot/en/build-magnetic-microrobot.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Build a magnetic microrobot", "inLanguage": "en", "estimatedCost": {"@type": "MonetaryAmount", "currency": "EUR", "value": "190"}, "step": [{"@type": "HowToStep", "position": 1, "text": "Size and wind three Helmholtz coil pairs."}, {"@type": "HowToStep", "position": 2, "text": "Wire the ESP32 and H-bridges, flash the firmware."}, {"@type": "HowToStep", "position": 3, "text": "Print the robot in resin and glue in the magnet."}, {"@type": "HowToStep", "position": 4, "text": "Fill a tank with glycerol."}, {"@type": "HowToStep", "position": 5, "text": "Drive the rotating field from the browser."}, {"@type": "HowToStep", "position": 6, "text": "Calibrate by raising the frequency to step-out."}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#offers">Guides</a><a href="free-lab.html">Free lab</a><a href="catalogue.html">Catalogue</a><a href="../microrobot-magnetique-diy.html" hreflang="fr" lang="fr">Français</a></span></nav>
+<div class="in"><h1>Build a magnetic microrobot</h1><p>A helical robot a few millimetres long, printed in resin, that swims when a magnetic field rotates around it. Here is the full path, with open plans.</p></div>
+</header>
+<main>
+<h2>The principle in 30 seconds</h2><p>The robot carries a small magnet. Three pairs of coils make a rotating field. The magnet follows the field, the robot spins, and its helical shape turns rotation into forward motion like a corkscrew. No battery, no wire: switch the field on to activate it, off to stop it.</p>
+<h2>Parts (€130 to €190)</h2><table><tr><th>Part</th><th>Role</th><th>Approx. price</th></tr>
+<tr><td>ESP32 DevKit</td><td>generates the three currents</td><td>€8</td></tr><tr><td>3 × BTS7960 H-bridges</td><td>drive the coils</td><td>€24</td></tr><tr><td>6 coils of 0.8 mm enamelled wire</td><td>3 Helmholtz pairs</td><td>€48 of copper</td></tr><tr><td>12 V 10 A supply</td><td>power</td><td>€22</td></tr><tr><td>USB microscope ×50 to ×200</td><td>observation</td><td>€30</td></tr></table>
+<p class="soft">Indicative December 2026 prices, check with your supplier.</p>
+<h2>Steps</h2><ol><li>Size and wind the three pairs (<a href="helmholtz-coil-calculator.html">calculator</a>).</li><li>Wire the ESP32 and H-bridges, flash the open firmware.</li><li>Print the robots in resin from the repository's STL files, glue in the magnet.</li><li>Fill a tank with glycerol: at this size water is not viscous enough for steady swimming.</li><li>Drive it from the browser (Chrome or Edge, USB cable), no install.</li><li>Calibrate: raise the frequency to step-out and record speeds.</li></ol>
+<p>The <a href="catalogue.html">catalogue</a> lists 324 robot designs. They are starting points to confirm with a first print.</p><div class="cta"><h3>The step-by-step build guide</h3>
+<p>Useful physics, coil sizing, winding, ESP32 and H-bridge wiring, firmware, printing the robots, calibration and troubleshooting. 14 chapters, PDF.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cI7sKaqw2Mu4Gn0jP6g800">Buy the guide, €24</a><a class="btn ghost" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 labs, €59</a></div><p class="soft" style="font-size:14px">The paid guides are currently written in French. Formulas, tables, code and diagrams are easy to follow whatever your language.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · digital content · open hardware CERN-OHL-S and MIT software · Seller based in France, VAT not applicable (art. 293 B CGI) · <a href="mailto:chabane.amine7@icloud.com">chabane.amine7@icloud.com</a></span><span><a href="./">Home</a><a href="../cgv.html" hreflang="fr">Terms of sale (French)</a></span></div></footer>
+</body>
+</html>

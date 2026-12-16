@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reynolds number calculator: why microrobots don't swim like fish | Nanorobot</title>
+<meta name="description" content="Compute the Reynolds number of any swimmer (bacterium, microrobot, fish, human) in water or glycerol, and see why low-Reynolds swimmers need a rotating helix.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/en/reynolds-number-calculator.html">
+<link rel="alternate" hreflang="en" href="https://aminechabane.github.io/Nanorobot/en/reynolds-number-calculator.html">
+<link rel="alternate" hreflang="fr" href="https://aminechabane.github.io/Nanorobot/nombre-de-reynolds-microrobot.html">
+<link rel="alternate" hreflang="x-default" href="https://aminechabane.github.io/Nanorobot/nombre-de-reynolds-microrobot.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Reynolds number calculator: why microrobots don't swim like fish | Nanorobot">
+<meta property="og:description" content="Compute the Reynolds number of any swimmer (bacterium, microrobot, fish, human) in water or glycerol, and see why low-Reynolds swimmers need a rotating helix.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/en/reynolds-number-calculator.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/en/"}, {"@type": "ListItem", "position": 2, "name": "Reynolds number: why a microrobot cannot swim like a fish", "item": "https://aminechabane.github.io/Nanorobot/en/reynolds-number-calculator.html"}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#offers">Guides</a><a href="free-lab.html">Free lab</a><a href="catalogue.html">Catalogue</a><a href="../nombre-de-reynolds-microrobot.html" hreflang="fr" lang="fr">Français</a></span></nav>
+<div class="in"><h1>Reynolds number: why a microrobot cannot swim like a fish</h1><p>A human glides after each stroke; a bacterium stops dead within a micrometre. The difference is one dimensionless number. Compute it for any swimmer.</p></div>
+</header>
+<main>
+<div class="box">
+<label for="L">Swimmer size (mm)</label><input id="L" type="number" value="3" min="0" step="any">
+<label for="v">Speed (mm/s)</label><input id="v" type="number" value="1" min="0" step="any">
+<label for="fl">Liquid</label><select id="fl" style="font:inherit;padding:8px;border-radius:6px"><option value="1000,0.001">Water at 20 °C</option><option value="1260,1.41">Glycerol at 20 °C</option><option value="1420,10">Honey (approx.)</option></select>
+<p>Re = <output id="re">-</output></p><p class="soft" id="reg"></p></div>
+<script>
+const g=id=>document.getElementById(id);
+function re(){const [rho,mu]=g('fl').value.split(',').map(Number),L=+g('L').value/1000,v=+g('v').value/1000,R=rho*v*L/mu;
+g('re').textContent=R<0.01?R.toExponential(1):R.toPrecision(2);
+g('reg').textContent=R<1?'Viscous regime: inertia no longer matters and the swimmer stops as soon as it stops moving. A symmetric back-and-forth stroke goes nowhere: you need a rotating helix.':R<1000?'Intermediate regime: swimming is irregular, part viscous, part inertial.':'Inertial regime: the swimmer coasts, like a fish or a human.';}
+['L','v','fl'].forEach(k=>g(k).addEventListener('input',re));re();
+</script>
+<h2>The formula</h2><p class="formula">Re = ρ × v × L / μ</p>
+<p>ρ is the liquid density, v the speed, L the swimmer size and μ the dynamic viscosity. Re compares inertial to viscous forces.</p>
+<h2>What it means for a robot</h2>
+<p>At low Reynolds number a reciprocal motion brings the swimmer back exactly to its start: Purcell's scallop theorem (1977). Bacteria therefore rotate a helical flagellum, and magnetic microrobots do the same, driven by a rotating magnetic field. A few-millimetre robot in water sits near Re = 1; in glycerol it behaves like a bacterium, so you can study micrometre physics at a scale you can see.</p><div class="cta"><h3>The other labs, with answers and marking grids</h3>
+<p>Hall sensor, rotating field, swimming at low Reynolds number, speed and step-out, micro-assembly, plus two labs on swarms and biodegradable swimmers. Each lab has a student sheet, teacher notes, equipment list, worked answers and a marking grid.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 labs, €59</a><a class="btn ghost" href="https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803">School licence, €149</a></div><p class="soft" style="font-size:14px">The paid guides are currently written in French. Formulas, tables, code and diagrams are easy to follow whatever your language.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · digital content · open hardware CERN-OHL-S and MIT software · Seller based in France, VAT not applicable (art. 293 B CGI) · <a href="mailto:chabane.amine7@icloud.com">chabane.amine7@icloud.com</a></span><span><a href="./">Home</a><a href="../cgv.html" hreflang="fr">Terms of sale (French)</a></span></div></footer>
+</body>
+</html>
