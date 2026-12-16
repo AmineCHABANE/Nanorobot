@@ -1,5 +1,7 @@
 # Nanorobot : microrobots magnétiques imprimables
 
+**[Boutique : guides PDF et 6 TP corrigés](https://aminechabane.github.io/Nanorobot/)** · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
+
 Un catalogue de 286 microrobots (14 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.4 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
