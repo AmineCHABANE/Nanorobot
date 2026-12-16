@@ -8,6 +8,10 @@ Most of the code comments and documentation are in French. The code itself, the 
 
 ![Architectures](docs/images/architectures.png)
 
+## Windows all-in-one tool
+
+`Nanorobot.exe` bundles the catalogue browser, STL export, custom helix designer, coil calculator, swarm planner, characterisation and the control panel, with no command line needed. See [appli/README.md](appli/README.md) (in French).
+
 ## Quick start
 
 ```bash

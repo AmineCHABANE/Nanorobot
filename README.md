@@ -9,6 +9,10 @@ Un catalogue de 324 microrobots (17 architectures imprimables) pour 19 domaines 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
 
+## Windows : l'outil tout-en-un
+
+`Nanorobot.exe` réunit le catalogue, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage, sans ligne de commande. Voir [appli/README.md](appli/README.md).
+
 ## Démarrer
 
 ```bash

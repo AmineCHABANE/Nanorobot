@@ -1,0 +1,24 @@
+# Nanorobot, l'outil tout-en-un (Windows)
+
+Une seule application pour tout le projet, sans ligne de commande :
+
+| Onglet | Ce qu'il fait |
+| --- | --- |
+| Catalogue | Chercher parmi les 324 robots (texte, domaine), lire la fiche complète, exporter les STL prêts à imprimer (un seul volume par pièce) |
+| Hélice sur mesure | Saisir longueur, diamètre, filament, tours : vérification d'imprimabilité, vitesse et décrochage estimés, STL |
+| Bobines | Dimensionner une paire de Helmholtz (fil, spires, courant, tension, puissance, masse de cuivre) |
+| Essaim | Calculer la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa cible (copiée dans le presse-papiers) |
+| Caractérisation | Analyser un fichier de traces : décrochage mesuré, fréquence conseillée, efficacité magnétique recalée |
+| Pilotage | Ouvrir l'interface de pilotage du banc dans Chrome ou Edge (USB, WebSerial) |
+
+## Installer
+
+**Sans rien installer** : télécharger `Nanorobot.exe` depuis la page *Releases* du dépôt et le lancer. Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » parce que l'exe n'est pas signé : cliquer sur « Informations complémentaires » puis « Exécuter quand même ». L'exe est construit automatiquement par GitHub Actions à partir des sources de ce dépôt (workflow `.github/workflows/windows.yml`), qui le vérifie avant de le publier.
+
+**Depuis les sources** : installer Python 3 depuis python.org (cocher « Add python.exe to PATH »), télécharger le dépôt (bouton *Code* puis *Download ZIP*), puis double-cliquer sur `appli/Nanorobot.bat`.
+
+Fonctionne aussi sous macOS et Linux : `python3 appli/nanorobot.py` (Tkinter requis : paquet `python3-tk` sous Linux).
+
+## Piloter le banc sous Windows
+
+Brancher l'ESP32 en USB. Si aucun port n'apparaît dans Chrome, installer le pilote du convertisseur USB de la carte (CP210x ou CH340, selon la puce écrite sur la carte). Puis onglet Pilotage, « Ouvrir l'interface de pilotage », « Connecter ».
