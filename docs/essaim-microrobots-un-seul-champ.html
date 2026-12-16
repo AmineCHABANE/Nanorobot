@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piloter un essaim de microrobots avec un seul champ magnétique (adressage par fréquence) | Nanorobot</title>
+<meta name="description" content="Comment envoyer deux microrobots vers deux cibles différentes avec un seul champ magnétique : fréquence de décrochage, système linéaire 2 × 2, calculateur des durées. Idée de TP Terminale, SI, BTS.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/essaim-microrobots-un-seul-champ.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Piloter un essaim de microrobots avec un seul champ magnétique (adressage par fréquence) | Nanorobot">
+<meta property="og:description" content="Comment envoyer deux microrobots vers deux cibles différentes avec un seul champ magnétique : fréquence de décrochage, système linéaire 2 × 2, calculateur des durées. Idée de TP Terminale, SI, BTS.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/essaim-microrobots-un-seul-champ.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Deux robots, un seul champ : piloter un essaim", "item": "https://aminechabane.github.io/Nanorobot/essaim-microrobots-un-seul-champ.html"}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<div class="in"><h1>Deux robots, un seul champ : piloter un essaim</h1><p>Tous les robots d'un bac reçoivent le même champ magnétique. Pourtant, on peut envoyer chacun vers sa propre cible. L'astuce tient en deux fréquences et un système de deux équations.</p></div>
+</header>
+<main>
+<h2>L'idée : le décrochage</h2>
+<p>Un robot hélicoïdal suit le champ tournant tant que la fréquence reste sous sa fréquence de décrochage. Au-delà, il « patine » et avance beaucoup moins. Deux robots de tailles différentes, avec des aimants différents, ne décrochent pas à la même fréquence. On choisit une fréquence f<sub>1</sub> où les deux nagent, une fréquence f<sub>2</sub> où seul le grand nage bien, et on dose le temps passé à chacune. Les laboratoires appellent cela l'adressage par fréquence.</p>
+<h2>Le calcul</h2>
+<p>Si v<sub>ij</sub> est la vitesse du robot i à la fréquence j, on cherche les durées t<sub>1</sub> et t<sub>2</sub> :</p>
+<p class="formula">v11·t1 + v12·t2 = d1<br>v21·t1 + v22·t2 = d2</p>
+<div class="box">
+<p><b>Calculateur</b> (vitesses en mm/s, distances en mm)</p>
+<label>Petit robot : v11 et v12</label><input id="a" type="number" value="2" step="any"> <input id="b" type="number" value="1" step="any">
+<label>Grand robot : v21 et v22</label><input id="c" type="number" value="3" step="any"> <input id="d" type="number" value="6" step="any">
+<label>Cibles : d1 (petit) et d2 (grand)</label><input id="e" type="number" value="12" step="any"> <input id="f" type="number" value="30" step="any">
+<p>Durées : <output id="o">-</output></p><p class="soft" id="m"></p></div>
+<script>
+const v=id=>+document.getElementById(id).value;
+function s(){const D=v('a')*v('d')-v('b')*v('c');const o=document.getElementById('o'),m=document.getElementById('m');
+if(Math.abs(D)<1e-9){o.textContent='impossible';m.textContent='Les deux robots réagissent de la même façon aux deux fréquences : choisissez des fréquences plus différentes.';return}
+const t1=(v('e')*v('d')-v('b')*v('f'))/D,t2=(v('a')*v('f')-v('e')*v('c'))/D;
+o.textContent='t1 = '+t1.toFixed(1)+' s ; t2 = '+t2.toFixed(1)+' s';
+m.textContent=(t1<0||t2<0)?'Une durée négative signifie : même fréquence, sens de rotation inversé (marche arrière).':'Envoyez f1 pendant t1, puis f2 pendant t2.';}
+['a','b','c','d','e','f'].forEach(k=>document.getElementById(k).addEventListener('input',s));s();
+</script>
+<p>Le firmware libre du projet exécute ce plan tout seul avec ses commandes de séquence (SEQ ADD, SEQ RUN), et le script essaim.py du <a href="https://github.com/AmineCHABANE/Nanorobot">dépôt GitHub</a> le calcule pour 2, 3 ou 4 robots.</p>
+<h2>En classe</h2>
+<p>Caractériser chaque robot (courbe vitesse-fréquence, décrochage), écrire la matrice des vitesses, résoudre le système, exécuter la séquence et mesurer l'écart aux cibles : c'est un TP complet de Terminale, de SI ou de BTS, entre mesure, modélisation et programmation.</p>
+<div class="cta"><h3>Le TP complet, corrigé et prêt à photocopier</h3>
+<p>Le Pack TP n° 2 contient ce TP et le TP « essaim de 2 robots » : fiches élèves, déroulé, matériel, corrigés chiffrés, grilles sur 20, et la correspondance des 8 TP Nanorobot avec les programmes (physique-chimie, SI, STI2D, BTS).</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/7sYeVc7ek9aSgp5eaF6g805">Pack TP n° 2, 29 €</a><a class="btn ghost" href="tp-gratuit.html">Essayer d'abord le TP gratuit</a></div>
+<p class="soft" style="font-size:14px">PDF de 11 pages, téléchargeable dès le paiement. TVA non applicable. Inclus dans la <a href="etablissements.html">licence établissement</a> et l'abonnement.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>

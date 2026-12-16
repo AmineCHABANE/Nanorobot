@@ -190,6 +190,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 <div><b><a href="microrobot-magnetique-diy.html">Fabriquer un microrobot magnétique</a></b><p>Le chemin complet pour les makers et les fablabs.</p></div>
 <div><b><a href="nombre-de-reynolds-microrobot.html">Calculateur du nombre de Reynolds</a></b><p>Pourquoi un microrobot ne nage pas comme un poisson.</p></div>
 <div><b><a href="capteur-effet-hall-esp32.html">Mesurer un champ avec un capteur Hall</a></b><p>Câblage, code ESP32 et étalonnage.</p></div>
+<div><b><a href="tp-corrosion-fer-oxydoreduction.html">TP corrosion du fer</a></b><p>Oxydoréduction et robot biodégradable, avec calculateur.</p></div>
+<div><b><a href="essaim-microrobots-un-seul-champ.html">Piloter un essaim</a></b><p>Deux robots, un seul champ : le calcul des durées.</p></div>
 <div><b><a href="projet-esp32-lycee-si.html">Projet ESP32 pour les SI</a></b><p>Un système complet, de la mesure à la commande.</p></div>
 </div>
 </div>
@@ -220,7 +222,7 @@ const offres=[
  {n:"Pack enseignant",p:"49 €",s:"net",d:["6 TP du lycée à la licence","Fiches élèves, corrigés, grilles","Reproduction pour vos élèves"],u:"https://buy.stripe.com/28EeVc9msevc7Sz9Up6g801",b:"Acheter le pack"},
  {n:"Pack complet",p:"59 €",s:"net",d:["Le guide et les 6 TP","Économisez 14 €","Mises à jour de l'édition 1"],u:"https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802",b:"Acheter le pack complet",star:1},
  {n:"Pack TP n° 2",p:"29 €",s:"net",d:["TP 7 : piloter un essaim de 2 robots","TP 8 : projet nageur biodégradable","Corrigés chiffrés, grilles, lien avec les programmes"],u:"https://buy.stripe.com/7sYeVc7ek9aSgp5eaF6g805",b:"Acheter le pack TP n° 2"},
- {n:"Licence établissement",p:"149 €",s:"net",d:["Pack complet pour toute l'équipe","Reproduction dans tout l'établissement","Facture au nom de l'établissement"],u:"https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803",b:"Acheter la licence"},
+ {n:"Licence établissement",p:"149 €",s:"net",d:["Guide + 8 TP (packs 1 et 2) pour toute l'équipe","Reproduction dans tout l'établissement","Facture au nom de l'établissement"],u:"https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803",b:"Acheter la licence"},
  {n:"Abonnement enseignant",p:"149 €",s:"par an",d:["Guide, TP 1 à 6 et Pack TP n° 2 inclus","Nouvelles séquences de TP pendant un an","14 jours d'essai gratuit"],u:"https://buy.stripe.com/fZu6oG1U00EmdcT6Id6g804",b:"Essayer 14 jours"}
 ];
 document.getElementById('offres').innerHTML=offres.map(o=>`<article class="card${o.star?' star':''}">${o.star?'<span class="tag">Le meilleur prix</span>':''}<h3>${o.n}</h3><div class="price">${o.p} <small>${o.s}</small></div><ul>${o.d.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="${o.u}">${o.b}</a></article>`).join('');
