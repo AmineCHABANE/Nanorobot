@@ -115,7 +115,7 @@ int main() {
   for (int k = 0; k < 200; k++) {
     avancer(0.0005);
     double by = ((double)sim::duty[27] - sim::duty[14]) / 1023.0 * sim::vraie_calib[1];
-    double bz = ((double)sim::duty[12] - sim::duty[13]) / 1023.0 * sim::vraie_calib[2];
+    double bz = ((double)sim::duty[18] - sim::duty[19]) / 1023.0 * sim::vraie_calib[2];
     double b = std::sqrt(by * by + bz * bz); mn = std::min(mn, b); mx = std::max(mx, b);
   }
   VERIFIE(mn > 4.9 && mx < 5.1, "après calibration le vrai champ fait bien 5 mT malgré des bobines inégales");
@@ -126,6 +126,37 @@ int main() {
   sim::tx.clear(); envoyer("CALAUTO 0");
   VERIFIE(sim::tx.find("echec") != std::string::npos, "capteur absent détecté");
   sim::vraie_calib[0] = sauve;
+
+  // ---- durcissement v0.6 -------------------------------------------
+  calib_mT[0] = calib_mT[1] = calib_mT[2] = 13.0f;
+  sim::tx.clear(); envoyer("CAL 0 0 0");
+  VERIFIE(calib_mT[0] == 13.0f && sim::tx.find("refusee") != std::string::npos, "CAL 0 refusée (sinon pleine puissance)");
+  envoyer("CAL 100 10 10"); VERIFIE(calib_mT[0] == 13.0f, "CAL au-delà de 50 mT refusée");
+  envoyer("B 5"); sim::tx.clear(); envoyer("B NAN");
+  VERIFIE(amplitude_mT == 5.0f && sim::tx.find("refusee") != std::string::npos, "B nan refusé");
+  envoyer("F INF"); VERIFIE(freqHz == 0.5f || std::isfinite(freqHz), "F inf refusé");
+  float f_avant = freqHz; envoyer("F INF"); VERIFIE(freqHz == f_avant, "F inf ne change rien");
+  envoyer("SEQ CLEAR"); sim::tx.clear(); envoyer("SEQ ADD 0 0 NAN 5 100");
+  VERIFIE(nSeq == 0, "SEQ ADD avec nan refusée");
+  sim::tx.clear(); envoyer("B 1                                                                    0");
+  VERIFIE(amplitude_mT == 5.0f && sim::tx.find("trop longue") != std::string::npos, "ligne trop longue refusée, pas tronquée");
+  envoyer("F 10"); envoyer("ON");
+  for (int i = 0; i < 20; i++) { sim::us += 40u * 1000000u; envoyer("STATUS"); }
+  VERIFIE(tout_coupe(), "STATUS n'empêche pas la coupure au bout de 10 min");
+  // budget thermique : pleine puissance, commandes régulières, coupure avant 10 min
+  charge_s = 0; envoyer("B 12"); envoyer("ON");
+  bool coupe = false; double t = 0;
+  while (t < 600 && !coupe) { avancer(1.0); t += 1.0; if ((int)t % 30 == 0) envoyer("F 10"); coupe = mode == ARRET; }
+  VERIFIE(coupe && t > 420 && t < 540, "budget thermique : coupure vers 8 min à pleine puissance");
+  sim::tx.clear(); envoyer("ON");
+  VERIFIE(mode == ARRET && sim::tx.find("chaudes") != std::string::npos, "ON refusé tant que les bobines sont chaudes");
+  avancer(400.0);
+  envoyer("ON"); VERIFIE(mode == TOURNANT, "ON accepté après refroidissement");
+  envoyer("OFF");
+  charge_s = 0; envoyer("B 5"); envoyer("ON");
+  for (int i = 0; i < 9; i++) { avancer(60.0); envoyer("F 10"); }
+  VERIFIE(mode == TOURNANT, "à 5 mT le budget thermique ne coupe pas");
+  envoyer("OFF");
 
   if (echecs) { std::cerr << echecs << " échec(s)\n"; return 1; }
   std::cout << "firmware : tous les tests passent\n";

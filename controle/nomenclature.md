@@ -24,6 +24,20 @@ Les bobines d'une paire sont espacées de la valeur du rayon (30 mm). Pour imbri
 | --- | --- | --- |
 | X | GPIO 25 | GPIO 26 |
 | Y | GPIO 27 | GPIO 14 |
-| Z | GPIO 12 | GPIO 13 |
+| Z | GPIO 18 | GPIO 19 |
 
-R_EN et L_EN des trois modules : GPIO 33. Arrêt d'urgence : GPIO 32 vers GND. Masse commune entre l'ESP32 et les modules.
+R_EN et L_EN des trois modules : GPIO 33, avec une résistance de rappel de 10 kΩ vers GND (les ponts restent coupés pendant le démarrage ou si l'ESP32 plante). Masse commune entre l'ESP32 et les modules.
+
+Le GPIO 12 n'est plus utilisé (v0.6) : c'est une broche de démarrage de l'ESP32, tirée au niveau haut par le module elle peut empêcher la carte de démarrer.
+
+### Arrêt d'urgence (double coupure)
+
+Utiliser un bouton coup-de-poing à deux contacts :
+- contact 1, normalement fermé, **en série dans la ligne EN** entre le GPIO 33 et les broches R_EN/L_EN : appuyer coupe les ponts même si le logiciel est bloqué ;
+- contact 2, normalement ouvert, entre le GPIO 32 et GND : le firmware voit l'appui, coupe tout et l'écrit sur la liaison série.
+
+Ajouter un fusible de 3 A sur l'alimentation de chaque module.
+
+### Protections logicielles (v0.6)
+
+Chien de garde matériel de 3 s, coupure après 10 min sans commande (STATUS ne compte pas), budget thermique (environ 8 min à pleine puissance, puis refus de ON tant que les bobines n'ont pas refroidi), refus des valeurs non finies, des lignes de plus de 64 caractères et des calibrations hors de 1 à 50 mT.
