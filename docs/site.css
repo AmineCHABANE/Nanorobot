@@ -35,3 +35,4 @@ footer{background:var(--deep);color:#c9e3df;font-size:14px;padding:24px max(5vw,
 footer .in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer a{margin-right:16px}
 .scroll{overflow-x:auto}
+@media print{.noprint{display:none!important}}
