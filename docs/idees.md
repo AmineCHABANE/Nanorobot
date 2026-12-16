@@ -40,8 +40,9 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Interface web de pilotage (WebSerial) | fait | `controle/web/pilote.html` |
 | Recalage de la simulation sur des mesures | fait | `scripts/recalage.py` corrige l'efficacité magnétique |
 | Essaim en 2D | fait | `essaim.py --2d` : un passage selon x puis selon y |
-| Essaim en boucle fermée | prochaine | Corriger chaque robot en continu grâce au suivi multi-robots |
-| Évitement d'obstacles | prochaine | Planifier un chemin autour d'obstacles vus à la caméra |
+| Essaim en boucle fermée | fait (v0.8) | `scripts/essaim_boucle.py` : erreur divisée par plus de 3 quand le modèle se trompe de 20 % |
+| Évitement d'obstacles | fait (v0.8) | `pilote_auto.py --eviter` : chemin A* autour des obstacles vus à la caméra |
+| Outil tout-en-un Windows | fait (v0.8) | `Nanorobot.exe`, construit et vérifié par la CI |
 | Mode gradient (`GRAD x+ 50%`) | prochaine | Tirer un robot en ligne droite : un pont en H par bobine, environ 0,3 T/m estimés (MicroRoboScope, arXiv 2510.10392) |
 | Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
 | Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
