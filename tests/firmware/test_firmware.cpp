@@ -77,6 +77,52 @@ int main() {
   sim::tx.clear(); envoyer("N_IMPORTE"); VERIFIE(sim::tx.find("commandes") != std::string::npos, "aide sur commande inconnue");
   sim::tx.clear(); envoyer("STATUS"); VERIFIE(sim::tx.find("mode=ARRET") != std::string::npos, "STATUS affiche l'état");
 
+  // ---- séquences --------------------------------------------------
+  calib_mT[0] = calib_mT[1] = calib_mT[2] = 13.0f;
+  envoyer("SEQ CLEAR");
+  envoyer("SEQ ADD 0 0 10 5 100");
+  envoyer("SEQ ADD 90 0 -20 3 200");
+  sim::tx.clear(); envoyer("SEQ LIST");
+  VERIFIE(sim::tx.find("2: dir=(90.0,0.0) f=20.00 B=3.00 sens=-1 200ms") != std::string::npos, "SEQ LIST décrit les étapes");
+  envoyer("SEQ RUN");
+  VERIFIE(mode == TOURNANT && freqHz == 10.0f && amplitude_mT == 5.0f, "SEQ RUN lance l'étape 1");
+  avancer(0.12);
+  VERIFIE(mode == TOURNANT && freqHz == 20.0f && sens == -1 && lacet == 90.0f, "passage à l'étape 2 après 100 ms");
+  double maxb = 0; for (int k = 0; k < 50; k++) { avancer(0.001); maxb = std::max(maxb, champ().norme()); }
+  VERIFIE(maxb > 2.9 && maxb < 3.1, "amplitude de l'étape 2 appliquée");
+  avancer(0.2);
+  VERIFIE(tout_coupe(), "fin de séquence : tout est coupé");
+  envoyer("SEQ RUN"); avancer(0.01);
+  sim::entrees[PIN_ARRET] = LOW; avancer(0.002); sim::entrees[PIN_ARRET] = HIGH;
+  VERIFIE(tout_coupe() && etapeCourante == -1, "l'arrêt d'urgence interrompt la séquence");
+  avancer(0.5);
+  VERIFIE(tout_coupe(), "la séquence ne reprend pas après l'arrêt d'urgence");
+  sim::tx.clear(); envoyer("SEQ ADD 0 0 10 5 700000");
+  VERIFIE(sim::tx.find("refusee") != std::string::npos, "séquence plus longue que 10 min refusée");
+
+  // ---- calibration automatique -------------------------------------
+  for (int a = 0; a < 3; a++) {
+    sim::axe_capteur = a; char cmd[16]; snprintf(cmd, sizeof cmd, "CALAUTO %d", a); envoyer(cmd);
+    VERIFIE(std::fabs(calib_mT[a] - sim::vraie_calib[a]) < 0.05, "CALAUTO retrouve la vraie calibration de l'axe");
+  }
+  VERIFIE(tout_coupe(), "rien n'est alimenté après la calibration");
+  envoyer("B 5"); envoyer("DIR 0 0"); envoyer("ON");
+  double mn = 1e9, mx = 0;
+  for (int k = 0; k < 200; k++) {
+    avancer(0.0005);
+    double by = ((double)sim::duty[27] - sim::duty[14]) / 1023.0 * sim::vraie_calib[1];
+    double bz = ((double)sim::duty[12] - sim::duty[13]) / 1023.0 * sim::vraie_calib[2];
+    double b = std::sqrt(by * by + bz * bz); mn = std::min(mn, b); mx = std::max(mx, b);
+  }
+  VERIFIE(mn > 4.9 && mx < 5.1, "après calibration le vrai champ fait bien 5 mT malgré des bobines inégales");
+  sim::tx.clear(); envoyer("CALAUTO 0");
+  VERIFIE(sim::tx.find("refusee") != std::string::npos, "CALAUTO refusée pendant que le champ tourne");
+  envoyer("OFF");
+  sim::axe_capteur = 0; double sauve = sim::vraie_calib[0]; sim::vraie_calib[0] = 0;
+  sim::tx.clear(); envoyer("CALAUTO 0");
+  VERIFIE(sim::tx.find("echec") != std::string::npos, "capteur absent détecté");
+  sim::vraie_calib[0] = sauve;
+
   if (echecs) { std::cerr << echecs << " échec(s)\n"; return 1; }
   std::cout << "firmware : tous les tests passent\n";
   return 0;

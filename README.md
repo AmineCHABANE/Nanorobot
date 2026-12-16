@@ -1,6 +1,6 @@
 # Nanorobot : microrobots magnétiques imprimables
 
-Un catalogue de 282 microrobots (12 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.3 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
+Un catalogue de 286 microrobots (14 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.4 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
@@ -8,7 +8,7 @@ Un catalogue de 282 microrobots (12 architectures imprimables) pour 19 domaines 
 ## Démarrer
 
 ```bash
-python3 scripts/catalogue.py --stl build/stl      # 282 robots, 267 fichiers STL
+python3 scripts/catalogue.py --stl build/stl      # 286 robots, 271 fichiers STL
 python3 scripts/helice.py helice.stl --longueur 150 --tours 4   # un robot sur mesure
 python3 controle/calcul/bobines_helmholtz.py --champ 10 --rayon 30
 ```
@@ -19,8 +19,11 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 
 | Dossier | Contenu |
 | --- | --- |
-| [`catalogue/`](catalogue/README.md) | Les 282 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
-| `scripts/formes.py` | Douze architectures paramétriques (tableau ci-dessous) |
+| [`catalogue/`](catalogue/README.md) | Les 286 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
+| `scripts/formes.py` | Quatorze architectures paramétriques (tableau ci-dessous) |
+| `scripts/essaim.py` | Calcule la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa propre cible |
+| `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
+| [`controle/web/pilote.html`](controle/web/pilote.html) | Interface de pilotage dans le navigateur (Chrome ou Edge, câble USB), sans installation |
 | `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible |
 | [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
 | `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
@@ -34,7 +37,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | [`docs/surete.md`](docs/surete.md) | Règles de sûreté |
 | [`docs/modele-economique.md`](docs/modele-economique.md) | Kits, formations et services |
 
-## Les douze architectures
+## Les quatorze architectures
 
 | Code | Architecture | Taille | Fabrication | Pilotage |
 | --- | --- | --- | --- | --- |
@@ -50,8 +53,17 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | SPH | Sphère roulante Janus | 30 à 120 µm | Deux photons + demi-couche Ni | Roule sur une surface |
 | CUM | Culbuteur millimétrique | 6 à 16 mm | Résine de bureau + aimant | Roule, dans la glycérine |
 | DUO | Duo à adressage sélectif | 2 robots | Deux photons + Ni/Ti | Une fréquence fait nager l'un sans l'autre |
+| TRI | Trio à trajectoires indépendantes | 3 robots | Deux photons + Ni/Ti | 3 fréquences enchaînées : chaque robot va à sa cible |
+| QUA | Quatuor à trajectoires indépendantes | 4 robots | Deux photons + Ni/Ti | 4 fréquences enchaînées |
 
 Deux architectures non imprimables sont aussi décrites dans le catalogue : l'origami ADN (ADN) et le disque optique poussé par la lumière (OPT).
+
+## Piloter
+
+- **Navigateur** : ouvrir `controle/web/pilote.html` dans Chrome ou Edge, brancher l'ESP32 en USB, cliquer sur « Connecter ». Échap ou le bouton rouge coupent le champ.
+- **Essaim** : `python3 scripts/essaim.py QUA 100 -200 300 -400` puis coller le résultat dans l'onglet Séquence.
+- **Calibration** : capteur Hall SS49E sur GPIO 34, commande `CALAUTO 0`, `1` puis `2`.
+- **Commandes du firmware** : `ON`, `OFF`, `F`, `B`, `DIR`, `REV`, `HOLD`, `CAL`, `CALAUTO`, `SEQ ADD/RUN/LIST/CLEAR`, `STATUS`.
 
 ## Activation et désactivation
 

@@ -13,11 +13,11 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Culbuteur millimétrique (CUM) | fait | Kit éducatif imprimable à la maison | Plaque + godet d'aimant, glycérine |
 | Duo à adressage sélectif (DUO) | fait | Piloter un robot parmi deux avec un seul champ | Deux tailles = deux fréquences de décrochage |
 | Pilote automatique par caméra | fait | Amène un robot à une cible sans intervention | `controle/pilote_auto/`, détection + régulation |
-| Trio et quatuor sélectifs | prochaine | Adresser 3 ou 4 robots | Étendre `adressage_selectif` à N tailles, fenêtres sans recouvrement |
+| Trio et quatuor (TRI, QUA) | fait | Chaque robot vers sa propre cible avec un seul champ | Matrice des vitesses par fréquence inversée, `scripts/essaim.py` |
 | Pince souple à deux mâchoires | prochaine | Saisir et relâcher sans pousser | Résine IP-PDMS, fermeture par champ fixe |
 | Nageur à queue souple | prochaine | Plus rapide dans les liquides épais | Tête rigide + queue en hydrogel (Purdue 2023) |
 | Robot à interrupteur thermique | prochaine | Désactivation définitive programmée | Hydrogel qui se dissout au-dessus d'une température |
-| Trajectoires programmées (séquences) | prochaine | Dessiner, répéter un parcours | Commande `SEQ` dans le firmware, fichier de points |
+| Trajectoires programmées (SEQ) | fait | Enchaîner directions, fréquences et durées | `SEQ ADD/RUN`, arrêt d'urgence prioritaire |
 | Robot porte-capteur fluorescent | recherche | Mesure locale de pH ou d'oxygène | Colorant sensible greffé sur la cage |
 | Nageur biodégradable | recherche | Disparaît après usage | Fer ou zinc au lieu du nickel (Johns Hopkins 2026) |
 | Disque optique (OPT) | recherche | Pilotage par la lumière seule | Lithographie électronique, banc laser |
@@ -30,9 +30,11 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Catalogue généré + 267 STL | fait | Un fichier par robot imprimable |
 | Simulation de nage, décrochage, roulement | fait | Choisir la fréquence et le champ avant d'imprimer |
 | Firmware testé sur PC | fait | Sécurité vérifiée sans matériel |
-| Calibration automatique au capteur à effet Hall | prochaine | Remplit `CAL` sans gaussmètre |
-| Interface web de pilotage (WebSerial) | prochaine | Piloter depuis un navigateur, sans installation |
-| Recalage de la simulation sur une vidéo réelle | prochaine | Mesure la vitesse, corrige l'efficacité du moment magnétique |
+| Calibration automatique au capteur à effet Hall | fait | `CALAUTO`, compense des bobines inégales |
+| Interface web de pilotage (WebSerial) | fait | `controle/web/pilote.html` |
+| Recalage de la simulation sur des mesures | fait | `scripts/recalage.py` corrige l'efficacité magnétique |
+| Essaim en 2D (directions différentes par robot) | prochaine | Combiner adressage par fréquence et changements de direction |
+| Suivi vidéo multi-robots | prochaine | Mesurer un essaim entier d'un coup |
 
 ## Hors périmètre, volontairement
 

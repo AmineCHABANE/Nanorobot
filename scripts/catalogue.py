@@ -50,6 +50,14 @@ ARCH = {
              fabrication="Deux photons (IP-S, 25x) + Ni / Ti, deux robots sur un même lot",
              tailles={"S": (60, 15, 3, 100, 30, 6, 100), "M": (60, 15, 3, 200, 50, 8, 150), "L": (100, 30, 6, 200, 50, 8, 200)},
              pieces=2),
+ "TRI": dict(nom="Trio à trajectoires indépendantes", forme=F.groupe, unite="µm",
+             pilotage="Champ 2 mT, 3 fréquences enchaînées (SEQ) : chaque robot atteint sa propre cible",
+             fabrication="Deux photons (IP-S, 25x) + Ni / Ti, trois tailles sur un même lot",
+             tailles={"M": (40, 60, 15, 3, 3, 12, 4, 100, 30, 6, 3, 20, 6, 200, 50, 8, 4, 36, 8)}, pieces=3),
+ "QUA": dict(nom="Quatuor à trajectoires indépendantes", forme=F.groupe, unite="µm",
+             pilotage="Champ 2 mT, 4 fréquences enchaînées (SEQ) : chaque robot atteint sa propre cible",
+             fabrication="Deux photons (IP-S, 25x) + Ni / Ti, quatre tailles sur un même lot",
+             tailles={"M": (30, 60, 15, 3, 3, 12, 4, 100, 30, 6, 3, 20, 6, 200, 50, 8, 4, 36, 8, 300, 70, 10, 4, 50, 10)}, pieces=4),
  "ADN": dict(nom="Nanorobot origami ADN", forme=None, unite="nm", pilotage="Clé moléculaire (aptamère), lumière, pH",
              fabrication="Origami ADN : brin M13 + ~200 agrafes, conception caDNAno, vérification oxDNA",
              tailles={"S": (40,), "M": (60,), "L": (100,)}),
@@ -60,7 +68,8 @@ ARCH = {
 TAILLE_TXT = {"NAG": "L{0} x D{1}", "CAG": "L{0} x D{1}, cage {6}", "FOU": "L{0} x D{1}, fourche {6}",
               "CUL": "{0} x {1} x {2}", "BRO": "L{0} x D{1}", "MIL": "L{0} x D{1}, aimant {4}x{5}",
               "ADN": "{0}", "OPT": "D{0}", "FOR": "L{0} x D{1}, pointe {6}", "PEL": "{0} x {1} x {2}, pelle {3}",
-              "AGI": "L{0} x d{1}", "SPH": "D{0}", "CUM": "{0} x {1} x {2}, aimant {3}x{4}", "DUO": "L{0} + L{3}"}
+              "AGI": "L{0} x d{1}", "SPH": "D{0}", "CUM": "{0} x {1} x {2}, aimant {3}x{4}", "DUO": "L{0} + L{3}",
+              "TRI": "L{1} + L{7} + L{13}", "QUA": "L{1} + L{7} + L{13} + L{19}"}
 
 # ------------------------------------------------------------------ usages
 # (code, domaine, usage, architectures, fonctionnalisation, maturité)
@@ -134,9 +143,15 @@ def detail_min(arch, p):
     return {"NAG": lambda: p[2], "CAG": lambda: min(p[2], p[7]), "FOU": lambda: min(p[2], p[8]),
             "CUL": lambda: p[2], "BRO": lambda: p[4], "MIL": lambda: min(p[2], 0.7),
             "FOR": lambda: p[2], "PEL": lambda: p[2] / 2, "AGI": lambda: p[1], "SPH": lambda: p[1],
-            "CUM": lambda: 0.7, "DUO": lambda: min(p[2], p[5])}[arch]()
+            "CUM": lambda: 0.7, "DUO": lambda: min(p[2], p[5]),
+            "TRI": lambda: min(p[3::6]), "QUA": lambda: min(p[3::6])}[arch]()
 DETAIL_MIN_IMPRIMABLE = {"µm": 2.0, "mm": 0.5}   # 2 µm en deux photons 25x, 0,5 mm en résine de bureau
 VOLUME_MAX = {"µm": (500.0, 500.0, 500.0), "mm": (50.0, 50.0, 60.0)}  # champ d'écriture / plateau
+
+MANOEUVRE = [100e-6, -200e-6, 300e-6, -400e-6]   # m : chaque robot vers une cible différente
+
+def robots_du_groupe(p):
+    return [S.modele_helice(*p[k:k + 6]) for k in range(1, len(p), 6)]
 
 CHAMP_MAX_T = 0.010      # champ max du pilote de référence (bobines 30 mm, 1,5 A)
 F_MAX_FIRMWARE = 60.0    # Hz
@@ -153,6 +168,13 @@ def evaluer(arch, p):
         return dict(vide, liquide="eau", champ_mT=r["champ_T"] * 1e3, frequence_utile_Hz=round(r["f_selective"], 1),
                     decrochage_Hz=f"{r['fd_petit']:.0f} / {r['fd_grand']:.0f}",
                     vitesse_utile=f"petit {r['v_petit'] * 1e6:.3g} µm/s, grand {r['v_grand'] * 1e6:.3g} µm/s")
+    if arch in ("TRI", "QUA"):
+        mods = robots_du_groupe(p)
+        d = MANOEUVRE[:len(mods)]
+        plan, _ = S.planifier(mods, 0.002, d)
+        return dict(vide, liquide="eau", champ_mT=2.0, frequence_utile_Hz=" / ".join(f"{f:.0f}" for f, _ in plan),
+                    decrochage_Hz=" / ".join(f"{S.frequence_decrochage(m, 0.002):.0f}" for m in mods),
+                    vitesse_utile=f"manœuvre type en {sum(abs(t) for _, t in plan):.0f} s")
     if arch == "CUM":
         v = S.vitesse_roulement(2 * (p[0] + p[2]) * 1e-3, 2.0)
         return dict(vide, liquide="glycérine", champ_mT=5.0, frequence_utile_Hz=2.0, vitesse_utile=f"{v * 1e3:.3g} mm/s",
@@ -204,6 +226,11 @@ USAGES += [   # ajouts v0.3 (ajoutés en fin de liste pour garder les identifian
  ("ART", "Art et design", "Ballet de deux robots synchronisés puis séparés", "DUO", "Aucune", 3),
  ("ESP", "Espace", "Agitation de cultures en microgravité", "AGI", "Aucune", 3),
  ("ELE", "Électronique", "Ramassage de micro-billes de soudure égarées", "PEL", "Aucune", 3),
+ # v0.4
+ ("FAB", "Fabrication", "Assemblage coordonné à trois robots indépendants", "TRI", "Aucune", 2),
+ ("REC", "Recherche et biologie", "Essaim de quatre robots aux trajectoires indépendantes", "QUA", "Aucune", 2),
+ ("SAN", "Santé (préclinique)", "Livraison de trois substances à trois endroits d'un modèle", "TRI", "Hydrogels chargés", 3),
+ ("ENV", "Environnement et eau", "Échantillonnage simultané en quatre points d'un canal", "QUA", "Surfaces de capture", 3),
 ]
 
 SURETE_SANTE = "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire"

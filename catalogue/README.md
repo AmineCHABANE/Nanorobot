@@ -1,18 +1,18 @@
 # Catalogue des robots (version 0.2)
 
-282 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
+286 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
 
 | Domaine | Robots |
 | --- | --- |
-| [Fabrication](#fabrication) | 45 |
+| [Fabrication](#fabrication) | 46 |
 | [Électronique](#électronique) | 15 |
 | [Énergie](#énergie) | 9 |
-| [Environnement et eau](#environnement-et-eau) | 27 |
+| [Environnement et eau](#environnement-et-eau) | 28 |
 | [Agriculture](#agriculture) | 15 |
 | [Alimentation](#alimentation) | 12 |
-| [Santé (préclinique)](#santé-préclinique) | 33 |
+| [Santé (préclinique)](#santé-préclinique) | 34 |
 | [Pharmacie](#pharmacie) | 9 |
-| [Recherche et biologie](#recherche-et-biologie) | 33 |
+| [Recherche et biologie](#recherche-et-biologie) | 34 |
 | [Chimie](#chimie) | 12 |
 | [Matériaux et construction](#matériaux-et-construction) | 12 |
 | [Textile](#textile) | 6 |
@@ -73,6 +73,7 @@
 | `FAB-12-DUO-S` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Recherche active |
 | `FAB-12-DUO-M` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
 | `FAB-12-DUO-L` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
+| `FAB-13-TRI-M` | Assemblage coordonné à trois robots indépendants | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
 
 ## Électronique
 
@@ -139,6 +140,7 @@
 | `ENV-07-PEL-S` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 100 x 50 x 15, pelle 40 µm | Aucune | eau | 5.0 | 575 µm/s | Concept à valider |
 | `ENV-07-PEL-M` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 200 x 100 x 30, pelle 80 µm | Aucune | eau | 5.0 | 1.15e+03 µm/s | Concept à valider |
 | `ENV-07-PEL-L` | Rassemblement de particules polluantes au fond d'un bassin de test | Pelleteuse (culbuteur à pelle) | 340 x 180 x 45, pelle 120 µm | Aucune | eau | 5.0 | 1.92e+03 µm/s | Concept à valider |
+| `ENV-08-QUA-M` | Échantillonnage simultané en quatre points d'un canal | Quatuor à trajectoires indépendantes | L60 + L100 + L200 + L300 µm | Surfaces de capture | eau | 6 / 11 / 20 / 42 | manœuvre type en 22 s | Concept à valider |
 
 ## Agriculture
 
@@ -214,6 +216,7 @@
 | `SAN-10-FOR-S` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L60 x D15, pointe 10 µm | Revêtement Ti biocompatible | eau ou gel | 60.0 | 220 µm/s (eau) | Recherche active |
 | `SAN-10-FOR-M` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L100 x D30, pointe 20 µm | Revêtement Ti biocompatible | eau ou gel | 60.0 | 373 µm/s (eau) | Recherche active |
 | `SAN-10-FOR-L` | Forage de caillots sur modèle in vitro | Nageur-foreuse | L200 x D50, pointe 35 µm | Revêtement Ti biocompatible | eau ou gel | 44.4 | 497 µm/s (eau) | Recherche active |
+| `SAN-11-TRI-M` | Livraison de trois substances à trois endroits d'un modèle | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Hydrogels chargés | eau | 9 / 20 / 42 | manœuvre type en 11 s | Concept à valider |
 
 ## Pharmacie
 
@@ -266,6 +269,7 @@
 | `REC-09-DUO-S` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Recherche active |
 | `REC-09-DUO-M` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Recherche active |
 | `REC-09-DUO-L` | Commander un robot parmi plusieurs (essaim hétérogène) | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
+| `REC-10-QUA-M` | Essaim de quatre robots aux trajectoires indépendantes | Quatuor à trajectoires indépendantes | L60 + L100 + L200 + L300 µm | Aucune | eau | 6 / 11 / 20 / 42 | manœuvre type en 22 s | Recherche active |
 
 ## Chimie
 

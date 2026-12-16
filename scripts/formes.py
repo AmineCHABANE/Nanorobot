@@ -242,3 +242,13 @@ def duo(L1, D1, d1, L2, D2, d2, ecart):
     a = nageur(L1, D1, d1, 3, D1 * 0.7, d1)
     b = nageur(L2, D2, d2, 4, D2 * 0.7, d2)
     return a + deplacer(b, dx=ecart)
+
+def groupe(ecart, *robots):
+    """Plusieurs nageurs (6 paramètres chacun) alignés sur x, espacés de `ecart` entre bords."""
+    tris, x = [], 0.0
+    for k in range(0, len(robots), 6):
+        L, D, d, tours, td, th = robots[k:k + 6]
+        x += max(D, td) / 2
+        tris += deplacer(nageur(L, D, d, tours, td, th), dx=x)
+        x += max(D, td) / 2 + ecart
+    return tris

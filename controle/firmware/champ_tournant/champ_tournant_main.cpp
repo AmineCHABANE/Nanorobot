@@ -13,6 +13,10 @@
 //    HOLD               champ fixe : le robot s'aligne et s'immobilise
 //    CAL <x> <y> <z>    mT obtenus à 100 % de rapport cyclique sur chaque axe
 //    STATUS             affiche l'état
+//    SEQ ADD <lacet> <tangage> <Hz> <mT> <ms>   ajoute une étape (Hz négatif = sens inverse)
+//    SEQ RUN | SEQ LIST | SEQ CLEAR             exécute, liste, efface la séquence (32 étapes max)
+//    CALAUTO <0|1|2>    calibre l'axe X, Y ou Z avec un capteur Hall SS49E (sur PIN_HALL),
+//                       orienté selon cet axe, au centre des bobines
 //  Sécurité : bouton d'arrêt d'urgence sur PIN_ARRET (vers GND),
 //  coupure automatique après DUREE_MAX_MS sans commande.
 // =====================================================================
@@ -34,6 +38,8 @@ const Axe AXES[3] = { {25, 26}, {27, 14}, {12, 13} };  // X, Y, Z
 const uint8_t PIN_EN     = 33;  // R_EN et L_EN des 3 modules reliés ensemble
 const uint8_t PIN_ARRET  = 32;  // bouton d'arrêt d'urgence (INPUT_PULLUP)
 const uint8_t PIN_LED    = 2;   // LED témoin : allumée = champ actif
+const uint8_t PIN_HALL   = 34;  // sortie du capteur Hall SS49E (entrée ADC1)
+const float   HALL_mV_PAR_mT = 18.0f;   // SS49E : environ 1,8 mV/G, à vérifier sur la fiche du capteur
 
 // ---- Paramètres -----------------------------------------------------
 const uint32_t PWM_FREQ   = 20000;   // 20 kHz : inaudible
@@ -54,6 +60,13 @@ int    sens = 1;
 double phase = 0.0;
 uint32_t dernierUs = 0, derniereCommandeMs = 0;
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
+
+// ---- Séquences (trajectoires programmées, essaims) -------------------
+struct Etape { float lacet, tangage, f, b; int8_t sens; uint32_t duree_ms; };
+const int SEQ_MAX = 32;
+Etape seq[SEQ_MAX];
+int nSeq = 0, etapeCourante = -1;
+uint32_t debutEtapeMs = 0;
 
 void calculerBase() {
   float l = radians(lacet), t = radians(tangage);
@@ -77,6 +90,7 @@ void appliquerAxe(int i, float b_mT) {
 
 void couper(const char *raison) {
   mode = ARRET;
+  etapeCourante = -1;
   for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); }
   digitalWrite(PIN_EN, LOW);
   digitalWrite(PIN_LED, LOW);
@@ -96,10 +110,69 @@ void afficherEtat() {
                 calib_mT[0], calib_mT[1], calib_mT[2]);
 }
 
+void lancerEtape(int k) {
+  etapeCourante = k;
+  debutEtapeMs = millis();
+  lacet = seq[k].lacet; tangage = seq[k].tangage; calculerBase();
+  freqHz = seq[k].f; amplitude_mT = seq[k].b; sens = seq[k].sens;
+  activer(TOURNANT);
+  Serial.printf("SEQ etape %d/%d\n", k + 1, nSeq);
+}
+
+void traiterSeq(const char *reste) {
+  char sous[8] = {0}; float a = 0, b = 0, c = 0, d = 0, e = 0;
+  int k = sscanf(reste, "%7s %f %f %f %f %f", sous, &a, &b, &c, &d, &e);
+  String s(sous);
+  if (s == "ADD" && k >= 6) {
+    if (nSeq >= SEQ_MAX) { Serial.println("SEQ pleine"); return; }
+    uint32_t total = 0; for (int i = 0; i < nSeq; i++) total += seq[i].duree_ms;
+    if (e <= 0 || total + (uint32_t)e > DUREE_MAX_MS) { Serial.println("SEQ duree refusee"); return; }
+    seq[nSeq++] = { a, constrain(b, -90.0f, 90.0f), constrain(fabsf(c), 0.5f, 60.0f),
+                    constrain(d, 0.0f, BMAX_mT), (int8_t)(c < 0 ? -1 : 1), (uint32_t)e };
+    Serial.printf("SEQ %d etapes\n", nSeq);
+  } else if (s == "RUN") {
+    if (nSeq == 0) { Serial.println("SEQ vide"); return; }
+    lancerEtape(0);
+  } else if (s == "CLEAR") { nSeq = 0; Serial.println("SEQ effacee"); }
+  else if (s == "LIST") {
+    for (int i = 0; i < nSeq; i++)
+      Serial.printf("%d: dir=(%.1f,%.1f) f=%.2f B=%.2f sens=%d %lums\n", i + 1, seq[i].lacet, seq[i].tangage,
+                    seq[i].f, seq[i].b, seq[i].sens, (unsigned long)seq[i].duree_ms);
+  } else Serial.println("? SEQ ADD|RUN|LIST|CLEAR");
+}
+
+float lireHall_mV() {
+  float somme = 0;
+  for (int i = 0; i < 32; i++) somme += analogReadMilliVolts(PIN_HALL);
+  return somme / 32;
+}
+
+void calibrerAxe(int axe) {
+  if (mode != ARRET) { Serial.println("CALAUTO refusee : couper le champ d'abord (OFF)"); return; }
+  if (axe < 0 || axe > 2) { Serial.println("CALAUTO 0, 1 ou 2"); return; }
+  const uint32_t pleine = (1 << PWM_BITS) - 1;
+  digitalWrite(PIN_EN, HIGH);
+  float mesures[2];
+  for (int k = 0; k < 2; k++) {
+    if (digitalRead(PIN_ARRET) == LOW) { couper("arrêt d'urgence"); return; }
+    PWM_WRITE(AXES[axe].rpwm, 2 * axe, k == 0 ? pleine : 0);
+    PWM_WRITE(AXES[axe].lpwm, 2 * axe + 1, k == 0 ? 0 : pleine);
+    delay(200);                                   // laisser le courant s'établir (L/R)
+    mesures[k] = lireHall_mV();
+  }
+  PWM_WRITE(AXES[axe].rpwm, 2 * axe, 0); PWM_WRITE(AXES[axe].lpwm, 2 * axe + 1, 0);
+  digitalWrite(PIN_EN, LOW);
+  float mT = fabsf(mesures[0] - mesures[1]) / 2 / HALL_mV_PAR_mT;
+  if (mT < 0.5f) { Serial.println("CALAUTO echec : capteur absent ou mal oriente"); return; }
+  calib_mT[axe] = mT;
+  Serial.printf("CALAUTO axe %d : %.2f mT a 100%%\n", axe, mT);
+}
+
 void traiter(String l) {
   l.trim(); l.toUpperCase();
   if (l.length() == 0) return;
   derniereCommandeMs = millis();
+  if (strncmp(l.c_str(), "SEQ", 3) == 0) { traiterSeq(l.c_str() + 3); return; }
   char cmd[8] = {0}; float a = 0, b = 0, c = 0;
   int k = sscanf(l.c_str(), "%7s %f %f %f", cmd, &a, &b, &c);
   String s(cmd);
@@ -112,7 +185,8 @@ void traiter(String l) {
   else if (s == "DIR" && k >= 3) { lacet = a; tangage = constrain(b, -90.0f, 90.0f); calculerBase(); Serial.println("DIR ok"); }
   else if (s == "CAL" && k >= 4) { calib_mT[0] = a; calib_mT[1] = b; calib_mT[2] = c; Serial.println("CAL ok"); }
   else if (s == "STATUS") { afficherEtat(); }
-  else Serial.println("? commandes : ON OFF F B DIR REV HOLD CAL STATUS");
+  else if (s == "CALAUTO" && k >= 2) { calibrerAxe((int)a); }
+  else Serial.println("? commandes : ON OFF F B DIR REV HOLD CAL CALAUTO SEQ STATUS");
 }
 
 void setup() {
@@ -137,6 +211,13 @@ void loop() {
     else if (ligne.length() < 64) ligne += ch;
   }
   if (mode != ARRET && digitalRead(PIN_ARRET) == LOW) couper("arrêt d'urgence");
+  if (etapeCourante >= 0) {
+    derniereCommandeMs = millis();               // une séquence en cours compte comme une activité
+    if (millis() - debutEtapeMs >= seq[etapeCourante].duree_ms) {
+      if (etapeCourante + 1 < nSeq) lancerEtape(etapeCourante + 1);
+      else couper("séquence terminée");
+    }
+  }
   if (mode != ARRET && millis() - derniereCommandeMs > DUREE_MAX_MS) couper("délai dépassé");
 
   uint32_t now = micros();
