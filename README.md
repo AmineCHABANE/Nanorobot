@@ -1,8 +1,10 @@
 # Nanorobot : microrobots magnétiques imprimables
 
+[![tests](https://github.com/AmineCHABANE/Nanorobot/actions/workflows/tests.yml/badge.svg)](https://github.com/AmineCHABANE/Nanorobot/actions/workflows/tests.yml) · **[English](README.en.md)** · [Références](docs/references.md) · [Citer ce dépôt](CITATION.cff)
+
 **[Boutique : guides PDF et 6 TP corrigés](https://aminechabane.github.io/Nanorobot/)** · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
 
-Un catalogue de 324 microrobots (17 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.6 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
+Un catalogue de 324 microrobots (17 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.7 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
@@ -22,7 +24,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | Dossier | Contenu |
 | --- | --- |
 | [`catalogue/`](catalogue/README.md) | Les 324 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
-| `scripts/formes.py` | Quinze architectures paramétriques (tableau ci-dessous) |
+| `scripts/formes.py` | Dix-sept architectures paramétriques (tableau ci-dessous) |
 | `scripts/essaim.py` | Calcule la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa propre cible |
 | `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
 | [`controle/web/pilote.html`](controle/web/pilote.html) | Interface de pilotage dans le navigateur (Chrome ou Edge, câble USB), sans installation |
@@ -30,7 +32,9 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
 | [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Versions, comment ajouter un robot |
 | `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
-| `tests/` | Plus de 200 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
+| `tests/` | Environ 380 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
+| `controle/pilote_auto/caracteriser.py` | Caractérisation automatique : balayage en fréquence filmé, décrochage mesuré, simulation recalée |
+| [`docs/references.md`](docs/references.md) | Bibliographie : la source de chaque modèle et de chaque architecture |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
 | `design/helice-v1/` | Hélice v1, le premier robot recommandé |
 | `controle/firmware/` | Firmware ESP32 du champ magnétique tournant 3 axes (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) |
@@ -40,7 +44,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | [`docs/surete.md`](docs/surete.md) | Règles de sûreté |
 | [`docs/modele-economique.md`](docs/modele-economique.md) | Kits, formations et services |
 
-## Les quinze architectures
+## Les dix-sept architectures
 
 | Code | Architecture | Taille | Fabrication | Pilotage |
 | --- | --- | --- | --- | --- |
@@ -70,6 +74,7 @@ Deux architectures non imprimables sont aussi décrites dans le catalogue : l'or
 - **Essaim** : `python3 scripts/essaim.py QUA 100 -200 300 -400` (ou `TRI --2d x1 y1 x2 y2 x3 y3` pour des cibles en 2D) puis coller le résultat dans l'onglet Séquence.
 - **Caméra** : `pilote_auto.py --rotation-camera 90 --helice-gauche` si l'image est tournée par rapport aux bobines ou si le robot part à l'envers.
 - **Calibration** : capteur Hall SS49E sur GPIO 34, commande `CALAUTO 0`, `1` puis `2`.
+- **Caractérisation** : `python3 controle/pilote_auto/caracteriser.py --port /dev/ttyUSB0 --um-par-px 2.5 --robot FAB-07-NAG-M` balaie 1 à 60 Hz, filme, et donne la fréquence de décrochage réelle et l'efficacité magnétique à reporter dans la simulation.
 - **Commandes du firmware** : `ON`, `OFF`, `F`, `B`, `DIR`, `REV`, `SENS`, `HOLD`, `CAL`, `CALAUTO`, `SEQ ADD/RUN/LIST/CLEAR`, `STATUS`.
 
 ## Activation et désactivation
@@ -81,6 +86,10 @@ Aucun robot n'a d'énergie embarquée. Ils bougent seulement sous un champ magn�
 1. Choisir un identifiant dans le catalogue, par exemple `ENV-01-CAG-M`.
 2. Modifier ses paramètres dans `scripts/catalogue.py` (dictionnaire `ARCH`) ou ajouter un usage dans `USAGES`.
 3. Régénérer, imprimer, mesurer, puis consigner la mesure et passer le robot en `v1`.
+
+## Contribuer et citer
+
+Partagez vos impressions et vos mesures avec le modèle d'issue « Résultat d'impression » : chaque mesure recale la simulation pour tout le monde. Voir [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) et [CITATION.cff](CITATION.cff).
 
 ## Licences
 

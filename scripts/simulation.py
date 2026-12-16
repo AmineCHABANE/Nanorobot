@@ -243,7 +243,7 @@ def cube_modulaire(cote, paroi, bille_d, liquide=None, unite=1e-3):
 def pince(L_bras, l, e, charniere_e, bille_d, ecart, module=E_RESINE_FLEXIBLE, unite=1e-3):
     """Pince PIN : force de serrage (champ selon l'axe des billes), ouverture des mors (champ perpendiculaire)
     et champ créé par une bille sur l'autre (doit rester < 10 mT pour que le champ des bobines commande)."""
-    L, l_, e_, t, d = L_bras * unite, l * unite, e * unite, charniere_e * unite, bille_d * unite
+    L, e_, t, d = L_bras * unite, e * unite, charniere_e * unite, bille_d * unite
     r = (ecart + l) * unite
     h = 3 * t
     m = moment_bille(d)

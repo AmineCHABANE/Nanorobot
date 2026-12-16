@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce dépôt dans un travail publié, merci de le citer ainsi. / If you use this repository in published work, please cite it as below."
+title: "Nanorobot : microrobots magnétiques imprimables / printable magnetic microrobots"
+abstract: >-
+  Open catalogue of parametric, printable magnetic microrobots (two-photon lithography and desktop
+  resin printing), with low-Reynolds-number swimming simulation, an ESP32 three-axis rotating-field
+  driver, frequency-addressed swarm control, automatic characterisation and an automated test suite.
+type: software
+authors:
+  - family-names: Chabane
+    given-names: Amine
+    alias: AmineCHABANE
+repository-code: "https://github.com/AmineCHABANE/Nanorobot"
+url: "https://aminechabane.github.io/Nanorobot/"
+license:
+  - CERN-OHL-S-2.0
+  - MIT
+version: 0.7.0
+date-released: 2026-12-16
+keywords:
+  - microrobotics
+  - magnetic actuation
+  - helical microswimmer
+  - Helmholtz coils
+  - swarm control
+  - two-photon lithography
+  - open hardware

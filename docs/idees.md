@@ -43,7 +43,7 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Essaim en boucle fermée | prochaine | Corriger chaque robot en continu grâce au suivi multi-robots |
 | Évitement d'obstacles | prochaine | Planifier un chemin autour d'obstacles vus à la caméra |
 | Mode gradient (`GRAD x+ 50%`) | prochaine | Tirer un robot en ligne droite : un pont en H par bobine, environ 0,3 T/m estimés (MicroRoboScope, arXiv 2510.10392) |
-| Caractérisation automatique (`CARAC`) | prochaine | Balayage 1-60 Hz mesuré à la caméra, décrochage trouvé seul et envoyé à `recalage.py` et `essaim.py` |
+| Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
 | Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
 | Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
 | Sûreté du banc (chien de garde, budget thermique, double arrêt d'urgence) | fait (v0.6) | Voir `controle/nomenclature.md` |
