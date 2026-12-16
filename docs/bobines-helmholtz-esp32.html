@@ -51,7 +51,7 @@ $('det').textContent='Soit '+(B*1000/(I||1)).toFixed(2)+' mT/A. Fil pour la pair
 <h2>Trois paires pour un champ tournant</h2>
 <p>Pour imbriquer trois paires orthogonales, prenez des rayons de 30, 38 et 46 mm et refaites le calcul pour chacune afin d'obtenir le même champ. En envoyant B<sub>X</sub> = B·cos(2πft) et B<sub>Y</sub> = B·sin(2πft), le champ garde la même norme et tourne : c'est lui qui fait tourner, donc avancer, un robot hélicoïdal aimanté.</p>
 <h2>Câblage ESP32 et ponts en H BTS7960</h2>
-<table><tr><th>Axe</th><th>RPWM</th><th>LPWM</th></tr><tr><td>X</td><td>GPIO 25</td><td>GPIO 26</td></tr><tr><td>Y</td><td>GPIO 27</td><td>GPIO 14</td></tr><tr><td>Z</td><td>GPIO 12</td><td>GPIO 13</td></tr></table>
+<table><tr><th>Axe</th><th>RPWM</th><th>LPWM</th></tr><tr><td>X</td><td>GPIO 25</td><td>GPIO 26</td></tr><tr><td>Y</td><td>GPIO 27</td><td>GPIO 14</td></tr><tr><td>Z</td><td>GPIO 18</td><td>GPIO 19</td></tr></table>
 <p>R_EN et L_EN des trois modules sur GPIO 33, arrêt d'urgence sur GPIO 32 vers la masse, masse commune. Alimentation 12 V, 10 A. Le firmware ouvert (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) et la nomenclature complète sont sur <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a>.</p>
 <p class="warn"><b>Sécurité.</b> Les bobines chauffent : cycles courts et arrêt d'urgence accessible. Tenez les porteurs de stimulateur cardiaque à distance.</p>
 <div class="cta"><h3>Le guide pas à pas</h3>

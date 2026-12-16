@@ -26,7 +26,7 @@ namespace sim {
   inline std::string tx;
   inline int axe_capteur = 0;                  // axe selon lequel le capteur Hall est orienté
   inline double vraie_calib[3] = {11.0, 12.5, 9.0};   // mT réels à 100 %, inconnus du firmware
-  inline int rpwm[3] = {25, 27, 12}, lpwm[3] = {26, 14, 13};
+  inline int rpwm[3] = {25, 27, 18}, lpwm[3] = {26, 14, 19};
 }
 inline uint32_t micros() { return sim::us; }
 inline uint32_t millis() { return sim::us / 1000; }
@@ -57,6 +57,7 @@ class String {
   String &operator+=(char c) { s += c; return *this; }
   String &operator=(const char *c) { s = c; return *this; }
   bool operator==(const char *c) const { return s == c; }
+  bool operator==(const String &o) const { return s == o.s; }
 };
 
 struct SerieSimulee {

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## v0.6 (16 décembre 2026)
+- **Sûreté (audit)** : le firmware refuse les valeurs non finies (`B nan`), les calibrations hors de 1 à 50 mT (`CAL 0 0 0` donnait la pleine puissance) et les lignes de plus de 64 caractères (avant : tronquées en silence) ; `STATUS` n'entretient plus le champ ; budget thermique des bobines (coupure vers 8 min à pleine puissance, ON refusé tant qu'elles sont chaudes) ; chien de garde matériel de 3 s ; axe Z déplacé du GPIO 12 (broche de démarrage) vers 18/19 ; double arrêt d'urgence (matériel en série avec EN + logiciel) et rappel 10 kΩ sur EN. **Recâbler l'axe Z.**
+- **Physique** : rendements magnétiques centralisés et justifiés (`EFFICACITE_HELICE`, `_PLAQUE`, `_BATONNET`) ; le revêtement magnétique compte dans le poids (CAG-L et FOU-L ne nagent plus que 2,7 et 4,7 fois plus vite qu'ils ne coulent : viser 10 à 20° vers le haut) ; boucle infinie de `nager` avec un champ négatif corrigée ; géométries impossibles refusées ; matrice d'essaim mal conditionnée détectée ; `essaim.py` refuse les manœuvres que le firmware rejetterait (plus de 32 étapes ou de 10 min).
+- **R&D** : cube modulaire à bille aimantée (CUB) et pince à deux billes (PIN) ; tapis de cils (CIL) étudié puis écarté, chiffres à l'appui (voir docs/idees.md) ; union booléenne réelle des STL (manifold3d).
+- **Interface web** : durées entières, tangage borné, lignes de 64 caractères au plus, lecture du budget thermique.
+- **Docs** : `docs/surete.md` corrigé (chauffer le nickel au-delà de 358 °C ne le désactive pas durablement), câblage mis à jour.
+- Catalogue : 324 robots, 309 STL.
+
 ## v0.5 (16 décembre 2026)
 - **Revue** : le pilote automatique ignorait l'orientation de la caméra et le sens de l'hélice ; ajout de `--rotation-camera`, `--helice-gauche` et de la commande firmware `SENS 1|-1` (absolue).
 - **QA** : test aléatoire (fuzzing) des 15 architectures ; 20 robots cassés trouvés (nombre de tours non entier, hélice du millirobot hors du socle), tous corrigés par des soudures sphériques aux jonctions. Le test reste dans la suite.

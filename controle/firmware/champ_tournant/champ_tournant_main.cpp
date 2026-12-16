@@ -18,11 +18,18 @@
 //    SEQ RUN | SEQ LIST | SEQ CLEAR             exécute, liste, efface la séquence (32 étapes max)
 //    CALAUTO <0|1|2>    calibre l'axe X, Y ou Z avec un capteur Hall SS49E (sur PIN_HALL),
 //                       orienté selon cet axe, au centre des bobines
-//  Sécurité : bouton d'arrêt d'urgence sur PIN_ARRET (vers GND),
-//  coupure automatique après DUREE_MAX_MS sans commande.
+//  Sécurité : bouton d'arrêt d'urgence sur PIN_ARRET (vers GND) ET, en série,
+//  coupure matérielle de la ligne EN (voir nomenclature.md) ; résistance de
+//  rappel 10 kΩ de EN vers GND ; coupure automatique après DUREE_MAX_MS sans
+//  commande (STATUS ne compte pas) ; budget thermique des bobines ; chien de
+//  garde matériel (redémarrage, donc champ coupé, si la boucle se bloque) ;
+//  toute valeur non finie (nan, inf) ou ligne trop longue est refusée.
 // =====================================================================
 #include <Arduino.h>
 #include <math.h>
+#if defined(ARDUINO_ARCH_ESP32)
+  #include <esp_task_wdt.h>
+#endif
 
 // Compatibilité cœur ESP32 2.x et 3.x
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -35,7 +42,8 @@
 
 // ---- Brochage (modifiable) ------------------------------------------
 struct Axe { uint8_t rpwm, lpwm; };
-const Axe AXES[3] = { {25, 26}, {27, 14}, {12, 13} };  // X, Y, Z
+// GPIO 12 est une broche de démarrage (strapping) : on ne l'utilise pas.
+const Axe AXES[3] = { {25, 26}, {27, 14}, {18, 19} };  // X, Y, Z
 const uint8_t PIN_EN     = 33;  // R_EN et L_EN des 3 modules reliés ensemble
 const uint8_t PIN_ARRET  = 32;  // bouton d'arrêt d'urgence (INPUT_PULLUP)
 const uint8_t PIN_LED    = 2;   // LED témoin : allumée = champ actif
@@ -48,6 +56,13 @@ const uint8_t  PWM_BITS   = 10;      // 0..1023
 const float    BMAX_mT    = 12.0f;
 const uint32_t DUREE_MAX_MS = 10UL * 60UL * 1000UL;  // 10 min
 const uint32_t PERIODE_US = 500;     // mise à jour du champ à 2 kHz
+const float    CAL_MIN_mT = 1.0f, CAL_MAX_mT = 50.0f;   // calibration plausible
+const unsigned LIGNE_MAX  = 64;      // caractères par commande
+// Budget thermique : charge = intégrale à fuite de (B/BMAX)², constante TAU_S.
+// À pleine puissance, coupure après TAU_S·ln(5) ≈ 8 min ; ON refusé tant que
+// la charge n'est pas redescendue sous CHARGE_REPRISE.
+const float    TAU_S = 300.0f, CHARGE_COUPURE = 240.0f, CHARGE_REPRISE = 120.0f;
+const uint32_t WDT_S = 3;            // chien de garde matériel
 
 // mT produits à 100 % de rapport cyclique, à mesurer au gaussmètre (CAL)
 float calib_mT[3] = { 13.0f, 13.0f, 13.0f };
@@ -60,6 +75,7 @@ float  lacet = 0.0f, tangage = 0.0f;   // degrés
 int    sens = 1;
 double phase = 0.0;
 uint32_t dernierUs = 0, derniereCommandeMs = 0;
+float  charge_s = 0.0f;                // budget thermique consommé (s équivalentes à BMAX)
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
 
 // ---- Séquences (trajectoires programmées, essaims) -------------------
@@ -98,17 +114,22 @@ void couper(const char *raison) {
   Serial.printf("OFF (%s)\n", raison);
 }
 
-void activer(Mode m) {
+bool activer(Mode m) {
+  if (charge_s > CHARGE_REPRISE) {
+    Serial.printf("refuse : bobines chaudes (charge %.0f s), attendre\n", charge_s);
+    return false;
+  }
   mode = m;
   digitalWrite(PIN_EN, HIGH);
   digitalWrite(PIN_LED, HIGH);
+  return true;
 }
 
 void afficherEtat() {
   const char *noms[] = {"ARRET", "TOURNANT", "FIXE"};
-  Serial.printf("mode=%s f=%.2fHz B=%.2fmT dir=(%.1f,%.1f) sens=%d cal=(%.2f,%.2f,%.2f)\n",
+  Serial.printf("mode=%s f=%.2fHz B=%.2fmT dir=(%.1f,%.1f) sens=%d cal=(%.2f,%.2f,%.2f) charge=%.0fs\n",
                 noms[mode], freqHz, amplitude_mT, lacet, tangage, sens,
-                calib_mT[0], calib_mT[1], calib_mT[2]);
+                calib_mT[0], calib_mT[1], calib_mT[2], charge_s);
 }
 
 void lancerEtape(int k) {
@@ -116,7 +137,7 @@ void lancerEtape(int k) {
   debutEtapeMs = millis();
   lacet = seq[k].lacet; tangage = seq[k].tangage; calculerBase();
   freqHz = seq[k].f; amplitude_mT = seq[k].b; sens = seq[k].sens;
-  activer(TOURNANT);
+  if (!activer(TOURNANT)) { couper("séquence refusée"); return; }
   Serial.printf("SEQ etape %d/%d\n", k + 1, nSeq);
 }
 
@@ -125,6 +146,9 @@ void traiterSeq(const char *reste) {
   int k = sscanf(reste, "%7s %f %f %f %f %f", sous, &a, &b, &c, &d, &e);
   String s(sous);
   if (s == "ADD" && k >= 6) {
+    if (!isfinite(a) || !isfinite(b) || !isfinite(c) || !isfinite(d) || !isfinite(e)) {
+      Serial.println("SEQ valeur refusee"); return;
+    }
     if (nSeq >= SEQ_MAX) { Serial.println("SEQ pleine"); return; }
     uint32_t total = 0; for (int i = 0; i < nSeq; i++) total += seq[i].duree_ms;
     if (e <= 0 || total + (uint32_t)e > DUREE_MAX_MS) { Serial.println("SEQ duree refusee"); return; }
@@ -164,7 +188,9 @@ void calibrerAxe(int axe) {
   PWM_WRITE(AXES[axe].rpwm, 2 * axe, 0); PWM_WRITE(AXES[axe].lpwm, 2 * axe + 1, 0);
   digitalWrite(PIN_EN, LOW);
   float mT = fabsf(mesures[0] - mesures[1]) / 2 / HALL_mV_PAR_mT;
-  if (mT < 0.5f) { Serial.println("CALAUTO echec : capteur absent ou mal oriente"); return; }
+  if (!isfinite(mT) || mT < CAL_MIN_mT || mT > CAL_MAX_mT) {
+    Serial.println("CALAUTO echec : capteur absent ou mal oriente"); return;
+  }
   calib_mT[axe] = mT;
   Serial.printf("CALAUTO axe %d : %.2f mT a 100%%\n", axe, mT);
 }
@@ -172,20 +198,27 @@ void calibrerAxe(int axe) {
 void traiter(String l) {
   l.trim(); l.toUpperCase();
   if (l.length() == 0) return;
-  derniereCommandeMs = millis();
+  if (!(l == "STATUS")) derniereCommandeMs = millis();   // STATUS n'entretient pas le champ
   if (strncmp(l.c_str(), "SEQ", 3) == 0) { traiterSeq(l.c_str() + 3); return; }
   char cmd[8] = {0}; float a = 0, b = 0, c = 0;
   int k = sscanf(l.c_str(), "%7s %f %f %f", cmd, &a, &b, &c);
+  if ((k >= 2 && !isfinite(a)) || (k >= 3 && !isfinite(b)) || (k >= 4 && !isfinite(c))) {
+    Serial.println("valeur refusee (nan/inf)"); return;
+  }
   String s(cmd);
-  if (s == "ON")          { activer(TOURNANT); Serial.println("ON"); }
+  if (s == "ON")          { if (activer(TOURNANT)) Serial.println("ON"); }
   else if (s == "OFF")    { couper("commande"); }
-  else if (s == "HOLD")   { activer(FIXE); Serial.println("HOLD"); }
+  else if (s == "HOLD")   { if (activer(FIXE)) Serial.println("HOLD"); }
   else if (s == "REV")    { sens = -sens; Serial.printf("sens=%d\n", sens); }
   else if (s == "SENS" && k >= 2 && (a == 1 || a == -1)) { sens = (int)a; Serial.printf("sens=%d\n", sens); }
   else if (s == "F" && k >= 2)   { freqHz = constrain(a, 0.5f, 60.0f); Serial.printf("f=%.2f\n", freqHz); }
   else if (s == "B" && k >= 2)   { amplitude_mT = constrain(a, 0.0f, BMAX_mT); Serial.printf("B=%.2f\n", amplitude_mT); }
   else if (s == "DIR" && k >= 3) { lacet = a; tangage = constrain(b, -90.0f, 90.0f); calculerBase(); Serial.println("DIR ok"); }
-  else if (s == "CAL" && k >= 4) { calib_mT[0] = a; calib_mT[1] = b; calib_mT[2] = c; Serial.println("CAL ok"); }
+  else if (s == "CAL" && k >= 4) {
+    if (a < CAL_MIN_mT || a > CAL_MAX_mT || b < CAL_MIN_mT || b > CAL_MAX_mT || c < CAL_MIN_mT || c > CAL_MAX_mT)
+      Serial.println("CAL refusee : chaque axe entre 1 et 50 mT");
+    else { calib_mT[0] = a; calib_mT[1] = b; calib_mT[2] = c; Serial.println("CAL ok"); }
+  }
   else if (s == "STATUS") { afficherEtat(); }
   else if (s == "CALAUTO" && k >= 2) { calibrerAxe((int)a); }
   else Serial.println("? commandes : ON OFF F B DIR REV HOLD CAL CALAUTO SEQ STATUS");
@@ -202,15 +235,33 @@ void setup() {
   }
   calculerBase();
   couper("démarrage");
+#if defined(ARDUINO_ARCH_ESP32)
+  #if ESP_ARDUINO_VERSION_MAJOR >= 3
+    esp_task_wdt_config_t cfg = { .timeout_ms = WDT_S * 1000, .idle_core_mask = 0, .trigger_panic = true };
+    esp_task_wdt_reconfigure(&cfg);
+  #else
+    esp_task_wdt_init(WDT_S, true);
+  #endif
+  esp_task_wdt_add(NULL);
+#endif
   Serial.println("Hélice v1 - champ tournant prêt. Tapez STATUS.");
 }
 
 void loop() {
+#if defined(ARDUINO_ARCH_ESP32)
+  esp_task_wdt_reset();
+#endif
   static String ligne;
+  static bool tropLongue = false;
   while (Serial.available()) {
     char ch = Serial.read();
-    if (ch == '\n' || ch == '\r') { traiter(ligne); ligne = ""; }
-    else if (ligne.length() < 64) ligne += ch;
+    if (ch == '\n' || ch == '\r') {
+      if (tropLongue) Serial.println("ligne trop longue refusee");
+      else traiter(ligne);
+      ligne = ""; tropLongue = false;
+    }
+    else if (ligne.length() < LIGNE_MAX) ligne += ch;
+    else tropLongue = true;
   }
   if (mode != ARRET && digitalRead(PIN_ARRET) == LOW) couper("arrêt d'urgence");
   if (etapeCourante >= 0) {
@@ -226,13 +277,16 @@ void loop() {
   if (now - dernierUs < PERIODE_US) return;
   float dt = (now - dernierUs) * 1e-6f;
   dernierUs = now;
+  float p = mode == TOURNANT || mode == FIXE ? amplitude_mT / BMAX_mT : 0.0f;
+  charge_s += (p * p - charge_s / TAU_S) * dt;
+  if (charge_s < 0) charge_s = 0;
+  if (mode != ARRET && charge_s > CHARGE_COUPURE) couper("budget thermique");
   if (mode == ARRET) return;
 
   float cu, sv;
   if (mode == TOURNANT) {
-    phase += 2.0 * M_PI * freqHz * dt * sens;
-    if (phase > 2 * M_PI) phase -= 2 * M_PI;
-    if (phase < 0) phase += 2 * M_PI;
+    phase = fmod(phase + 2.0 * M_PI * freqHz * dt * sens, 2.0 * M_PI);
+    if (phase < 0) phase += 2.0 * M_PI;
     cu = cos(phase); sv = sin(phase);
   } else {            // FIXE : champ constant selon u
     cu = 1.0f; sv = 0.0f;

@@ -14,10 +14,16 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Duo à adressage sélectif (DUO) | fait | Piloter un robot parmi deux avec un seul champ | Deux tailles = deux fréquences de décrochage |
 | Pilote automatique par caméra | fait | Amène un robot à une cible sans intervention | `controle/pilote_auto/`, détection + régulation |
 | Trio et quatuor (TRI, QUA) | fait | Chaque robot vers sa propre cible avec un seul champ | Matrice des vitesses par fréquence inversée, `scripts/essaim.py` |
-| Pince souple à deux mâchoires | prochaine | Saisir et relâcher sans pousser | Résine IP-PDMS, fermeture par champ fixe |
+| Pince à deux billes aimantées (PIN) | fait (v0.6) | Saisir et relâcher sans pousser | Billes NdFeB libres : champ selon leur axe = serre, perpendiculaire = ouvre ; résine flexible obligatoire (en résine rigide l'ouverture tombe sous 0,05 mm) |
+| Cube modulaire à bille (CUB) | fait (v0.6) | Structures qui s'assemblent seules, kit éducatif | Cube creux + bille NdFeB libre ; deux cubes se tiennent avec 7 à 14 fois leur poids |
 | Nageur à queue souple | prochaine | Plus rapide dans les liquides épais | Tête rigide + queue en hydrogel (Purdue 2023) |
 | Robot à interrupteur thermique | prochaine | Désactivation définitive programmée | Hydrogel qui se dissout au-dessus d'une température |
 | Trajectoires programmées (SEQ) | fait | Enchaîner directions, fréquences et durées | `SEQ ADD/RUN`, arrêt d'urgence prioritaire |
+| Tapis de cils inclinés (CIL, Lab Chip 2025) | écartée (v0.6) | Pomper un liquide sans pièce mobile câblée | Calcul fait : un cil de 240 × 24 µm nickelé (150 nm) ne fléchit que d'environ 0,03° à 10 mT, même en IP-PDMS. Il faut des cils en composite chargé de poudre NdFeB : hors de nos procédés pour l'instant |
+| Patineur d'interface (GER) | prochaine | Ramasser microplastiques ou gouttes d'huile à la surface | Pattes hydrophobes, tiré par un gradient : demande le mode gradient ci-dessous (PMC9837820) |
+| Micro-turbine de recirculation (TUR) | prochaine | Pompe d'organe sur puce sans tube ni moteur | Rotor à 4 pales dans une boucle imprimée d'un seul tenant (HardwareX 2025) |
+| Hélice en ruban effilé (RUB) | prochaine | 3,5 fois plus rapide qu'une hélice classique à aimant égal | Ruban 10 mm, largeur 6,5 vers 0,8 mm ; mesuré à 20 mT, à recaler à 10 mT (arXiv 2509.07959) |
+| Aimants NdFeB noyés pendant l'impression deux photons | recherche | Remplacer le dépôt de nickel, robot actif dès 5 mT | Purdue 2026 (PMC12803339) |
 | Robot porte-capteur fluorescent | recherche | Mesure locale de pH ou d'oxygène | Colorant sensible greffé sur la cage |
 | Nageur biodégradable (NAF) | fait (simulation) | Disparaît après usage | Fer sans titane ; durée de dégradation à mesurer |
 | Disque optique (OPT) | recherche | Pilotage par la lumière seule | Lithographie électronique, banc laser |
@@ -36,8 +42,18 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Essaim en 2D | fait | `essaim.py --2d` : un passage selon x puis selon y |
 | Essaim en boucle fermée | prochaine | Corriger chaque robot en continu grâce au suivi multi-robots |
 | Évitement d'obstacles | prochaine | Planifier un chemin autour d'obstacles vus à la caméra |
+| Mode gradient (`GRAD x+ 50%`) | prochaine | Tirer un robot en ligne droite : un pont en H par bobine, environ 0,3 T/m estimés (MicroRoboScope, arXiv 2510.10392) |
+| Caractérisation automatique (`CARAC`) | prochaine | Balayage 1-60 Hz mesuré à la caméra, décrochage trouvé seul et envoyé à `recalage.py` et `essaim.py` |
+| Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
+| Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
+| Sûreté du banc (chien de garde, budget thermique, double arrêt d'urgence) | fait (v0.6) | Voir `controle/nomenclature.md` |
 | Robot à couche fer + hydrogel thermosensible | recherche | Désactivation par chauffage magnétique |
 | Suivi vidéo multi-robots | fait | `detecter_tous` + `suivre` : identité conservée même quand ils se croisent |
+
+## Usages à démontrer en classe (v0.6)
+
+- **Microplastiques flottants** : cristallisoir d'eau, paillettes de polyéthylène colorées de 0,5 à 1 mm ; compter les paillettes ramassées par minute à 1, 2 et 5 Hz (PIN aujourd'hui, GER ensuite).
+- **Billes de culture dans le sable** : billes d'alginate de calcium à 1 % de magnétite, colorées ou non, à moitié enfouies dans du sable humide ; la pince ne rapporte que les colorées (d'après CMU, Science Advances 2025).
 
 ## Hors périmètre, volontairement
 

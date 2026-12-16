@@ -6,6 +6,15 @@ Modèles :
 - culbuteurs et rouleaux : roulement sans glissement idéalisé, couple magnétique contre poids ;
 - millirobots : aimant NdFeB, vérification du nombre de Reynolds dans le liquide choisi.
 Ordres de grandeur : à recaler sur les premières mesures (paramètre efficacite_moment).
+
+Rendement du moment magnétique (part de l'aimantation à saturation réellement utile) : il dépend
+de la forme du dépôt, d'où trois constantes documentées, utilisées partout (v0.6) :
+- EFFICACITE_HELICE = 0.05 : le film suit le fil hélicoïdal (anisotropie de forme), son moment
+  perpendiculaire à l'axe se compense presque d'un tour à l'autre ; 5 % est une hypothèse prudente
+  tirée des nageurs nickelés publiés, à recaler avec scripts/recalage.py ;
+- EFFICACITE_PLAQUE = 0.5 : film plan aimanté dans son plan (facteur démagnétisant ≈ épaisseur/longueur,
+  quelques 1e-4), saturé dès 1 mT en théorie ; 50 % couvre les défauts de dépôt et l'aimantation incomplète ;
+- EFFICACITE_BATONNET = 0.3 : bâtonnet nickelé (agitateur) aimanté selon sa longueur, entre les deux.
 """
 import math
 from dataclasses import dataclass
@@ -21,6 +30,9 @@ BR_NDFEB = 1.3          # T, aimantation rémanente d'un aimant N42
 MU0 = 4e-7 * math.pi
 RHO_RESINE = 1200.0     # kg/m³, IP-S polymérisée (approximation)
 RHO_NI = 8900.0
+EFFICACITE_HELICE = 0.05
+EFFICACITE_PLAQUE = 0.5
+EFFICACITE_BATONNET = 0.3
 
 @dataclass
 class Liquide:
@@ -40,10 +52,15 @@ class ModeleHelice:
     m: float       # A.m²  : moment magnétique perpendiculaire à l'axe
     volume: float  # m³
     longueur: float  # m
+    volume_metal: float = 0.0  # m³ de revêtement magnétique (compte dans le poids)
 
-def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, efficacite_moment=0.05, unite=1e-6,
-                  aimant=None, charge_d=0.0, materiau="Ni"):
+def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, efficacite_moment=EFFICACITE_HELICE,
+                  unite=1e-6, aimant=None, charge_d=0.0, materiau="Ni"):
     """charge_d : diamètre d'une charge ou d'un outil porté en bout d'axe (cage, fourche), traité comme une sphère."""
+    if not (L > 0 and D > d > 0 and tours > 0 and tete_d >= 0 and tete_h >= 0 and L - tete_h - d > 0):
+        raise ValueError(f"géométrie d'hélice impossible : L={L} D={D} d={d} tours={tours} tête=({tete_d},{tete_h})")
+    if materiau not in MATERIAUX:
+        raise ValueError(f"matériau inconnu : {materiau}")
     mu = liquide.viscosite
     R = (D - d) / 2 * unite; a = d / 2 * unite
     lam = (L - tete_h - d) / tours * unite
@@ -61,28 +78,34 @@ def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, e
         At += 6 * math.pi * mu * rc
         Dt += 8 * math.pi * mu * rc ** 3
     vol = Lf * math.pi * a * a + math.pi * (tete_d / 2 * unite) ** 2 * tete_h * unite
+    v_metal = 0.0
     if aimant:                                    # (diamètre, hauteur) dans la même unité
         ad, ah = aimant[0] * unite, aimant[1] * unite
         va = math.pi * (ad / 2) ** 2 * ah
         m = BR_NDFEB / MU0 * va
+        v_metal = va
         At += 6 * math.pi * mu * (va * 3 / (4 * math.pi)) ** (1 / 3)
         Dt += 8 * math.pi * mu * (va * 3 / (4 * math.pi))
     else:
-        m = MATERIAUX[materiau] * Lf * math.pi * a * ep_ni_nm * 1e-9 * efficacite_moment
-    return ModeleHelice(A + At, B, Dr + Dt - B * B / (A + At), m, vol, L * unite)
+        v_metal = Lf * math.pi * a * ep_ni_nm * 1e-9     # demi-surface métallisée (dépôt directionnel)
+        m = MATERIAUX[materiau] * v_metal * efficacite_moment
+    return ModeleHelice(A + At, B, Dr + Dt - B * B / (A + At), m, vol, L * unite, v_metal)
 
 def frequence_decrochage(mod: ModeleHelice, champ_T):
     return mod.m * champ_T / (2 * math.pi * mod.D)
 
 def nager(mod: ModeleHelice, champ_T, f_hz, duree=None, pas=None):
     """Intègre dphi/dt = (m B / D) sin(theta_champ - phi). Renvoie la vitesse moyenne (m/s)."""
-    if champ_T == 0 or f_hz == 0:
+    if champ_T == 0 or f_hz == 0 or mod.m == 0:
         return 0.0
+    if not (mod.D > 0 and mod.A > 0) or not all(math.isfinite(v) for v in (champ_T, f_hz, mod.m)):
+        raise ValueError("modèle ou commande non physique (traînée <= 0 ou valeur non finie)")
     w = 2 * math.pi * f_hz
     k = mod.m * champ_T / mod.D
     periode = 1 / abs(f_hz)
     duree = duree or 40 * periode
-    pas = pas or min(periode / 400, 0.05 / k)
+    pas = pas or min(periode / 400, 0.05 / abs(k))   # abs : un champ négatif ne doit pas bloquer la boucle
+    pas = max(pas, duree / 2_000_000)                 # au plus 2 millions de pas
     t = phi = x = 0.0
     while t < duree:
         dphi = k * math.sin(w * t - phi)
@@ -91,24 +114,27 @@ def nager(mod: ModeleHelice, champ_T, f_hz, duree=None, pas=None):
         t += pas
     return x / duree
 
-def vitesse_sedimentation(mod: ModeleHelice, liquide=EAU, densite=RHO_RESINE):
-    return (densite - liquide.densite) * mod.volume * G / mod.A
+def vitesse_sedimentation(mod: ModeleHelice, liquide=EAU, densite=RHO_RESINE, densite_metal=RHO_NI):
+    """Vitesse de chute (m/s), revêtement magnétique compris (v0.6 : le nickel était oublié)."""
+    poids = (densite - liquide.densite) * mod.volume + (densite_metal - liquide.densite) * mod.volume_metal
+    return poids * G / mod.A
 
 def reynolds(vitesse, longueur, liquide):
     return liquide.densite * abs(vitesse) * longueur / liquide.viscosite
 
-def couple_culbuteur(L, l, e, champ_T, ep_ni_nm=150.0, efficacite_moment=0.5, liquide=EAU, unite=1e-6):
+def couple_culbuteur(L, l, e, champ_T, ep_ni_nm=150.0, efficacite_moment=EFFICACITE_PLAQUE, liquide=EAU, unite=1e-6):
     """Rapport couple magnétique / couple de basculement dû au poids (doit être > 1)."""
     L, l, e = L * unite, l * unite, e * unite
-    m = MS_NI * L * l * ep_ni_nm * 1e-9 * efficacite_moment
-    poids = (RHO_RESINE - liquide.densite) * L * l * e * G
+    v_ni = L * l * ep_ni_nm * 1e-9
+    m = MS_NI * v_ni * efficacite_moment
+    poids = ((RHO_RESINE - liquide.densite) * L * l * e + (RHO_NI - liquide.densite) * v_ni) * G
     return m * champ_T / (poids * L / 2)
 
 def vitesse_roulement(perimetre_m, f_hz, glissement=0.5):
     return perimetre_m * f_hz * (1 - glissement)
 
 
-def decrochage_agitateur(L, d, champ_T, ep_ni_nm=150.0, efficacite_moment=0.3, liquide=EAU, unite=1e-6):
+def decrochage_agitateur(L, d, champ_T, ep_ni_nm=150.0, efficacite_moment=EFFICACITE_BATONNET, liquide=EAU, unite=1e-6):
     """Fréquence de décrochage d'un bâtonnet qui tourne sur place (théorie des corps élancés)."""
     L, d = L * unite, d * unite
     xn = 4 * math.pi * liquide.viscosite / (math.log(L / d) + 0.5)
@@ -123,7 +149,8 @@ def adressage_selectif(p, champ_T=0.002):
     grand = modele_helice(L2, D2, d2, 4, D2 * 0.7, d2)
     fp, fg = frequence_decrochage(petit, champ_T), frequence_decrochage(grand, champ_T)
     f = min(0.85 * fp, 60.0)
-    return dict(champ_T=champ_T, fd_petit=fp, fd_grand=fg, f_selective=f,
+    # sélectif seulement si le petit tient encore quand le grand a décroché (marge de 20 %)
+    return dict(champ_T=champ_T, fd_petit=fp, fd_grand=fg, f_selective=f, selectif_possible=f > 1.2 * fg,
                 v_petit=nager(petit, champ_T, f), v_grand=nager(grand, champ_T, f),
                 f_commune=0.7 * min(fp, fg),
                 v_petit_commun=nager(petit, champ_T, 0.7 * min(fp, fg)), v_grand_commun=nager(grand, champ_T, 0.7 * min(fp, fg)))
@@ -145,9 +172,12 @@ def frequences_de_commande(modeles, champ_T, f_max=60.0):
 def _resoudre(V, d):
     """Élimination de Gauss avec pivot partiel (pas de dépendance externe)."""
     n = len(d); M = [row[:] + [d[i]] for i, row in enumerate(V)]
+    echelle = max((abs(v) for row in V for v in row), default=0.0)
+    if echelle == 0: raise ValueError("matrice de vitesses nulle")
     for c in range(n):
         p = max(range(c, n), key=lambda r: abs(M[r][c]))
-        if abs(M[p][c]) < 1e-15: raise ValueError("matrice de vitesses singulière : robots non séparables")
+        # seuil relatif : un pivot mille fois plus petit que les vitesses = robots quasi indiscernables
+        if abs(M[p][c]) < 1e-3 * echelle: raise ValueError("matrice de vitesses mal conditionnée : robots non séparables")
         M[c], M[p] = M[p], M[c]
         for r in range(n):
             if r != c:
@@ -181,3 +211,45 @@ def executer_2d(modeles, champ_T, plan):
         for i, m in enumerate(modeles):
             pos[i][axe] += math.copysign(1, t) * nager(m, champ_T, f) * abs(t)
     return pos
+
+
+# ---------------------------------------------------------------- v0.6 : billes NdFeB libres (CUB, PIN)
+RHO_NDFEB = 7500.0
+E_RESINE_STANDARD = 2.0e9    # Pa, résine de bureau standard (ordre de grandeur)
+E_RESINE_FLEXIBLE = 8.0e6    # Pa, résine flexible type 80A (ordre de grandeur, à vérifier sur la fiche)
+
+def moment_bille(bille_d_m):
+    """Moment (A.m²) d'une bille NdFeB N42 de diamètre donné (m)."""
+    return BR_NDFEB / MU0 * math.pi * bille_d_m ** 3 / 6
+
+def force_dipoles(m, r, alignes=True):
+    """Force entre deux dipôles identiques distants de r : bout à bout (attraction) ou côte à côte (répulsion)."""
+    return (3 if alignes else 1.5) * MU0 * m * m / (2 * math.pi * r ** 4)
+
+def champ_voisin(m, r):
+    """Champ (T) créé par un dipôle sur son axe à la distance r : il doit rester petit devant le champ des bobines."""
+    return MU0 * m / (2 * math.pi * r ** 3)
+
+def cube_modulaire(cote, paroi, bille_d, liquide=None, unite=1e-3):
+    """Rapport attraction entre deux cubes voisins / poids d'un cube (doit être > 1 pour qu'ils restent soudés)."""
+    c, w, d = cote * unite, paroi * unite, bille_d * unite
+    v_resine = c ** 3 - (c - 2 * w) ** 3
+    rho_l = liquide.densite if liquide else 0.0
+    poids = ((RHO_RESINE - rho_l) * v_resine + (RHO_NDFEB - rho_l) * math.pi * d ** 3 / 6) * G
+    m = moment_bille(d)
+    return dict(attraction_N=force_dipoles(m, c), poids_N=poids, rapport=force_dipoles(m, c) / poids,
+                champ_voisin_mT=champ_voisin(m, c) * 1e3)
+
+def pince(L_bras, l, e, charniere_e, bille_d, ecart, module=E_RESINE_FLEXIBLE, unite=1e-3):
+    """Pince PIN : force de serrage (champ selon l'axe des billes), ouverture des mors (champ perpendiculaire)
+    et champ créé par une bille sur l'autre (doit rester < 10 mT pour que le champ des bobines commande)."""
+    L, l_, e_, t, d = L_bras * unite, l * unite, e * unite, charniere_e * unite, bille_d * unite
+    r = (ecart + l) * unite
+    h = 3 * t
+    m = moment_bille(d)
+    f_serre, f_ouvre = force_dipoles(m, r, True), force_dipoles(m, r, False)
+    I = e_ * t ** 3 / 12
+    bras_levier = h + 0.45 * L                       # de la charnière à la bille
+    theta = f_ouvre * bras_levier * h / (module * I)   # rotation de la charnière (petits angles)
+    return dict(serrage_N=f_serre * (bras_levier / (h + L)), ouverture_mm=2 * theta * (h + L) / unite,
+                champ_voisin_mT=champ_voisin(m, r) * 1e3, angle_deg=math.degrees(theta))

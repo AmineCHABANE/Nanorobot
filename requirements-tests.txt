@@ -4,3 +4,4 @@ numpy
 scipy
 networkx
 rtree
+manifold3d

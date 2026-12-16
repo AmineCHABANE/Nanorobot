@@ -2,7 +2,7 @@
 
 **[Boutique : guides PDF et 6 TP corrigés](https://aminechabane.github.io/Nanorobot/)** · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
 
-Un catalogue de 300 microrobots (15 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.5 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
+Un catalogue de 324 microrobots (17 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.6 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
@@ -10,7 +10,7 @@ Un catalogue de 300 microrobots (15 architectures imprimables) pour 19 domaines 
 ## Démarrer
 
 ```bash
-python3 scripts/catalogue.py --stl build/stl      # 300 robots, 285 fichiers STL
+python3 scripts/catalogue.py --stl build/stl      # 324 robots, 309 fichiers STL
 python3 scripts/helice.py helice.stl --longueur 150 --tours 4   # un robot sur mesure
 python3 controle/calcul/bobines_helmholtz.py --champ 10 --rayon 30
 ```
@@ -21,7 +21,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 
 | Dossier | Contenu |
 | --- | --- |
-| [`catalogue/`](catalogue/README.md) | Les 300 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
+| [`catalogue/`](catalogue/README.md) | Les 324 robots : usage, architecture, dimensions, fonctionnalisation, vitesse estimée, maturité (JSON, CSV, tableau) |
 | `scripts/formes.py` | Quinze architectures paramétriques (tableau ci-dessous) |
 | `scripts/essaim.py` | Calcule la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa propre cible |
 | `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
@@ -59,6 +59,8 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | TRI | Trio à trajectoires indépendantes | 3 robots | Deux photons + Ni/Ti | 3 fréquences enchaînées : chaque robot va à sa cible |
 | QUA | Quatuor à trajectoires indépendantes | 4 robots | Deux photons + Ni/Ti | 4 fréquences enchaînées |
 | NAF | Nageur biodégradable | 60 à 200 µm | Deux photons + fer, sans titane | Champ tournant, puis se dissout |
+| CUB | Cube modulaire à bille aimantée | 3 à 8 mm | Résine de bureau + bille NdFeB | Roule ; les cubes s'assemblent seuls |
+| PIN | Pince à deux billes aimantées | 6 à 12 mm de bras | Résine flexible + 2 billes NdFeB | Champ fixe : serre ou ouvre selon sa direction |
 
 Deux architectures non imprimables sont aussi décrites dans le catalogue : l'origami ADN (ADN) et le disque optique poussé par la lumière (OPT).
 

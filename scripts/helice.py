@@ -47,8 +47,10 @@ def maillage(h: Helice, dx=0.0, dy=0.0):
 MU_EAU = 1.0e-3        # Pa.s
 MS_NI = 4.85e5         # A/m, aimantation à saturation du nickel
 
-def performance(h: Helice, champ_mT=5.0, ep_ni_nm=150.0, efficacite_moment=0.05, mu=MU_EAU):
+def performance(h: Helice, champ_mT=5.0, ep_ni_nm=150.0, efficacite_moment=None, mu=MU_EAU):
     """Renvoie vitesse par tour (µm), vitesse à 10 Hz (µm/s), fréquence de décrochage (Hz)."""
+    if efficacite_moment is None:
+        from simulation import EFFICACITE_HELICE as efficacite_moment   # une seule valeur pour tout le projet
     R, a, lam = h.rayon_centre * 1e-6, h.filament / 2 * 1e-6, h.pas * 1e-6
     L = h.tours * math.hypot(2 * math.pi * R, lam)
     psi = math.atan2(2 * math.pi * R, lam)
