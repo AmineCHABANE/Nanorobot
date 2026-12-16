@@ -86,7 +86,29 @@ def helice_pts(rayon, z0, longueur, tours, seg_tour=32):
 def deplacer(tris, dx=0, dy=0, dz=0):
     return [tuple((p[0] + dx, p[1] + dy, p[2] + dz) for p in t) for t in tris]
 
-def ecrire_stl(chemin, tris, titre="microrobot"):
+def unir(tris):
+    """Union booléenne réelle des coques qui se chevauchent (v0.6).
+
+    Sans elle, certains trancheurs remplissent les zones de recouvrement en « pair-impair » et y laissent
+    des vides. Nécessite trimesh + manifold3d (pip install -r requirements-tests.txt) ; sinon renvoie
+    les triangles tels quels.
+    """
+    try:
+        import numpy as np, trimesh
+        import manifold3d  # noqa: F401  (moteur booléen de trimesh)
+    except ImportError:
+        return tris
+    v = np.array(tris, dtype=float).reshape(-1, 3)
+    m = trimesh.Trimesh(v, np.arange(len(v)).reshape(-1, 3), process=True)
+    coques = m.split(only_watertight=False)
+    if len(coques) < 2:
+        return tris
+    u = trimesh.boolean.union(coques, engine="manifold")
+    return [tuple(map(tuple, t)) for t in u.triangles]
+
+def ecrire_stl(chemin, tris, titre="microrobot", union=False):
+    if union:
+        tris = unir(tris)
     with open(chemin, "wb") as f:
         f.write(titre.encode("ascii", "replace")[:80].ljust(80, b" "))
         f.write(struct.pack("<I", len(tris)))
@@ -264,4 +286,52 @@ def groupe(ecart, *robots):
         x += max(D, td) / 2
         tris += deplacer(nageur(L, D, d, tours, td, th), dx=x)
         x += max(D, td) / 2 + ecart
+    return tris
+
+# ---------------------------------------------------------------- v0.6
+def godet_bille(x, y, z0, bille_d, montant=0.35):
+    """Godet pour bille NdFeB libre de tourner : 4 montants + anneau supérieur (bille posée sur z0).
+    La bille se place à la main puis une goutte de résine polymérisée aux UV ferme le haut."""
+    rp = 0.525 * bille_d + montant           # montants hors de la bille (jeu de 5 %)
+    h = z0 + bille_d * 0.9
+    tris = []
+    for k in range(4):
+        t = math.pi / 2 * k + math.pi / 4
+        tris += tube([(x + rp * math.cos(t), y + rp * math.sin(t), z0 - montant), (x + rp * math.cos(t), y + rp * math.sin(t), h)],
+                     montant, seg=8)
+    tris += tube(cercle((x, y, h), rp), montant, seg=8, ferme=True)
+    return tris
+
+def cube_modulaire(cote, paroi, bille_d):
+    """Cube creux contenant une bille NdFeB libre : les cubes s'orientent et s'assemblent tout seuls
+    (face contre face), et roulent sous un champ tournant. Trou carré sur le dessus pour placer la bille
+    puis le reboucher d'une goutte de résine ; il sert aussi à vider la résine non polymérisée."""
+    c, w = cote, paroi
+    trou = bille_d * 1.1
+    e = min(0.02, w / 10)                           # petits décalages : aucun sommet commun entre parois
+    tris = boite((0, 0, 0), (c, c, w))
+    tris += boite((0, e, e), (w, c - e, c - e)) + boite((c - w, e, e), (c, c - e, c - e))
+    tris += boite((2 * e, 0, e), (c - 2 * e, w, c - e)) + boite((2 * e, c - w, e), (c - 2 * e, c, c - e))
+    a, b = (c - trou) / 2, (c + trou) / 2         # dessus : cadre autour du trou
+    tris += boite((0, 0, c - w), (a, c, c)) + boite((b, 0, c - w), (c, c, c))
+    tris += boite((a - 0.01, 0, c - w), (b + 0.01, a, c)) + boite((a - 0.01, b, c - w), (b + 0.01, c, c))
+    return deplacer(tris, -c / 2, -c / 2, 0)
+
+def pince(L_bras, l, e, charniere_e, bille_d, ecart):
+    """Pince à deux billes aimantées (principe Purdue 2026). Chaque bras porte une bille NdFeB libre.
+    Champ selon y (axe des billes) : les billes s'alignent bout à bout et s'attirent, la pince serre.
+    Champ selon x : elles se retrouvent côte à côte et se repoussent, la pince s'ouvre.
+    Les bras sont reliés au talon par des charnières souples (résine flexible conseillée)."""
+    h = 3 * charniere_e                              # longueur de charnière
+    yb = ecart / 2 + l / 2                           # axe de chaque bras
+    tris = boite((0, -yb - l / 2, 0), (l, yb + l / 2, e))          # talon
+    x0, x1 = l + h, l + h + L_bras
+    for s in (-1, 1):
+        y = s * yb
+        tris += boite((l - 0.1, y - charniere_e / 2, 0), (x0 + 0.1, y + charniere_e / 2, e))   # charnière
+        tris += boite((x0, y - l / 2, 0), (x1, y + l / 2, e))                                  # bras
+        mors_in = s * 0.15                            # 0,3 mm entre les mors au repos
+        ya, yc = sorted((y - s * l / 2 + s * 0.1, mors_in))
+        tris += boite((x1 - l, ya, 0), (x1, yc, e))                                            # mors
+        tris += godet_bille(x0 + L_bras * 0.45, y, e, bille_d)
     return tris

@@ -61,6 +61,14 @@ ARCH = {
  "NAF": dict(nom="Nageur biodégradable (fer)", forme=F.nageur, unite="µm", pilotage="Champ magnétique tournant 5-10 mT, 1-60 Hz",
              fabrication="Deux photons (IP-S ou résine biodégradable) + fer 150 nm sans titane : se corrode et disparaît (durée à mesurer)",
              tailles={"S": (60, 15, 3, 3, 12, 4), "M": (100, 30, 6, 3, 20, 6), "L": (200, 50, 8, 4, 36, 8)}, materiau="Fe"),
+ "CUB": dict(nom="Cube modulaire à bille aimantée", forme=F.cube_modulaire, unite="mm",
+             pilotage="Champ tournant 5-10 mT, 0,5-3 Hz : roule ; les cubes s'assemblent seuls face contre face",
+             fabrication="Imprimante résine de bureau + bille NdFeB libre, trou rebouché d'une goutte de résine (arXiv 2602.19346)",
+             tailles={"S": (3, 0.6, 1.0), "M": (5, 0.8, 2.0), "L": (8, 1.0, 3.0)}),
+ "PIN": dict(nom="Pince à deux billes aimantées", forme=F.pince, unite="mm",
+             pilotage="Champ fixe 10 mT : selon l'axe des billes = serre, perpendiculaire = ouvre ; champ tournant = déplacement",
+             fabrication="Imprimante résine de bureau, résine flexible (charnières) + 2 billes NdFeB (principe Purdue 2026, PMC12803339)",
+             tailles={"S": (6, 2.5, 1.0, 0.5, 1.0, 1.5), "M": (8, 3.0, 1.2, 0.6, 1.5, 2.0), "L": (12, 3.5, 1.5, 0.8, 2.0, 3.0)}),
  "ADN": dict(nom="Nanorobot origami ADN", forme=None, unite="nm", pilotage="Clé moléculaire (aptamère), lumière, pH",
              fabrication="Origami ADN : brin M13 + ~200 agrafes, conception caDNAno, vérification oxDNA",
              tailles={"S": (40,), "M": (60,), "L": (100,)}),
@@ -72,7 +80,8 @@ TAILLE_TXT = {"NAG": "L{0} x D{1}", "CAG": "L{0} x D{1}, cage {6}", "FOU": "L{0}
               "CUL": "{0} x {1} x {2}", "BRO": "L{0} x D{1}", "MIL": "L{0} x D{1}, aimant {4}x{5}",
               "ADN": "{0}", "OPT": "D{0}", "FOR": "L{0} x D{1}, pointe {6}", "PEL": "{0} x {1} x {2}, pelle {3}",
               "AGI": "L{0} x d{1}", "SPH": "D{0}", "CUM": "{0} x {1} x {2}, aimant {3}x{4}", "DUO": "L{0} + L{3}",
-              "TRI": "L{1} + L{7} + L{13}", "NAF": "L{0} x D{1}", "QUA": "L{1} + L{7} + L{13} + L{19}"}
+              "TRI": "L{1} + L{7} + L{13}", "NAF": "L{0} x D{1}", "QUA": "L{1} + L{7} + L{13} + L{19}",
+              "CUB": "cube {0}, bille {2}", "PIN": "bras {0} x {1}, billes {4}"}
 
 # ------------------------------------------------------------------ usages
 # (code, domaine, usage, architectures, fonctionnalisation, maturité)
@@ -147,7 +156,8 @@ def detail_min(arch, p):
             "CUL": lambda: p[2], "BRO": lambda: p[4], "MIL": lambda: min(p[2], 0.7),
             "FOR": lambda: p[2], "PEL": lambda: p[2] / 2, "AGI": lambda: p[1], "SPH": lambda: p[1],
             "CUM": lambda: 0.7, "DUO": lambda: min(p[2], p[5]),
-            "TRI": lambda: min(p[3::6]), "NAF": lambda: p[2], "QUA": lambda: min(p[3::6])}[arch]()
+            "TRI": lambda: min(p[3::6]), "NAF": lambda: p[2], "QUA": lambda: min(p[3::6]),
+            "CUB": lambda: min(p[1], (p[0] - 1.1 * p[2]) / 2), "PIN": lambda: min(p[3], 0.7)}[arch]()
 DETAIL_MIN_IMPRIMABLE = {"µm": 2.0, "mm": 0.5}   # 2 µm en deux photons 25x, 0,5 mm en résine de bureau
 VOLUME_MAX = {"µm": (500.0, 500.0, 500.0), "mm": (50.0, 50.0, 60.0)}  # champ d'écriture / plateau
 
@@ -202,6 +212,15 @@ def evaluer(arch, p):
         v = S.nager(mod, B, fo)
         return dict(liquide=liq.nom, champ_mT=B * 1e3, frequence_utile_Hz=round(fo, 1), decrochage_Hz=round(fd, 1),
                     vitesse_utile=f"{v * k:.3g} {u}", reynolds=float(f"{S.reynolds(v, mod.longueur, liq):.2g}"))
+    if arch == "CUB":
+        c = S.cube_modulaire(*p)
+        v = S.vitesse_roulement(4 * p[0] * 1e-3, 2.0)
+        return dict(vide, liquide="air ou eau", champ_mT=5.0, frequence_utile_Hz=2.0,
+                    vitesse_utile=f"{v * 1e3:.3g} mm/s ; attraction {c['rapport']:.0f} fois son poids")
+    if arch == "PIN":
+        c = S.pince(*p)
+        return dict(vide, liquide="air, eau ou glycérine", champ_mT=CHAMP_MAX_T * 1e3, frequence_utile_Hz="champ fixe",
+                    vitesse_utile=f"serre {c['serrage_N'] * 1e3:.2g} mN, ouvre {c['ouverture_mm']:.2g} mm")
     if arch in ("CUL", "BRO", "PEL", "SPH"):
         per = {"CUL": lambda: 2 * (p[0] + p[2]), "PEL": lambda: 2 * (p[0] + p[2]),
                "BRO": lambda: math.pi * (p[1] + 2 * p[3]), "SPH": lambda: math.pi * p[0]}[arch]()
@@ -241,6 +260,15 @@ USAGES += [   # ajouts v0.3 (ajoutés en fin de liste pour garder les identifian
  ("REC", "Recherche et biologie", "Mesure de la vitesse de dégradation d'un robot", "NAF", "Aucune", 2),
  ("FAB", "Fabrication", "Positionnement 2D de trois pièces en parallèle", "TRI", "Aucune", 2),
  ("EDU", "Éducation", "Défi de programmation : trois robots, trois cibles, un seul champ", "TRI", "Aucune", 2),
+ # v0.6
+ ("FAB", "Fabrication", "Assemblage spontané de structures par cubes aimantés", "CUB", "Aucune", 2),
+ ("EDU", "Éducation", "Construire des formes avec des cubes qui s'assemblent seuls", "CUB", "Aucune", 1),
+ ("REC", "Recherche et biologie", "Étude de l'auto-assemblage et des réseaux de dipôles", "CUB", "Aucune", 2),
+ ("ART", "Art et design", "Mosaïque cinétique reconfigurable par champ magnétique", "CUB", "Faces colorées", 3),
+ ("FAB", "Fabrication", "Saisir, déplacer et lâcher des micro-pièces de 0,3 à 3 mm", "PIN", "Mors antiadhésifs", 2),
+ ("ENV", "Environnement et eau", "Ramassage de microplastiques flottants (démonstration en classe)", "PIN", "Aucune", 3),
+ ("AGR", "Agriculture", "Récupération sélective de billes de culture dans du sable", "PIN", "Aucune", 3),
+ ("EDU", "Éducation", "Défi de manipulation : pince télécommandée par le champ", "PIN", "Aucune", 1),
 ]
 
 SURETE_SANTE = "Labo uniquement ; tout usage sur le vivant exige un comité d'éthique et un cadre réglementaire"
@@ -302,7 +330,7 @@ def main():
         for r, arch, p in robots:
             if not r["imprimable"]: continue
             cle = (arch, p)
-            if cle not in cache: cache[cle] = ARCH[arch]["forme"](*p)
+            if cle not in cache: cache[cle] = F.unir(ARCH[arch]["forme"](*p))   # union booléenne réelle
             F.ecrire_stl(os.path.join(a.stl, r["id"] + ".stl"), cache[cle], r["id"])
     imp = sum(r["imprimable"] for r in lignes)
     print(f"{len(lignes)} robots, {len(USAGES)} usages, {len({r['domaine'] for r in lignes})} domaines, {imp} imprimables")

@@ -61,3 +61,18 @@ def test_stl_relu_a_l_identique():
         m = trimesh.load(chemin)
         assert len(m.faces) == len(tris)
         assert os.path.getsize(chemin) == 84 + 50 * len(tris)
+
+
+@pytest.mark.parametrize("a", [a for a, A in ARCH.items() if A["forme"]])
+def test_union_booleenne_un_seul_volume(a):
+    """v0.6 : après union, le STL exporté est un volume fermé par pièce, sans recouvrement interne."""
+    pytest.importorskip("manifold3d")
+    p = ARCH[a]["tailles"]["M"]
+    tris = F.unir(ARCH[a]["forme"](*p))
+    v = np.array(tris, dtype=float).reshape(-1, 3)
+    m = trimesh.Trimesh(v, np.arange(len(v)).reshape(-1, 3), process=True)
+    corps = m.split(only_watertight=False)
+    assert len(corps) == ARCH[a].get("pieces", 1)
+    assert all(c.is_watertight and c.volume > 0 for c in corps)
+    avant = sum(c.volume for c in maillage(a, p).split(only_watertight=False))
+    assert m.volume <= avant * 1.001, "l'union ne doit jamais ajouter de matière"

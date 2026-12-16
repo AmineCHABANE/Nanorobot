@@ -1,18 +1,18 @@
 # Catalogue des robots (version 0.2)
 
-300 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
+324 robots sur 19 domaines. Les performances sont simulées (scripts/simulation.py) au point de fonctionnement : 70 % de la fréquence de décrochage, plafonnée par le pilote. À recaler sur les premières mesures. Données complètes : `catalogue.json` et `catalogue.csv`.
 
 | Domaine | Robots |
 | --- | --- |
-| [Fabrication](#fabrication) | 47 |
+| [Fabrication](#fabrication) | 53 |
 | [Électronique](#électronique) | 15 |
 | [Énergie](#énergie) | 9 |
-| [Environnement et eau](#environnement-et-eau) | 31 |
-| [Agriculture](#agriculture) | 18 |
+| [Environnement et eau](#environnement-et-eau) | 34 |
+| [Agriculture](#agriculture) | 21 |
 | [Alimentation](#alimentation) | 12 |
 | [Santé (préclinique)](#santé-préclinique) | 37 |
 | [Pharmacie](#pharmacie) | 9 |
-| [Recherche et biologie](#recherche-et-biologie) | 37 |
+| [Recherche et biologie](#recherche-et-biologie) | 40 |
 | [Chimie](#chimie) | 12 |
 | [Matériaux et construction](#matériaux-et-construction) | 12 |
 | [Textile](#textile) | 6 |
@@ -21,8 +21,8 @@
 | [Métrologie](#métrologie) | 6 |
 | [Patrimoine](#patrimoine) | 6 |
 | [Espace](#espace) | 9 |
-| [Éducation](#éducation) | 16 |
-| [Art et design](#art-et-design) | 12 |
+| [Éducation](#éducation) | 22 |
+| [Art et design](#art-et-design) | 15 |
 
 ## Fabrication
 
@@ -75,6 +75,12 @@
 | `FAB-12-DUO-L` | Assemblage à deux robots pilotés séparément par un seul champ | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Recherche active |
 | `FAB-13-TRI-M` | Assemblage coordonné à trois robots indépendants | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
 | `FAB-14-TRI-M` | Positionnement 2D de trois pièces en parallèle | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
+| `FAB-15-CUB-S` | Assemblage spontané de structures par cubes aimantés | Cube modulaire à bille aimantée | cube 3, bille 1.0 mm | Aucune | air ou eau | 2.0 | 12 mm/s ; attraction 8 fois son poids | Recherche active |
+| `FAB-15-CUB-M` | Assemblage spontané de structures par cubes aimantés | Cube modulaire à bille aimantée | cube 5, bille 2.0 mm | Aucune | air ou eau | 2.0 | 20 mm/s ; attraction 14 fois son poids | Recherche active |
+| `FAB-15-CUB-L` | Assemblage spontané de structures par cubes aimantés | Cube modulaire à bille aimantée | cube 8, bille 3.0 mm | Aucune | air ou eau | 2.0 | 32 mm/s ; attraction 7 fois son poids | Recherche active |
+| `FAB-16-PIN-S` | Saisir, déplacer et lâcher des micro-pièces de 0,3 à 3 mm | Pince à deux billes aimantées | bras 6 x 2.5, billes 1.0 mm | Mors antiadhésifs | air, eau ou glycérine | champ fixe | serre 0.39 mN, ouvre 0.39 mm | Recherche active |
+| `FAB-16-PIN-M` | Saisir, déplacer et lâcher des micro-pièces de 0,3 à 3 mm | Pince à deux billes aimantées | bras 8 x 3.0, billes 1.5 mm | Mors antiadhésifs | air, eau ou glycérine | champ fixe | serre 1.8 mN, ouvre 1.8 mm | Recherche active |
+| `FAB-16-PIN-L` | Saisir, déplacer et lâcher des micro-pièces de 0,3 à 3 mm | Pince à deux billes aimantées | bras 12 x 3.5, billes 2.0 mm | Mors antiadhésifs | air, eau ou glycérine | champ fixe | serre 3.4 mN, ouvre 3.3 mm | Recherche active |
 
 ## Électronique
 
@@ -145,6 +151,9 @@
 | `ENV-09-NAF-S` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L60 x D15 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 252 µm/s | Concept à valider |
 | `ENV-09-NAF-M` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L100 x D30 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 428 µm/s | Concept à valider |
 | `ENV-09-NAF-L` | Dépollution sans laisser de robot dans le milieu | Nageur biodégradable (fer) | L200 x D50 µm | Couche de TiO2 ou chitosane | eau | 60.0 | 735 µm/s | Concept à valider |
+| `ENV-10-PIN-S` | Ramassage de microplastiques flottants (démonstration en classe) | Pince à deux billes aimantées | bras 6 x 2.5, billes 1.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 0.39 mN, ouvre 0.39 mm | Concept à valider |
+| `ENV-10-PIN-M` | Ramassage de microplastiques flottants (démonstration en classe) | Pince à deux billes aimantées | bras 8 x 3.0, billes 1.5 mm | Aucune | air, eau ou glycérine | champ fixe | serre 1.8 mN, ouvre 1.8 mm | Concept à valider |
+| `ENV-10-PIN-L` | Ramassage de microplastiques flottants (démonstration en classe) | Pince à deux billes aimantées | bras 12 x 3.5, billes 2.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 3.4 mN, ouvre 3.3 mm | Concept à valider |
 
 ## Agriculture
 
@@ -168,6 +177,9 @@
 | `AGR-06-NAF-S` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L60 x D15 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 252 µm/s | Concept à valider |
 | `AGR-06-NAF-M` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L100 x D30 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 428 µm/s | Concept à valider |
 | `AGR-06-NAF-L` | Traitement localisé de cultures in vitro sans résidu | Nageur biodégradable (fer) | L200 x D50 µm | Nutriment ou fongicide encapsulé | eau | 60.0 | 735 µm/s | Concept à valider |
+| `AGR-07-PIN-S` | Récupération sélective de billes de culture dans du sable | Pince à deux billes aimantées | bras 6 x 2.5, billes 1.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 0.39 mN, ouvre 0.39 mm | Concept à valider |
+| `AGR-07-PIN-M` | Récupération sélective de billes de culture dans du sable | Pince à deux billes aimantées | bras 8 x 3.0, billes 1.5 mm | Aucune | air, eau ou glycérine | champ fixe | serre 1.8 mN, ouvre 1.8 mm | Concept à valider |
+| `AGR-07-PIN-L` | Récupération sélective de billes de culture dans du sable | Pince à deux billes aimantées | bras 12 x 3.5, billes 2.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 3.4 mN, ouvre 3.3 mm | Concept à valider |
 
 ## Alimentation
 
@@ -283,6 +295,9 @@
 | `REC-11-NAF-S` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L60 x D15 µm | Aucune | eau | 60.0 | 252 µm/s | Recherche active |
 | `REC-11-NAF-M` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L100 x D30 µm | Aucune | eau | 60.0 | 428 µm/s | Recherche active |
 | `REC-11-NAF-L` | Mesure de la vitesse de dégradation d'un robot | Nageur biodégradable (fer) | L200 x D50 µm | Aucune | eau | 60.0 | 735 µm/s | Recherche active |
+| `REC-12-CUB-S` | Étude de l'auto-assemblage et des réseaux de dipôles | Cube modulaire à bille aimantée | cube 3, bille 1.0 mm | Aucune | air ou eau | 2.0 | 12 mm/s ; attraction 8 fois son poids | Recherche active |
+| `REC-12-CUB-M` | Étude de l'auto-assemblage et des réseaux de dipôles | Cube modulaire à bille aimantée | cube 5, bille 2.0 mm | Aucune | air ou eau | 2.0 | 20 mm/s ; attraction 14 fois son poids | Recherche active |
+| `REC-12-CUB-L` | Étude de l'auto-assemblage et des réseaux de dipôles | Cube modulaire à bille aimantée | cube 8, bille 3.0 mm | Aucune | air ou eau | 2.0 | 32 mm/s ; attraction 7 fois son poids | Recherche active |
 
 ## Chimie
 
@@ -401,6 +416,12 @@
 | `EDU-05-CUM-M` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 10 x 6 x 1.5, aimant 3x1.5 mm | Aucune | glycérine | 2.0 | 23 mm/s | Démontré en laboratoire |
 | `EDU-05-CUM-L` | Initiation au roulement magnétique | Culbuteur millimétrique à aimant | 16 x 10 x 2.0, aimant 5x2 mm | Aucune | glycérine | 2.0 | 36 mm/s | Démontré en laboratoire |
 | `EDU-06-TRI-M` | Défi de programmation : trois robots, trois cibles, un seul champ | Trio à trajectoires indépendantes | L60 + L100 + L200 µm | Aucune | eau | 9 / 20 / 42 | manœuvre type en 11 s | Recherche active |
+| `EDU-07-CUB-S` | Construire des formes avec des cubes qui s'assemblent seuls | Cube modulaire à bille aimantée | cube 3, bille 1.0 mm | Aucune | air ou eau | 2.0 | 12 mm/s ; attraction 8 fois son poids | Démontré en laboratoire |
+| `EDU-07-CUB-M` | Construire des formes avec des cubes qui s'assemblent seuls | Cube modulaire à bille aimantée | cube 5, bille 2.0 mm | Aucune | air ou eau | 2.0 | 20 mm/s ; attraction 14 fois son poids | Démontré en laboratoire |
+| `EDU-07-CUB-L` | Construire des formes avec des cubes qui s'assemblent seuls | Cube modulaire à bille aimantée | cube 8, bille 3.0 mm | Aucune | air ou eau | 2.0 | 32 mm/s ; attraction 7 fois son poids | Démontré en laboratoire |
+| `EDU-08-PIN-S` | Défi de manipulation : pince télécommandée par le champ | Pince à deux billes aimantées | bras 6 x 2.5, billes 1.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 0.39 mN, ouvre 0.39 mm | Démontré en laboratoire |
+| `EDU-08-PIN-M` | Défi de manipulation : pince télécommandée par le champ | Pince à deux billes aimantées | bras 8 x 3.0, billes 1.5 mm | Aucune | air, eau ou glycérine | champ fixe | serre 1.8 mN, ouvre 1.8 mm | Démontré en laboratoire |
+| `EDU-08-PIN-L` | Défi de manipulation : pince télécommandée par le champ | Pince à deux billes aimantées | bras 12 x 3.5, billes 2.0 mm | Aucune | air, eau ou glycérine | champ fixe | serre 3.4 mN, ouvre 3.3 mm | Démontré en laboratoire |
 
 ## Art et design
 
@@ -418,3 +439,6 @@
 | `ART-03-DUO-S` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L60 + L100 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 36.7 µm/s | Concept à valider |
 | `ART-03-DUO-M` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L60 + L200 µm | Aucune | eau | 50.0 | petit 218 µm/s, grand 22.9 µm/s | Concept à valider |
 | `ART-03-DUO-L` | Ballet de deux robots synchronisés puis séparés | Duo à adressage sélectif | L100 + L200 µm | Aucune | eau | 23.6 | petit 167 µm/s, grand 49.4 µm/s | Concept à valider |
+| `ART-04-CUB-S` | Mosaïque cinétique reconfigurable par champ magnétique | Cube modulaire à bille aimantée | cube 3, bille 1.0 mm | Faces colorées | air ou eau | 2.0 | 12 mm/s ; attraction 8 fois son poids | Concept à valider |
+| `ART-04-CUB-M` | Mosaïque cinétique reconfigurable par champ magnétique | Cube modulaire à bille aimantée | cube 5, bille 2.0 mm | Faces colorées | air ou eau | 2.0 | 20 mm/s ; attraction 14 fois son poids | Concept à valider |
+| `ART-04-CUB-L` | Mosaïque cinétique reconfigurable par champ magnétique | Cube modulaire à bille aimantée | cube 8, bille 3.0 mm | Faces colorées | air ou eau | 2.0 | 32 mm/s ; attraction 7 fois son poids | Concept à valider |
