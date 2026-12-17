@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les technologies des nanorobots : propulsion, fabrication, commande | Nanorobot</title>
+<meta name="description" content="Panorama des technologies des micro et nanorobots : actionnement magnétique, acoustique, lumineux, électrique, chimique et biohybride ; impression deux photons, origami d'ADN ; imagerie, commande, sûreté.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/technologies-nanorobots.html">
+<link rel="alternate" hreflang="fr" href="https://aminechabane.github.io/Nanorobot/technologies-nanorobots.html">
+<link rel="alternate" hreflang="en" href="https://aminechabane.github.io/Nanorobot/en/nanorobot-technologies.html">
+<link rel="alternate" hreflang="x-default" href="https://aminechabane.github.io/Nanorobot/technologies-nanorobots.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Les technologies des nanorobots : propulsion, fabrication, commande | Nanorobot">
+<meta property="og:description" content="Panorama des technologies des micro et nanorobots : actionnement magnétique, acoustique, lumineux, électrique, chimique et biohybride ; impression deux photons, origami d'ADN ; imagerie, commande, sûreté.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/technologies-nanorobots.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/"}, {"@type": "ListItem", "position": 2, "name": "Les technologies des nanorobots", "item": "https://aminechabane.github.io/Nanorobot/technologies-nanorobots.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Les technologies des nanorobots", "inLanguage": "fr", "datePublished": "2026-12-17", "author": {"@type": "Organization", "name": "Nanorobot"}, "citation": ["https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11935291/", "https://pure.psu.edu/en/publications/catalytic-nanomotors-autonomous-movement-of-striped-nanorods/", "https://scholars.cityu.edu.hk/en/publications/artificial-bacterial-flagella-fabrication-and-magnetic-control/", "https://hms.harvard.edu/news/nanorobot-targets-cells"]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">Guides</a><a href="tp-gratuit.html">TP gratuit</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a><a href="en/nanorobot-technologies.html" hreflang="en" lang="en">English</a></span></nav>
+<div class="in"><h1>Les technologies des nanorobots</h1><p>Le portail européen ouvert des micro et nanorobots : comment on les fait bouger, comment on les fabrique, comment on les voit et les commande, et ce que vous pouvez déjà construire.</p></div>
+</header>
+<main>
+<p>Un nanorobot, ou microrobot, est une machine de quelques nanomètres à quelques millimètres qu'on déplace et qu'on fait agir à distance. Le domaine réunit cinq briques technologiques : la façon de le mettre en mouvement, la façon de le fabriquer, la façon de le voir, la façon de le commander, et les règles de sûreté. Cette page les recense et indique honnêtement ce que le projet Nanorobot couvre déjà.</p>
+<h2>1. Le mettre en mouvement</h2>
+<p>Six familles d'actionnement, d'après la synthèse d'<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11935291/">Elnaggar et coll. (2024)</a> :</p>
+<div class="scroll"><table><tr><th>Actionnement</th><th>Principe</th><th>Atouts</th><th>Limites</th><th>Dans Nanorobot</th></tr><tr><td>Champ magnétique</td><td>Un aimant ou un matériau magnétique embarqué suit un champ créé par des bobines ; un champ tournant fait avancer une hélice.</td><td>Pénètre les tissus, sans danger aux intensités usuelles, commande rapide et précise.</td><td>Matériel de bobines, champ qui décroît vite avec la distance.</td><td>Oui : tout le projet (bobines, ESP32, firmware, <a href="catalogue.html">catalogue</a>)</td></tr><tr><td>Ultrasons (acoustique)</td><td>Des ondes acoustiques poussent ou font vibrer le robot (bulles, flagelles souples).</td><td>Profondeur réglable, forces importantes, compatible avec le vivant dans une plage de fréquences.</td><td>Échauffement si l'exposition dure, cavitation, imagerie difficile.</td><td>Non, piste future</td></tr><tr><td>Lumière</td><td>Un faisceau chauffe, déforme ou déclenche une réaction sur le robot.</td><td>Ciblage très précis, nombreux paramètres réglables.</td><td>Traverse mal les tissus, peut abîmer le matériel biologique.</td><td>Partiel : disque poussé par la lumière dans le catalogue</td></tr><tr><td>Champ électrique</td><td>Un champ entre électrodes déplace ou oriente le robot (électrophorèse, électrorotation).</td><td>Intensité facile à régler.</td><td>Électrodes nécessaires, usage limité hors puce de laboratoire.</td><td>Non</td></tr><tr><td>Chimique (catalytique)</td><td>Le robot consomme un carburant du milieu, par exemple l'eau oxygénée sur une face en platine.</td><td>Autonome, sans source externe.</td><td>Peu de contrôle, carburant parfois toxique.</td><td>Non, volontairement : rien d'autonome dans le projet</td></tr><tr><td>Biohybride</td><td>Une bactérie, un spermatozoïde ou une algue sert de moteur à une structure artificielle.</td><td>Très compatible avec le vivant.</td><td>Il faut garder le moteur vivant, environnement très propre, portée limitée.</td><td>Non</td></tr></table></div>
+<p>Repères historiques : nanobâtonnets or-platine propulsés par l'eau oxygénée (<a href="https://pure.psu.edu/en/publications/catalytic-nanomotors-autonomous-movement-of-striped-nanorods/">Paxton et coll., JACS, 2004</a>), « flagelles bactériens artificiels » hélicoïdaux pilotés par champ magnétique (<a href="https://scholars.cityu.edu.hk/en/publications/artificial-bacterial-flagella-fabrication-and-magnetic-control/">Zhang, Abbott, Nelson et coll., Applied Physics Letters, 2009</a>). Pourquoi faut-il une hélice ou une forme non symétrique ? Réponse avec le <a href="nombre-de-reynolds-microrobot.html">nombre de Reynolds</a>.</p>
+<h2>2. Le fabriquer</h2>
+<div class="scroll"><table><tr><th>Technique</th><th>Échelle</th><th>Ce qu'elle permet</th></tr>
+<tr><td>Impression 3D résine (stéréolithographie de bureau)</td><td>du millimètre à quelques centaines de µm</td><td>millirobots pour la classe et le fablab ; c'est le point de départ du projet</td></tr>
+<tr><td>Impression 3D par absorption à deux photons</td><td>du micromètre à quelques centaines de µm</td><td>hélices et pinces de quelques dizaines de µm, puis dépôt métallique</td></tr>
+<tr><td>Dépôt de couches minces (nickel, fer, titane)</td><td>de 10 à quelques centaines de nm</td><td>rendre le robot magnétique, ou biodégradable avec le fer (<a href="tp-corrosion-fer-oxydoreduction.html">TP corrosion</a>)</td></tr>
+<tr><td>Origami d'ADN</td><td>quelques dizaines de nm</td><td>structures moléculaires programmables, par exemple le « tonneau » qui s'ouvre au contact de marqueurs cellulaires (<a href="https://hms.harvard.edu/news/nanorobot-targets-cells">Douglas, Bachelet, Church, Science, 2012</a>)</td></tr>
+<tr><td>Hydrogels et polymères biodégradables</td><td>du µm au mm</td><td>robots souples qui se déforment ou disparaissent</td></tr></table></div>
+<h2>3. Le voir</h2>
+<p>Microscope USB ou optique pour les millirobots ; microscopie de fluorescence pour les robots marqués ; en recherche préclinique, échographie, IRM ou imagerie à particules magnétiques. Le pilote automatique du projet suit le robot à la caméra et conserve l'identité de plusieurs robots.</p>
+<h2>4. Le commander</h2>
+<p>Boucle ouverte (on envoie une séquence), boucle fermée (la caméra corrige la trajectoire), et commande d'essaims : plusieurs robots sous un même champ, séparés par leur fréquence de décrochage (<a href="essaim-microrobots-un-seul-champ.html">essaim avec un seul champ</a>).</p>
+<h2>5. La sûreté</h2>
+<p>Le projet suit trois règles : aucune énergie ni capacité de copie embarquée, arrêt dès que le champ est coupé, et aucun usage médical ou sur le vivant. L'auto-réplication est exclue.</p>
+<h2>Commencer</h2>
+<p>Le plus accessible est l'actionnement magnétique : 130 à 190 € de matériel, des plans libres et un <a href="tp-gratuit.html">TP gratuit</a>.</p>
+<div class="cta"><h3>Le guide pas à pas</h3>
+<p>Physique utile, dimensionnement des bobines, bobinage, câblage ESP32 et ponts en H, firmware, impression des robots, calibration et dépannage en 7 cas. 14 chapitres en PDF.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cI7sKaqw2Mu4Gn0jP6g800">Acheter le guide, 24 €</a><a class="btn ghost" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 TP, 59 €</a></div>
+<p class="soft" style="font-size:14px">Téléchargement immédiat après paiement par Stripe. TVA non applicable.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+</body>
+</html>
