@@ -23,13 +23,14 @@ TXT = {
         "src": "source",
         "maj": "Vérifié le", "fiches": "fiches",
         "corriger": f"Une fiche à corriger ou à ajouter ? Écrivez à <a href=\"mailto:{CONTACT}\">{CONTACT}</a> avec un lien vers une source publique.",
-        "autre": ("In English", "european-microrobotics-directory.html"),
-        "nav": ["Guides", "TP gratuit"],
+        "autre": ("In English", "en/european-microrobotics-directory.html"),
+        "nav": ["Guides", "TP gratuit"], "navl": ["./#kits", "tp-gratuit.html"],
+        "pied": '<a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a>',
         "locale": "fr_FR",
         "accueil": "Nanorobot",
     },
     "en": {
-        "fichier": "european-microrobotics-directory.html",
+        "fichier": "en/european-microrobotics-directory.html",
         "titre": "European micro- and nanorobotics directory: labs, EU projects, companies",
         "desc": "Labs, EU-funded projects, companies, conferences and courses in micro- and nanorobotics across Europe, each with its source. Updated regularly.",
         "h1": "European micro- and nanorobotics directory",
@@ -39,8 +40,9 @@ TXT = {
         "src": "source",
         "maj": "Checked on", "fiches": "entries",
         "corriger": f"An entry to fix or add? Write to <a href=\"mailto:{CONTACT}\">{CONTACT}</a> with a link to a public source.",
-        "autre": ("En français", "annuaire-europeen-microrobotique.html"),
-        "nav": ["Guides", "Free lab"],
+        "autre": ("En français", "../annuaire-europeen-microrobotique.html"),
+        "nav": ["Guides", "Free lab"], "navl": ["./#offers", "free-lab.html"],
+        "pied": '<a href="./">Home</a><a href="../cgv.html" hreflang="fr">Terms of sale (French)</a>',
         "locale": "en_GB",
         "accueil": "Nanorobot",
     },
@@ -51,7 +53,7 @@ def page(lang, donnees):
     t = TXT[lang]
     e = html.escape
     url = BASE + t["fichier"]
-    autre = BASE + t["autre"][1]
+    pre = "../" if "/" in t["fichier"] else ""
     fr_url = BASE + TXT["fr"]["fichier"]
     en_url = BASE + TXT["en"]["fichier"]
     sections = []
@@ -91,7 +93,7 @@ def page(lang, donnees):
 <link rel="alternate" hreflang="fr" href="{fr_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
 <link rel="alternate" hreflang="x-default" href="{en_url}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="{t['locale']}">
 <meta property="og:site_name" content="Nanorobot">
@@ -102,13 +104,13 @@ def page(lang, donnees):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="{pre}site.css">
 <script type="application/ld+json">{json.dumps(ld_bc, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(ld_list, ensure_ascii=False)}</script>
 </head>
 <body>
 <header>
-<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#kits">{t['nav'][0]}</a><a href="tp-gratuit.html">{t['nav'][1]}</a><a href="{t['autre'][1]}" hreflang="{'en' if lang == 'fr' else 'fr'}">{t['autre'][0]}</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="{t['navl'][0]}">{t['nav'][0]}</a><a href="{t['navl'][1]}">{t['nav'][1]}</a><a href="{t['autre'][1]}" hreflang="{'en' if lang == 'fr' else 'fr'}">{t['autre'][0]}</a><a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a></span></nav>
 <div class="in"><h1>{e(t['h1'])}</h1><p>{e(t['intro'])}</p></div>
 </header>
 <main>
@@ -116,7 +118,7 @@ def page(lang, donnees):
 {chr(10).join(sections)}
 <p>{t['corriger']}</p>
 </main>
-<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
+<footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span>{t['pied']}</span></div></footer>
 </body>
 </html>
 """

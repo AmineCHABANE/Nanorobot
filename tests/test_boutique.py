@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-PAGES = sorted(DOCS.glob("*.html"))
+PAGES = sorted(DOCS.glob("*.html")) + sorted(DOCS.glob("en/*.html"))
 STRIPE = re.compile(r"https://buy\.stripe\.com/[A-Za-z0-9]+")
 
 
@@ -14,17 +14,17 @@ def _texte(p):
     return p.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(DOCS).as_posix())
 def test_liens_internes_existent(page):
     for lien in re.findall(r'(?:href|src)="([^"]+)"', _texte(page)):
         if lien.startswith(("http", "mailto:", "#", "data:", "javascript")) or "${" in lien:
             continue
         cible = lien.split("#")[0].split("?")[0]
         if cible:
-            assert (DOCS / cible).exists(), f"{page.name} : lien cassé {lien}"
+            assert (page.parent / cible).exists(), f"{page.name} : lien cassé {lien}"
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(DOCS).as_posix())
 def test_titre_description_et_json_ld(page):
     s = _texte(page)
     assert re.search(r"<title>[^<]{10,}</title>", s), page.name
@@ -35,7 +35,8 @@ def test_titre_description_et_json_ld(page):
 
 def test_sitemap_couvre_toutes_les_pages():
     plan = _texte(DOCS / "sitemap.xml")
-    absentes = [p.name for p in PAGES if p.name != "index.html" and p.name not in plan]
+    absentes = [p.relative_to(DOCS).as_posix() for p in PAGES
+                if p.name != "index.html" and p.relative_to(DOCS).as_posix() not in plan]
     assert not absentes, absentes
 
 
@@ -80,8 +81,17 @@ def test_annuaire_europeen():
     for x in donnees["entrees"]:
         assert x["source"].startswith("https://"), x["nom"]
         assert x["pays"]["fr"] and x["pays"]["en"] and x["quoi"]["fr"] and x["quoi"]["en"], x["nom"]
-    for page in ("annuaire-europeen-microrobotique.html", "european-microrobotics-directory.html"):
+    for page in ("annuaire-europeen-microrobotique.html", "en/european-microrobotics-directory.html"):
         s = _texte(DOCS / page)
         assert 'hreflang="fr"' in s and 'hreflang="en"' in s
         for x in donnees["entrees"]:
             assert x["source"].replace("&", "&amp;") in s or x["source"] in s, (page, x["nom"])
+
+
+def test_versions_anglaises_liees():
+    """Chaque page anglaise pointe vers sa version française (hreflang) et réciproquement."""
+    for p in sorted(DOCS.glob("en/*.html")):
+        s = _texte(p)
+        assert 'hreflang="fr"' in s and 'hreflang="en"' in s, p.name
+        fr = s.split('hreflang="fr" href="https://aminechabane.github.io/Nanorobot/', 1)[1].split('"', 1)[0] or "index.html"
+        assert 'hreflang="en"' in _texte(DOCS / fr), fr
