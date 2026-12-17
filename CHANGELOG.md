@@ -1,5 +1,11 @@
 # Journal des versions
 
+## v0.9 (17 décembre 2026)
+- **Nanorobot.exe officiel** : icône, informations de version Windows (éditeur, licence, version), empreintes `SHA256SUMS.txt` et attestation de provenance Sigstore jointes à chaque release (`gh attestation verify Nanorobot.exe --repo AmineCHABANE/Nanorobot`). Signature Authenticode prête à brancher (SignPath, activée dès que les secrets existent) ; politique dans `CODE_SIGNING_POLICY.md`.
+- **Atlas des technologies** (`docs/technologies.json`, `scripts/atlas_technologies.py`) : 24 technologies sourcées (fabrication, actionnement, matériaux, commande et mesure), pages FR et EN ; chaque fiche renvoie au code du dépôt et, quand il existe, au TP ou au guide pour passer à la pratique.
+- **Lévitation acoustique** (`controle/levitation_acoustique/`) : ESP32 + L298N + deux émetteurs 40 kHz, commandes série, fréquence bornée, arrêt automatique après 10 min ; compilée par la CI.
+- **Protocole de validation réelle** (`docs/protocole-validation.md`, `mesures/`) : mesure, format de fichier, critères de validité et recalage de l'efficacité magnétique, pour remplacer les suppositions de la simulation par des mesures.
+
 ## v0.8 (16 décembre 2026)
 - **Outil tout-en-un pour Windows** (`appli/`) : `Nanorobot.exe` réunit le catalogue consultable, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage. L'exe est construit par GitHub Actions, vérifié (`--verifier`) puis joint aux releases ; toute la suite de tests tourne aussi sous Windows.
 - **Évitement d'obstacles** (`controle/pilote_auto/chemin.py`, option `--eviter`) : obstacles lus sur l'image, gonflés du rayon du robot, chemin A* simplifié, nouveau calcul si le robot dévie.

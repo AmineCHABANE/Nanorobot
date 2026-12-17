@@ -29,3 +29,4 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32
       - run: arduino-cli compile --fqbn esp32:esp32:esp32 controle/firmware/champ_tournant
+      - run: arduino-cli compile --fqbn esp32:esp32:esp32 controle/levitation_acoustique
