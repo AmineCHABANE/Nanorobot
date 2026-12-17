@@ -171,3 +171,13 @@ def test_cli_refuse_une_mission_dangereuse(tmp_path, capsys):
     f.write_text(json.dumps(m), encoding="utf-8")
     assert M.main([str(f)]) == 1
     assert "REFUSÉE" in capsys.readouterr().err
+
+
+def test_cli_accepte_des_outils_recales(tmp_path, capsys):
+    outils = M.charger_json(M.FICHIER_OUTILS)
+    for o in outils["outils"]:
+        o["taux_prise"] = 0.0 if o["id"] == "pince" else o["taux_prise"]
+    f = tmp_path / "outils.json"
+    f.write_text(json.dumps(outils), encoding="utf-8")
+    assert M.main(["--json", "--outils", str(f), os.path.join(M.DOSSIER_MISSIONS, "eau-fragments-fond.json")]) == 0
+    assert json.loads(capsys.readouterr().out)["objets_deposes"] == 0

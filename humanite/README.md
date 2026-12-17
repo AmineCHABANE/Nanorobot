@@ -38,7 +38,7 @@ Une mission est un fichier JSON dans [`missions/`](missions/) : le besoin, le co
 ```
 python scripts/missions.py                                  # simule toutes les missions
 python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
-python -m pytest -q tests/test_missions.py                  # 35 tests, ~1 s
+python -m pytest -q tests/test_missions.py                  # 36 tests, ~1 s
 ```
 
 Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware (charge q, dq/dt = (B/10 mT)² − q/300 s, coupure à 240, reprise sous 120) : à 10 mT en continu le champ se coupe après environ 8 min puis repart après environ 3 min 30 ; sous 8,9 mT il ne se coupe jamais.

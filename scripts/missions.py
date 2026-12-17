@@ -19,6 +19,7 @@ Utilisation :
     python scripts/missions.py                      # toutes les missions
     python scripts/missions.py humanite/missions/eau-fragments-fond.json
     python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
+    python scripts/missions.py --outils mes-outils.json     # outils recalés sur vos mesures
 """
 from __future__ import annotations
 
@@ -495,20 +496,22 @@ def main(argv=None):
     p.add_argument("--svg", help="dossier où écrire un SVG par mission")
     p.add_argument("--rapport", help="fichier Markdown de synthèse")
     p.add_argument("--json", action="store_true", help="afficher les résultats en JSON")
+    p.add_argument("--outils", default=FICHIER_OUTILS, help="fichier d'outils (copie recalée sur vos mesures)")
     a = p.parse_args(argv)
     fichiers = a.missions or lister_missions()
+    outils = outils_par_id(a.outils)
     lignes, code = [], 0
     for f in fichiers:
         m = charger_json(f)
         try:
-            sim = Simulateur(m)
+            sim = Simulateur(m, outils=outils)
             r = sim.executer()
         except MissionInvalide as e:
             print(f"REFUSÉE {os.path.basename(f)} : {e}", file=sys.stderr)
             code = 1
             continue
-        stats = simuler_repete(m)
-        stats["taux_pessimiste"] = simuler_repete(m, facteur_prise=0.5)["taux_moyen"]
+        stats = simuler_repete(m, outils=outils)
+        stats["taux_pessimiste"] = simuler_repete(m, outils=outils, facteur_prise=0.5)["taux_moyen"]
         lignes.append((m, r, stats))
         if a.json:
             print(json.dumps({**r.resume(), **{k: round(v, 3) for k, v in stats.items()}}, ensure_ascii=False))
