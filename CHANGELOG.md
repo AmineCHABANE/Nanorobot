@@ -1,5 +1,7 @@
 # Journal des versions
 
+## Prochaine version
+- **Robot à interrupteur thermique (INT)** (`scripts/interrupteur.py`) : l'aimant du millirobot est remplacé par un bâtonnet magnétique doux à point de Curie bas. Sous ce point, il nage ; au-dessus, il s'arrête même champ allumé, et repart en refroidissant. Modèle (Kuz'min, facteurs démagnétisants, couple d'un corps doux en B²) : coupure à 35, 45 ou 60 °C selon la ferrite, 19,5 °C pour le gadolinium. **Adressage thermique** : deux robots aux points de Curie distants d'au moins 10 K se commandent séparément par la température du bain. Ordres de grandeur à recaler par des mesures.
 ## v0.9 (17 décembre 2026)
 - **Nanorobot.exe officiel** : icône, informations de version Windows (éditeur, licence, version), empreintes `SHA256SUMS.txt` et attestation de provenance Sigstore jointes à chaque release (`gh attestation verify Nanorobot.exe --repo AmineCHABANE/Nanorobot`). Signature Authenticode prête à brancher (SignPath, activée dès que les secrets existent) ; politique dans `CODE_SIGNING_POLICY.md`.
 - **Atlas des technologies** (`docs/technologies.json`, `scripts/atlas_technologies.py`) : 24 technologies sourcées (fabrication, actionnement, matériaux, commande et mesure), pages FR et EN ; chaque fiche renvoie au code du dépôt et, quand il existe, au TP ou au guide pour passer à la pratique.
