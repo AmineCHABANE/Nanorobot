@@ -14,7 +14,7 @@ def _texte(p):
     return p.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(DOCS)))
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(DOCS).as_posix())
 def test_liens_internes_existent(page):
     for lien in re.findall(r'(?:href|src)="([^"]+)"', _texte(page)):
         if lien.startswith(("http", "mailto:", "#", "data:", "javascript")) or "${" in lien:
@@ -24,7 +24,7 @@ def test_liens_internes_existent(page):
             assert (page.parent / cible).exists(), f"{page.name} : lien cassé {lien}"
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(DOCS)))
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(DOCS).as_posix())
 def test_titre_description_et_json_ld(page):
     s = _texte(page)
     assert re.search(r"<title>[^<]{10,}</title>", s), page.name
@@ -35,8 +35,8 @@ def test_titre_description_et_json_ld(page):
 
 def test_sitemap_couvre_toutes_les_pages():
     plan = _texte(DOCS / "sitemap.xml")
-    absentes = [str(p.relative_to(DOCS)) for p in PAGES
-                if p.name != "index.html" and str(p.relative_to(DOCS)) not in plan]
+    absentes = [p.relative_to(DOCS).as_posix() for p in PAGES
+                if p.name != "index.html" and p.relative_to(DOCS).as_posix() not in plan]
     assert not absentes, absentes
 
 
