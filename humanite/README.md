@@ -38,16 +38,20 @@ Une mission est un fichier JSON dans [`missions/`](missions/) : le besoin, le co
 ```
 python scripts/missions.py                                  # simule toutes les missions
 python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
-python -m pytest -q tests/test_missions.py                  # 51 tests, ~3 s
+python -m pytest -q tests/test_missions.py                  # 58 tests, ~3 s
 ```
 
-Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware (charge q, dq/dt = (B/10 mT)² − q/300 s, coupure à 240, reprise sous 120) : à 10 mT en continu le champ se coupe après environ 8 min puis repart après environ 3 min 30 ; sous 8,9 mT il ne se coupe jamais.
+Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware, bobine par bobine : dq/dt = d² − q/300 s, où d = B / calibration de l'axe (13 mT par défaut dans le firmware, ou la valeur de CAL ; `commande.calibration_mT`, 10 mT pour le banc de référence). Le champ est coupé quand la bobine la plus chaude dépasse 240, et repart sous 120. En champ tournant, chaque bobine ne voit que d²/2 ≤ 0,5 : sa charge plafonne à 150, donc le firmware ne coupe **jamais** un champ tournant. Seuls le champ fixe (serrer, lâcher) et le gradient peuvent déclencher une coupure, après environ 8 min à rapport cyclique 1, avec une reprise environ 3 min 30 plus tard. Un champ supérieur à la calibration est refusé.
 
 Ce que montre la simulation (9 missions, les 6 outils utilisés) :
 
 - La pince et le godet restent au-dessus de 78 % de réussite même avec un outil deux fois moins fiable ; l'écumoire tombe à 61 % : c'est l'outil à valider en premier sur le banc.
 - Sur le même échantillon de 12 fragments, la **pince** (un par un) finit en 1,8 min contre 4,5 min pour la **pelle** (balayage en 3 passes), avec une réussite proche (99 % contre 98 %, 81 % contre 76 % en scénario pessimiste) : saisir vaut mieux que balayer quand les objets sont épars.
-- Le micro-bioréacteur d'algues agite 12 min sur 24 sans coupure thermique grâce aux repos de 6 min ; sans ces repos, le firmware coupe le champ. Les missions longues doivent prévoir des `attendre`.
+- Le micro-bioréacteur d'algues agite 12 min sur 24 sans aucune coupure thermique : le champ tournant répartit l'échauffement sur deux bobines. Ce sont les gestes en champ fixe ou en gradient qu'il faut surveiller dans les missions longues.
+
+## Geste « tirer » (mode gradient)
+
+Avec le kit gradient (firmware `KIT_GRADIENT=1`, `"kit_gradient": true` dans la mission), le geste `tirer` déplace le robot en ligne droite par la force m × G, un axe à la fois. Chiffres du fil technique pour EDU-04-CUM-M : 4,4 mN à 100 % sur X (0,40 T/m), 20 % de moins sur Y, frottement d'environ 0,9 mN au fond. Le simulateur refuse un gradient sous 25 % (le robot ne décolle pas), une force inférieure au frottement, et toute traction hors de la zone utile de ±10 mm autour du centre. Dans la glycérine, 50 % sur X donne environ 25 mm/s ; dans l'eau ou l'huile, la vitesse (30 mm/s au maximum) est une estimation à mesurer. Pour l'échauffement, la première bobine de l'axe porte la partie commune plus le gradient, comme dans le firmware : d = min(B / calibration + part du gradient, 1). Au-delà de 1, c'est le champ d'orientation qui est réduit, et le gradient reste entier.
 
 ## Défi NU-1 (concours entre classes)
 

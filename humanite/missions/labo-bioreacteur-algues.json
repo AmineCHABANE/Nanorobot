@@ -2,7 +2,7 @@
   "id": "labo-bioreacteur-algues",
   "titre": "Laboratoire : homogénéiser un micro-bioréacteur d'algues",
   "besoin": "Recherche moins chère pour les petites équipes",
-  "contexte": "Une culture de micro-algues (spiruline, chlorelle) se dépose et forme des zones mortes. La palette d'agitation visite 4 zones et les mélange 60 s chacune, toutes les 10 minutes, sans agitateur ni moteur dans le bac. Mission longue : elle montre le rôle du budget thermique des bobines.",
+  "contexte": "Une culture de micro-algues (spiruline, chlorelle) se dépose et forme des zones mortes. La palette d'agitation visite 4 zones et les mélange 60 s chacune, toutes les 10 minutes, sans agitateur ni moteur dans le bac. Mission longue en champ tournant : chaque bobine ne voit que la moitié de l'échauffement, le firmware ne coupe donc jamais le champ.",
   "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
   "outil": "agitateur",
   "arene": {

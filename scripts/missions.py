@@ -39,14 +39,34 @@ FICHIER_OUTILS = os.path.join(RACINE, "humanite", "outils.json")
 FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
 
 GESTES = {"aller", "saisir", "lacher", "balayer", "agiter", "mesurer", "attendre",
-          "pour_chaque", "points_de_passage"}
+          "pour_chaque", "points_de_passage", "tirer"}
 CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
-# Modèle thermique du firmware (controle/firmware/champ_tournant) : charge q avec
-# dq/dt = (B / 10 mT)² - q / 300 s ; coupure quand q dépasse 240, nouvel ON refusé tant que q > 120.
+# Modèle thermique du firmware (controle/firmware/champ_tournant), bobine par bobine : pour chaque
+# bobine, dq/dt = d² - q / 300 s, d = rapport cyclique (B sur cet axe / champ de calibration) ;
+# coupure quand la bobine la plus chaude dépasse 240, nouvel ON refusé tant qu'elle reste au-dessus de 120.
+# En champ tournant, chaque bobine du plan ne voit en moyenne que d²/2 ; en champ fixe (HOLD,
+# pour serrer ou lâcher), on suppose le pire : une seule bobine porte tout le champ.
+# On suit la bobine la plus sollicitée, celle qui porte aussi les champs fixes.
 TAU_THERMIQUE_S = 300.0
-CHAMP_REFERENCE_MT = 10.0
+CHAMP_REFERENCE_MT = 10.0                        # calibration du banc de référence : B à rapport cyclique 1
+                                                 # (firmware : 13 mT par défaut, ou valeur de CAL/CALAUTO ;
+                                                 #  à donner dans commande.calibration_mT)
+
+
+def calibration_mT(mission):
+    return float(mission["commande"].get("calibration_mT", CHAMP_REFERENCE_MT))
+PART_TOURNANT = 0.5                              # moyenne de cos² sur un tour
 SEUIL_COUPURE = 240.0
 SEUIL_REPRISE = 120.0
+# Mode gradient (GRAD, kit KIT_GRADIENT=1, scripts/gradient.py) : chiffres du fil technique pour
+# EDU-04-CUM-M (m = 0,011 A·m²). Force = m × G ; 0,40 T/m à 100 % sur X, 0,32 T/m sur Y.
+FORCE_GRAD_X_MN = 4.4            # à 100 % de gradient sur la paire X
+RAPPORT_GRAD_Y = 0.32 / 0.40
+FROTTEMENT_FOND_MN = 0.9         # robot de 0,3 g au fond, µ ≈ 0,3
+VITESSE_GRAD_GLYCERINE = 84.0    # mm/s à 4,4 mN (Stokes, borne haute vers Re ≈ 1)
+VITESSE_GRAD_PEU_VISQUEUX = 30.0 # mm/s, eau ou huile 50 cSt : limité par le frottement, ESTIMATION à mesurer
+ZONE_GRAD_MM = 10.0              # gradient à peu près uniforme sur ±10 mm autour du centre
+GRAD_MIN = 0.25                  # en dessous, le robot risque de ne pas décoller du fond
 TOLERANCE_ARRIVEE_MM = 0.5
 DUREE_BASCULE_S = 0.5                            # réorienter le champ pour serrer ou lâcher
 
@@ -119,13 +139,22 @@ def verifier(mission, outils=None):
         nom = g.get("geste")
         if nom not in GESTES:
             raise MissionInvalide(f"geste inconnu : {nom!r}")
+        if nom == "tirer":
+            pct = float(g.get("gradient", 0.5))
+            if not (GRAD_MIN <= pct <= 1.0):
+                raise MissionInvalide(f"gradient de {pct:.0%} hors de {GRAD_MIN:.0%} à 100 % : sous 25 % le robot ne décolle pas du fond")
+            if not mission.get("kit_gradient"):
+                raise MissionInvalide("le geste 'tirer' demande le kit gradient (\"kit_gradient\": true, firmware KIT_GRADIENT=1)")
         besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
         if besoin_outil and nom not in outil["gestes"]:
             raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
-    q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2
-    if q_eq > SEUIL_COUPURE:
-        t = TAU_THERMIQUE_S * math.log(q_eq / (q_eq - SEUIL_COUPURE))
-        avert.append(f"à {champ:g} mT le firmware coupe le champ après {t / 60:.0f} min en continu (pause simulée)")
+    calib = calibration_mT(mission)
+    if not (CHAMP_MIN_MT <= calib <= CHAMP_MAX_MT):
+        raise MissionInvalide(f"calibration {calib} mT hors de 1 à 50 mT (limites de CAL)")
+    if champ > calib:
+        raise MissionInvalide(f"champ {champ} mT au-dessus de la calibration du banc ({calib} mT) : rapport cyclique > 1")
+    # En champ tournant la charge plafonne à 300 × d²/2 ≤ 150 < 240 : seuls le champ fixe
+    # (serrer, lâcher) et le gradient peuvent provoquer une coupure thermique.
     return avert
 
 
@@ -196,7 +225,9 @@ class Simulateur:
         self.r.trajectoire.append((self.x, self.y))
         self.hasard = random.Random(mission.get("graine", 1) if graine is None else graine)
         champ = float(mission["commande"]["champ_mT"])
-        self.q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2   # charge en régime établi
+        self.calib = calibration_mT(mission)
+        self.q_eq_fixe = TAU_THERMIQUE_S * (champ / self.calib) ** 2     # charge en régime établi
+        self.q_eq = self.q_eq_fixe * PART_TOURNANT                               # en champ tournant
         self.q = 0.0
         self.charge: list[Objet] = []
         self.courant: Objet | None = None
@@ -232,18 +263,22 @@ class Simulateur:
         return x0 <= x <= x1 and y0 <= y <= y1
 
     # -- temps et chaleur
-    def _actif(self, dt):
+    def _actif(self, dt, fixe=False, d2=None):
         """Temps passé avec le champ allumé, avec la même équation de charge que le firmware.
 
+        fixe=True : champ fixe (HOLD), une bobine porte tout ; sinon champ tournant.
         Si la charge atteint le seuil de coupure, le firmware coupe le champ : on attend
         qu'elle redescende au seuil de reprise (300 x ln 2 ≈ 208 s depuis 240), puis on repart."""
+        q_eq = self.q_eq_fixe if fixe else self.q_eq
+        if d2 is not None:
+            q_eq = TAU_THERMIQUE_S * d2
         while dt > 1e-12:
-            if self.q_eq > SEUIL_COUPURE:
-                t_coupure = TAU_THERMIQUE_S * math.log((self.q_eq - self.q) / (self.q_eq - SEUIL_COUPURE))
+            if q_eq > SEUIL_COUPURE and self.q < SEUIL_COUPURE:
+                t_coupure = TAU_THERMIQUE_S * math.log((q_eq - self.q) / (q_eq - SEUIL_COUPURE))
             else:
-                t_coupure = math.inf          # sous 8,9 mT la charge plafonne sous le seuil
+                t_coupure = math.inf          # la charge plafonne sous le seuil
             pas = min(dt, t_coupure)
-            self.q = self.q_eq + (self.q - self.q_eq) * math.exp(-pas / TAU_THERMIQUE_S)
+            self.q = q_eq + (self.q - q_eq) * math.exp(-pas / TAU_THERMIQUE_S)
             self.r.duree_s += pas
             self.r.duree_active_s += pas
             dt -= pas
@@ -332,6 +367,39 @@ class Simulateur:
     def _g_aller(self, g):
         self._aller(*self._resoudre_cible(g["vers"]))
 
+    def _vitesse_traction(self, pct, axe):
+        force = FORCE_GRAD_X_MN * pct * (RAPPORT_GRAD_Y if axe == "y" else 1.0)
+        utile = force - FROTTEMENT_FOND_MN
+        if utile <= 0:
+            raise MissionInvalide(f"gradient trop faible sur {axe} : force {force:.1f} mN sous le frottement du fond")
+        if "glyc" in str(self.m["arene"].get("liquide", "")).lower():
+            return VITESSE_GRAD_GLYCERINE * utile / FORCE_GRAD_X_MN
+        return VITESSE_GRAD_PEU_VISQUEUX * min(1.0, utile / (FORCE_GRAD_X_MN - FROTTEMENT_FOND_MN))
+
+    def _g_tirer(self, g):
+        """Traction en ligne droite par gradient (GRAD X+|X-|Y+|Y-) : un axe à la fois,
+        seulement dans la zone utile de ±10 mm autour du centre du bac (centré sur le banc)."""
+        x, y = self._resoudre_cible(g["vers"])
+        cx, cy = self.L / 2, self.H / 2
+        for px_, py_ in ((self.x, self.y), (x, y)):
+            if abs(px_ - cx) > ZONE_GRAD_MM + 1e-9 or abs(py_ - cy) > ZONE_GRAD_MM + 1e-9:
+                raise MissionInvalide(f"'tirer' hors de la zone utile du gradient (±{ZONE_GRAD_MM:g} mm autour du centre)")
+        pct = float(g.get("gradient", 0.5))
+        champ = float(self.m["commande"]["champ_mT"])
+        # Firmware : commun = min(B/calib, 1 - part), d1 = commun + part ; au-delà de 1,
+        # c'est le champ d'orientation qui est réduit, le gradient reste entier.
+        d2 = min(1.0, champ / self.calib + pct) ** 2
+        for axe, cible in (("x", (x, self.y)), ("y", (x, y))):
+            d = math.hypot(cible[0] - self.x, cible[1] - self.y)
+            if d <= TOLERANCE_ARRIVEE_MM:
+                continue
+            self._actif(d / self._vitesse_traction(pct, axe), d2=d2)
+            self.r.distance_mm += d
+            self.x, self.y = cible
+            for o in self.charge:
+                o.x, o.y = cible
+            self.r.trajectoire.append(cible)
+
     def _g_points_de_passage(self, g):
         for p in g["points"]:
             self._aller(*p)
@@ -347,7 +415,8 @@ class Simulateur:
             raise MissionInvalide("outil déjà plein")
         essais = int(g.get("essais_max", 3))
         for _ in range(essais):
-            self._actif(self.outil["duree_prise_s"] + DUREE_BASCULE_S)
+            self._actif(self.outil["duree_prise_s"])           # alignement en roulant
+            self._actif(DUREE_BASCULE_S, fixe=True)             # serrer : champ fixe
             if self.hasard.random() < self.outil["taux_prise"]:
                 self.courant.etat = "porte"
                 self.charge.append(self.courant)
@@ -358,7 +427,7 @@ class Simulateur:
         self.r.journal.append(f"{self.courant.nom} manqué après {essais} essais")
 
     def _g_lacher(self, g):
-        self._actif(DUREE_BASCULE_S)
+        self._actif(DUREE_BASCULE_S, fixe=True)
         for o in self.charge:
             o.x, o.y = self.x, self.y
             o.etat = "depose" if self._bien_place(o) else "libre"
