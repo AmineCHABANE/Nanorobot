@@ -11,6 +11,7 @@
   },
   "objets": [{"type": "fragment-PET", "nombre": 12, "zone": [4, 14, 56, 56], "proprietes": {"taille_mm": 1.0}}],
   "cible": {"type": "fragment-PET"},
+  "exigences": {"corps": ["EDU-04-CUM-S", "EDU-04-CUM-M"], "essais_max": 5},
   "commande": {"champ_mT": 10, "frequence_Hz": 2, "duree_max_s": 900},
   "gestes": [
     {"geste": "pour_chaque", "objets": "fragment-PET", "ordre": "plus_proche", "faire": [

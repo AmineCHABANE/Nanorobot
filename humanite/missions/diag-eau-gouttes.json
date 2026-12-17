@@ -16,6 +16,7 @@
     {"type": "goutte", "positions": [[8, 16]], "proprietes": {"destination": "chlore", "volume_uL": 5}}
   ],
   "cible": {"type": "goutte"},
+  "exigences": {"corps": ["EDU-04-CUM-S", "EDU-04-CUM-M"], "mesures": ["pH", "nitrates", "chlore"], "agiter_min_s": 20, "mesurer_min_s": 30, "essais_max": 5},
   "commande": {"champ_mT": 8, "frequence_Hz": 1, "duree_max_s": 600},
   "gestes": [
     {"geste": "pour_chaque", "objets": "goutte", "ordre": "fichier", "faire": [

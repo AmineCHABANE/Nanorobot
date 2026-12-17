@@ -13,6 +13,7 @@
     {"type": "piece", "positions": [[10, 10]], "proprietes": {"destination": [34, 32]}}
   ],
   "cible": {"type": "piece"},
+  "exigences": {"corps": ["EDU-04-CUM-S", "EDU-04-CUM-M"], "essais_max": 5},
   "commande": {"champ_mT": 10, "frequence_Hz": 1, "duree_max_s": 600},
   "gestes": [
     {"geste": "pour_chaque", "objets": "piece", "ordre": "fichier", "faire": [

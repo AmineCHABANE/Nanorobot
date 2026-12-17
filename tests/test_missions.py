@@ -216,5 +216,32 @@ def test_defi_classe_les_copies_et_refuse_les_tricheurs(tmp_path):
 
 def test_points_bornes():
     parfait = {"taux_moyen": 1, "taux_pessimiste": 1, "duree_mediane_s": 0}
-    assert M.points(parfait, 600) == 1000
-    assert M.points({"taux_moyen": 0, "taux_pessimiste": 0, "duree_mediane_s": 900}, 600) == 0
+    assert M.points(parfait, 100) == 1000
+    assert M.points({"taux_moyen": 1, "taux_pessimiste": 1, "duree_mediane_s": 100}, 100) == 900
+    assert M.points({"taux_moyen": 0, "taux_pessimiste": 0, "duree_mediane_s": 1e9}, 100) == 0
+
+
+def test_essais_limites_par_l_epreuve():
+    m = charger("eau-fragments-fond")
+    m["gestes"][0]["faire"][1]["essais_max"] = 50
+    with pytest.raises(M.MissionInvalide, match="au plus 5"):
+        M.verifier_exigences(m, M.simuler(m))
+
+
+@pytest.mark.parametrize("modif, message", [
+    (lambda m: m["gestes"][0]["faire"].__setitem__(4, {"geste": "agiter", "duree_s": 5}), "au moins 20 s"),
+    (lambda m: m["gestes"][0]["faire"].__setitem__(5, {"geste": "mesurer", "capteur": "camera", "duree_s": 5}), "au moins 30 s"),
+    (lambda m: m["gestes"][0]["faire"].pop(5), "mesures manquantes"),
+])
+def test_exigences_de_l_epreuve_diagnostic(modif, message):
+    m = charger("diag-eau-gouttes")
+    modif(m)
+    with pytest.raises(M.MissionInvalide, match=message):
+        M.verifier_exigences(m, M.simuler(m))
+
+
+def test_corps_impose_par_l_epreuve():
+    m = charger("fab-assemblage-grille")
+    m["corps"]["robot"] = "EDU-04-CUM-L"
+    with pytest.raises(M.MissionInvalide, match="non autorisé"):
+        M.verifier_exigences(m, M.simuler(m))

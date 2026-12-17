@@ -431,7 +431,24 @@ def simuler_repete(mission, n=50, **kw):
 
 # --------------------------------------------------------------------------- défi
 
-CHAMPS_IMPOSES = ("arene", "objets", "cible", "graine")
+CHAMPS_IMPOSES = ("arene", "objets", "cible", "graine", "exigences")
+
+
+def verifier_exigences(mission, rapport):
+    """Exigences de qualité d'une épreuve : durées minimales d'agitation et de mesure, lieux à mesurer."""
+    ex = mission.get("exigences") or {}
+    if "corps" in ex and mission["corps"]["robot"] not in ex["corps"]:
+        raise MissionInvalide(f"corps {mission['corps']['robot']} non autorisé (au choix : {', '.join(ex['corps'])})")
+    for g in _gestes_a_plat(mission["gestes"]):
+        if g["geste"] == "agiter" and float(g["duree_s"]) < ex.get("agiter_min_s", 0):
+            raise MissionInvalide(f"agitation de {g['duree_s']} s : l'épreuve exige au moins {ex['agiter_min_s']} s")
+        if g["geste"] == "saisir" and "essais_max" in ex and int(g.get("essais_max", 3)) > ex["essais_max"]:
+            raise MissionInvalide(f"{g.get('essais_max')} essais de prise : l'épreuve en autorise au plus {ex['essais_max']}")
+        if g["geste"] == "mesurer" and float(g.get("duree_s", 5)) < ex.get("mesurer_min_s", 0):
+            raise MissionInvalide(f"mesure de {g.get('duree_s', 5)} s : l'épreuve exige au moins {ex['mesurer_min_s']} s")
+    manquants = set(ex.get("mesures", [])) - {m["lieu"] for m in rapport.mesures}
+    if manquants:
+        raise MissionInvalide(f"mesures manquantes : {', '.join(sorted(manquants))}")
 
 
 def conforme_a_l_epreuve(mission, epreuve):
@@ -444,24 +461,28 @@ def conforme_a_l_epreuve(mission, epreuve):
         raise MissionInvalide("la durée maximale est fixée par l'épreuve")
 
 
-def points(stats, duree_max_s):
+def points(stats, duree_reference_s):
     """Note sur 1000 : 600 pour la réussite moyenne, 200 pour la robustesse (outil 2 fois
-    moins fiable), 200 pour la rapidité (durée médiane rapportée à la durée maximale)."""
-    rapidite = max(0.0, 1.0 - stats["duree_mediane_s"] / duree_max_s) if duree_max_s else 0.0
+    moins fiable), 200 pour la rapidité. Rapidité = t_ref / (t_ref + t) : la solution de
+    l'épreuve (t = t_ref) en a la moitié, une copie deux fois plus rapide les deux tiers."""
+    t = stats["duree_mediane_s"]
+    rapidite = duree_reference_s / (duree_reference_s + t) if duree_reference_s > 0 else 0.0
     return round(600 * stats["taux_moyen"] + 200 * stats["taux_pessimiste"] + 200 * rapidite)
 
 
 def classement(fichiers, epreuve, outils=None, n=50):
     """Classe les copies d'un défi ; une copie refusée a 0 point et la raison du refus."""
     outils = outils or outils_par_id()
+    t_ref = simuler_repete(epreuve, n=n, outils=outils)["duree_mediane_s"]
     lignes = []
     for f in fichiers:
         m = charger_json(f)
         try:
             conforme_a_l_epreuve(m, epreuve)
+            verifier_exigences(m, Simulateur(m, outils=outils).executer())
             stats = simuler_repete(m, n=n, outils=outils)
             stats["taux_pessimiste"] = simuler_repete(m, n=n, outils=outils, facteur_prise=0.5)["taux_moyen"]
-            lignes.append({"copie": os.path.basename(f), "points": points(stats, epreuve["commande"].get("duree_max_s")),
+            lignes.append({"copie": os.path.basename(f), "points": points(stats, t_ref),
                            "reussite": stats["taux_moyen"], "pessimiste": stats["taux_pessimiste"],
                            "duree_mediane_s": stats["duree_mediane_s"], "refus": ""})
         except MissionInvalide as e:
