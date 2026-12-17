@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labo virtuel de microrobots magnétiques (démo gratuite) | Nanorobot</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Labo virtuel Nanorobot","applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","inLanguage":"fr","description":"Simulateur de microrobots magnétiques à petit Reynolds : champ tournant, décrochage, essaim de deux robots, missions notées, export CSV.","offers":{"@type":"Offer","price":"19","priceCurrency":"EUR","url":"https://buy.stripe.com/4gMcN4dCIcn4dcT9Up6g808"}}</script>
+<meta property="og:title" content="Labo virtuel de microrobots magnétiques">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/labo-virtuel.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Laboratoire virtuel de microrobots magnétiques : champ tournant, décrochage, essaim de deux robots, mesures et export CSV. Fonctionne hors ligne dans le navigateur.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1416);--ink:light-dark(#0d1a1c,#e9f2f1);--soft:light-dark(#4b5e60,#a5b8b9);--line:light-dark(#d9e3e3,#1f3236);--card:light-dark(#f3f8f7,#102023);--cu:#d0773a;--deep:#073b3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:var(--deep);color:#eef8f6;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header b{font-size:18px}header a{color:#f0a26b}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+canvas{width:100%;height:auto;background:#0c2b2c;border-radius:10px;display:block;touch-action:none}
+.panel{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.panel h3{margin:0 0 8px;font-size:15px}
+label{display:flex;justify-content:space-between;gap:8px;margin:6px 0 2px;font-weight:600}
+input[type=range]{width:100%}select,button,input[type=number]{font:inherit}
+button{min-height:38px;padding:6px 12px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--cu);color:#1b0d03;border-color:var(--cu);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left}
+.soft{color:var(--soft);font-size:13px}.warn{color:#e07b54;font-size:13px}
+textarea{width:100%;min-height:70px;font:13px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.demo{background:var(--cu);color:#1b0d03;padding:8px 16px;text-align:center}
+.demo a{color:#1b0d03;font-weight:700}
+</style>
+</head>
+<body>
+<div class="demo">Démo gratuite : un robot, réglages du champ. La version complète ajoute 2 robots et un robot personnalisé, 4 missions notées, les séquences, l'eau ou la glycérine et l'export CSV : <a href="https://buy.stripe.com/4gMcN4dCIcn4dcT9Up6g808">Labo virtuel complet, 19 €</a> · <a href="./">retour à la boutique</a></div>
+<header><b>Nanorobot · Labo virtuel</b><span class="soft" style="color:#c9e3df">Modèle : nageurs hélicoïdaux à petit Reynolds (équation d'Adler), édition 1, décembre 2026</span></header>
+<main>
+<section>
+<canvas id="cv" width="900" height="600" aria-label="Bac vu de dessus avec les robots, les cibles et la règle"></canvas>
+<p class="soft">Bac de 60 × 40 mm vu de dessus, graduations tous les 5 mm. Cliquez dans le bac pour poser un robot sélectionné. La flèche orange montre l'axe du champ tournant.</p>
+<div class="panel"><h3>Mesures</h3>
+<table id="mes"></table>
+<div class="row"><button id="chrono">Chrono : 0,0 s</button><button id="rz">Remettre à zéro</button>
+
+</div>
+<p class="soft">Export CSV, robots supplémentaires, liquides, séquences et missions : <a href="https://buy.stripe.com/4gMcN4dCIcn4dcT9Up6g808">version complète</a>.</p>
+</div>
+</section>
+<aside>
+<div class="panel"><h3>Champ magnétique</h3>
+<div class="row"><button id="on">ON</button><button id="off" class="on">OFF</button><button id="rev">REV (sens)</button></div>
+<label>Intensité B <span id="bv"></span></label><input id="b" type="range" min="0.5" max="10" step="0.1" value="2">
+<label>Fréquence f <span id="fv"></span></label><input id="f" type="range" min="0" max="30" step="0.1" value="5">
+<label>Direction <span id="dv"></span></label><input id="d" type="range" min="-180" max="180" step="1" value="0">
+</div>
+<div class="panel"><h3>Robots</h3>
+<div id="robots"></div>
+
+</div>
+
+</aside>
+</main>
+<script>
+"use strict";
+const FULL=false;
+const TYPES={S:{nom:"MIL-S",pas:0.33,fd2:8.3,len:8,col:"#f0a26b"},M:{nom:"MIL-M",pas:0.58,fd2:11.9,len:12,col:"#5fe0ff"}};
+const W=60,H=40,cv=document.getElementById('cv'),cx=cv.getContext('2d'),SC=cv.width/W;
+const $=id=>document.getElementById(id);
+let robots=[],on=false,sens=1,t=0,chrono=0,targets=[],seq=null,mission=null,log=[],sel=0,liq='g',bruit=FULL?0.05:0;
+function addRobot(k,x,y,pas,fd2){const b=TYPES[k]||{nom:"Perso",pas,fd2,len:10,col:"#b8f28a"};
+ robots.push({nom:b.nom+(robots.filter(r=>r.nom.startsWith(b.nom)).length?' '+(robots.length+1):''),pas:b.pas,fd2:b.fd2,len:b.len,col:b.col,x,y,x0:x,y0:y,k:1+(Math.random()*2-1)*bruit});drawList();}
+function fd(r,B){return r.fd2*B/2;}
+function vit(r,B,f){const F=Math.abs(f),D=fd(r,B);let n=F<=D?F:F-Math.sqrt(F*F-D*D);return Math.sign(f)*r.pas*n*r.k;}
+function state(){return{B:+$('b').value,f:+$('f').value*sens,d:+$('d').value};}
+function step(dt){if(!on)return;const s=seq?seq.cur:state();const a=s.d*Math.PI/180;
+ for(const r of robots){let v=vit(r,s.B,s.f);if(liq==='e'){v*=1+0.35*(Math.random()*2-1);r.y+=0.15*(Math.random()*2-1)*dt;}
+  r.x+=v*Math.cos(a)*dt;r.y-=v*Math.sin(a)*dt;r.x=Math.max(1,Math.min(W-1,r.x));r.y=Math.max(1,Math.min(H-1,r.y));}
+ chrono+=dt;}
+function draw(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#0c2b2c';cx.fillRect(0,0,cv.width,cv.height);
+ cx.strokeStyle='rgba(95,224,255,.15)';cx.lineWidth=1;for(let i=0;i<=W;i+=5){cx.beginPath();cx.moveTo(i*SC,0);cx.lineTo(i*SC,cv.height);cx.stroke();}
+ for(let j=0;j<=H;j+=5){cx.beginPath();cx.moveTo(0,j*SC);cx.lineTo(cv.width,j*SC);cx.stroke();}
+ cx.fillStyle='#a5b8b9';cx.font='13px system-ui';for(let i=0;i<=W;i+=10)cx.fillText(i+' mm',i*SC+3,cv.height-5);
+ for(const g of targets){cx.strokeStyle=g.col;cx.lineWidth=2;cx.beginPath();cx.arc(g.x*SC,g.y*SC,g.r*SC,0,7);cx.stroke();}
+ const s=seq?seq.cur:state(),a=s.d*Math.PI/180;cx.save();cx.translate(cv.width-70,60);cx.strokeStyle=on?'#d0773a':'#4b5e60';cx.lineWidth=4;
+ cx.beginPath();cx.moveTo(-35*Math.cos(a),35*Math.sin(a));cx.lineTo(35*Math.cos(a),-35*Math.sin(a));cx.stroke();cx.beginPath();cx.arc(0,0,40,0,7);cx.lineWidth=1;cx.stroke();
+ cx.fillStyle='#e9f2f1';cx.fillText(on?(s.f.toFixed(1)+' Hz'):'OFF',-22,58);cx.restore();
+ robots.forEach((r,i)=>{cx.save();cx.translate(r.x*SC,r.y*SC);cx.rotate(-a);cx.strokeStyle=r.col;cx.lineWidth=3;const L=r.len*SC/2;
+  cx.beginPath();for(let u=-L;u<=L;u+=2)cx.lineTo(u,Math.sin(u/5+(on?t*s.f*6:0))*5);cx.stroke();cx.fillStyle=r.col;cx.beginPath();cx.arc(-L,0,7,0,7);cx.fill();
+  if(i===sel){cx.strokeStyle='#fff';cx.lineWidth=1;cx.strokeRect(-L-10,-12,2*L+20,24);}cx.restore();});}
+function drawList(){$('robots').innerHTML=robots.map((r,i)=>`<label><span><input type="radio" name="sel" ${i===sel?'checked':''} data-i="${i}"> <span style="color:${r.col}">●</span> ${r.nom}</span>${FULL?`<button data-x="${i}" aria-label="Retirer">×</button>`:''}</label>`).join('');
+ $('robots').querySelectorAll('input').forEach(e=>e.onchange=()=>{sel=+e.dataset.i;});
+ $('robots').querySelectorAll('button').forEach(e=>e.onclick=()=>{robots.splice(+e.dataset.x,1);sel=0;drawList();});}
+function mes(){$('mes').innerHTML='<tr><th>Robot</th><th>x (mm)</th><th>y (mm)</th><th>Distance (mm)</th><th>Vitesse théorique</th></tr>'+robots.map(r=>{const s=state();return `<tr><td>${r.nom}</td><td>${r.x.toFixed(1)}</td><td>${r.y.toFixed(1)}</td><td>${Math.hypot(r.x-r.x0,r.y-r.y0).toFixed(1)}</td><td>${on?Math.abs(vit({...r,k:1},(seq?seq.cur:s).B,(seq?seq.cur:s).f)).toFixed(2)+' mm/s':'-'}</td></tr>`}).join('');
+ $('chrono').textContent='Chrono : '+chrono.toFixed(1).replace('.',',')+' s';}
+function upd(){$('bv').textContent=(+$('b').value).toFixed(1)+' mT';$('fv').textContent=(+$('f').value).toFixed(1)+' Hz'+(sens<0?' (arrière)':'');$('dv').textContent=$('d').value+'°';}
+['b','f','d'].forEach(k=>$(k).addEventListener('input',upd));
+$('on').onclick=()=>{on=true;$('on').classList.add('on');$('off').classList.remove('on');};
+$('off').onclick=()=>{on=false;seq=null;$('off').classList.add('on');$('on').classList.remove('on');};
+$('rev').onclick=()=>{sens=-sens;upd();};
+$('rz').onclick=()=>{robots.forEach(r=>{r.x0=r.x;r.y0=r.y;});chrono=0;log=[];};
+cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;if(robots[sel]){Object.assign(robots[sel],{x,y,x0:x,y0:y});}});
+let last=performance.now(),acc=0;
+function loop(now){let dt=Math.min(0.1,(now-last)/1000);last=now;t+=dt;
+ if(seq&&on){seq.left-=dt;if(seq.left<=0){seq.i++;if(seq.i>=seq.steps.length){on=false;seq=null;$('off').onclick();if(typeof finMission==='function')finMission();}else{seq.cur=seq.steps[seq.i];seq.left=seq.cur.dur;}}
+  if(seq&&$('seqst'))$('seqst').textContent='étape '+(seq.i+1)+'/'+seq.steps.length;}
+ step(dt);acc+=dt;if(FULL&&on&&acc>0.1){acc=0;robots.forEach(r=>log.push([chrono.toFixed(2),r.nom,r.x.toFixed(2),r.y.toFixed(2)]));}
+ draw();mes();requestAnimationFrame(loop);}
+
+addRobot('S',8,15);if(FULL)addRobot('M',8,28);upd();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
