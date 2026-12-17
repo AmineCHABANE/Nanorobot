@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Prochaine version
+- **Robot à interrupteur thermique (INT)** (`scripts/interrupteur.py`) : l'aimant du millirobot est remplacé par un bâtonnet magnétique doux à point de Curie bas. Sous ce point, il nage ; au-dessus, il s'arrête même champ allumé, et repart en refroidissant. Modèle (Kuz'min, facteurs démagnétisants, couple d'un corps doux en B²) : coupure à 35, 45 ou 60 °C selon la ferrite, 19,5 °C pour le gadolinium. **Adressage thermique** : deux robots aux points de Curie distants d'au moins 10 K se commandent séparément par la température du bain. Ordres de grandeur à recaler par des mesures.
+
 ## v0.8 (16 décembre 2026)
 - **Outil tout-en-un pour Windows** (`appli/`) : `Nanorobot.exe` réunit le catalogue consultable, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage. L'exe est construit par GitHub Actions, vérifié (`--verifier`) puis joint aux releases ; toute la suite de tests tourne aussi sous Windows.
 - **Évitement d'obstacles** (`controle/pilote_auto/chemin.py`, option `--eviter`) : obstacles lus sur l'image, gonflés du rayon du robot, chemin A* simplifié, nouveau calcul si le robot dévie.
