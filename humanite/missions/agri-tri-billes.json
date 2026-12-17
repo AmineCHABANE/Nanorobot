@@ -1,0 +1,27 @@
+{
+  "id": "agri-tri-billes",
+  "titre": "Agriculture : trier des billes de semences enrobées",
+  "besoin": "Tester sols et semences sans gros équipement",
+  "contexte": "Des graines enrobées dans des billes d'alginate colorées selon le lot sont semées dans un bac d'essai ; le robot récupère seulement le lot vert pour l'analyser. Adapté de la récupération sélective de billes dans le sable (CMU, Science Advances 2025, docs/idees.md).",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
+  "outil": "pince",
+  "arene": {
+    "type": "bac_ferme", "liquide": "eau sur sable fin", "largeur_mm": 60, "hauteur_mm": 60,
+    "depart": [30, 4], "depot": [20, 0, 40, 8]
+  },
+  "objets": [
+    {"type": "bille", "nombre": 6, "zone": [4, 12, 56, 56], "proprietes": {"couleur": "verte"}},
+    {"type": "bille", "nombre": 10, "zone": [4, 12, 56, 56], "proprietes": {"couleur": "jaune"}}
+  ],
+  "cible": {"type": "bille", "filtre": {"couleur": "verte"}},
+  "commande": {"champ_mT": 10, "frequence_Hz": 2, "duree_max_s": 600},
+  "gestes": [
+    {"geste": "pour_chaque", "objets": "bille", "filtre": {"couleur": "verte"}, "faire": [
+      {"geste": "aller", "vers": "objet"},
+      {"geste": "saisir"},
+      {"geste": "aller", "vers": "depot_proche"},
+      {"geste": "lacher"}
+    ]}
+  ],
+  "sources": ["https://news.mit.edu/2025/will-vegetables-future-be-fortified-using-tiny-needles-0429"]
+}

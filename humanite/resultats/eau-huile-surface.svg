@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 444" font-family="sans-serif" font-size="13">
+<rect x="0" y="0" width="640" height="400" fill="#f4f8fb" stroke="#555"/>
+<rect x="0.0" y="340.0" width="640.0" height="60.0" fill="#c8e6c9" stroke="#2e7d32"/>
+<polyline points="40.0,40.0 40.0,0.0 40.0,370.0 40.0,0.0 120.0,0.0 120.0,370.0 120.0,0.0 200.0,0.0 200.0,370.0 200.0,0.0 280.0,0.0 280.0,370.0 280.0,0.0 360.0,0.0 360.0,370.0 360.0,0.0 440.0,0.0 440.0,370.0 440.0,0.0 520.0,0.0 520.0,370.0 520.0,0.0 600.0,0.0 600.0,370.0 600.0,0.0 40.0,0.0 40.0,370.0 40.0,0.0 120.0,0.0 120.0,370.0 120.0,0.0 200.0,0.0 200.0,370.0 200.0,0.0 280.0,0.0 280.0,370.0 280.0,0.0 360.0,0.0 360.0,370.0 360.0,0.0 440.0,0.0 440.0,370.0 440.0,0.0 520.0,0.0 520.0,370.0 520.0,0.0 600.0,0.0 600.0,370.0 600.0,0.0" fill="none" stroke="#1565c0" stroke-width="1.5" stroke-opacity="0.7"/>
+<circle cx="100.6" cy="62.7" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="120.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="478.3" cy="228.6" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="440.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="317.3" cy="174.1" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="280.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="411.0" cy="79.2" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="440.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="76.3" cy="292.1" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="40.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="521.5" cy="178.8" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="520.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="477.4" cy="299.4" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="440.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="287.2" cy="98.0" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="280.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="157.3" cy="35.3" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="120.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<circle cx="560.9" cy="291.4" r="8.0" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>
+<circle cx="600.0" cy="370.0" r="8.0" fill="#616161" stroke="#000"/>
+<rect x="36.0" y="36.0" width="8" height="8" fill="#000"/>
+<text x="4" y="417" font-weight="bold">Eau propre : rassembler des gouttes d'huile en surface</text>
+<text x="4" y="436">simulation : 118 s, 10/10 objets, 0 pause(s), 1356 mm parcourus</text>
+</svg>

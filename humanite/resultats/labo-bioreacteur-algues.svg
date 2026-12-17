@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 684" font-family="sans-serif" font-size="13">
+<rect x="0" y="0" width="640" height="640" fill="#f4f8fb" stroke="#555"/>
+<circle cx="153.6" cy="486.4" r="38.4" fill="#fff3e0" stroke="#ef6c00"/><text x="153.6" y="441.6" text-anchor="middle">Z1</text>
+<circle cx="486.4" cy="486.4" r="38.4" fill="#fff3e0" stroke="#ef6c00"/><text x="486.4" y="441.6" text-anchor="middle">Z2</text>
+<circle cx="486.4" cy="153.6" r="38.4" fill="#fff3e0" stroke="#ef6c00"/><text x="486.4" y="108.8" text-anchor="middle">Z3</text>
+<circle cx="153.6" cy="153.6" r="38.4" fill="#fff3e0" stroke="#ef6c00"/><text x="153.6" y="108.8" text-anchor="middle">Z4</text>
+<polyline points="320.0,320.0 153.6,486.4 486.4,486.4 486.4,153.6 153.6,153.6 153.6,486.4 486.4,486.4 486.4,153.6 153.6,153.6 153.6,486.4 486.4,486.4 486.4,153.6 153.6,153.6" fill="none" stroke="#1565c0" stroke-width="1.5" stroke-opacity="0.7"/>
+<rect x="316.0" y="316.0" width="8" height="8" fill="#000"/>
+<text x="4" y="657" font-weight="bold">Laboratoire : homogénéiser un micro-bioréacteur d'algues</text>
+<text x="4" y="676">simulation : 1457 s, 0/0 objets, 0 pause(s), 304 mm parcourus</text>
+</svg>
