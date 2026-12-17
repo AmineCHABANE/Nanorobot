@@ -72,9 +72,13 @@ const uint32_t DUREE_MAX_MS = 10UL * 60UL * 1000UL;  // 10 min
 const uint32_t PERIODE_US = 500;     // mise à jour du champ à 2 kHz
 const float    CAL_MIN_mT = 1.0f, CAL_MAX_mT = 50.0f;   // calibration plausible
 const unsigned LIGNE_MAX  = 64;      // caractères par commande
-// Budget thermique : charge = intégrale à fuite de (B/BMAX)², constante TAU_S.
-// À pleine puissance, coupure après TAU_S·ln(5) ≈ 8 min ; ON refusé tant que
-// la charge n'est pas redescendue sous CHARGE_REPRISE.
+// Budget thermique (par bobine, v0.9) : pour chaque bobine, intégrale à fuite du carré du
+// rapport cyclique (la chaleur dégagée est en R·I², I proportionnel au rapport cyclique),
+// constante TAU_S. Une bobine à 100 % en continu est coupée après TAU_S·ln(5) ≈ 8 min ;
+// ON refusé tant que la bobine la plus chaude n'est pas redescendue sous CHARGE_REPRISE.
+// Tient compte de la calibration (une bobine faible travaille plus près de 100 %) et du
+// mode : en champ tournant chaque bobine ne chauffe qu'à moitié, en HOLD une seule chauffe,
+// en GRAD la bobine qui porte commun + gradient chauffe le plus.
 const float    TAU_S = 300.0f, CHARGE_COUPURE = 240.0f, CHARGE_REPRISE = 120.0f;
 const uint32_t WDT_S = 3;            // chien de garde matériel
 
@@ -89,7 +93,10 @@ float  lacet = 0.0f, tangage = 0.0f;   // degrés
 int    sens = 1;
 double phase = 0.0;
 uint32_t dernierUs = 0, derniereCommandeMs = 0;
-float  charge_s = 0.0f;                // budget thermique consommé (s équivalentes à BMAX)
+float  charge_s = 0.0f;                // budget thermique de la bobine la plus chaude (s équivalentes à 100 %)
+const int NB_BOBINES = 5;              // X, Y, Z, puis 2e bobine de X et de Y (kit gradient)
+float  charge_axe[NB_BOBINES] = {0, 0, 0, 0, 0};
+float  dutyCarre[NB_BOBINES] = {0, 0, 0, 0, 0};   // carré du rapport cyclique de chaque bobine
 int    gradAxe = 0, gradSigne = 1;     // mode GRADIENT : axe (0 = X, 1 = Y) et sens de traction
 float  gradFrac = 0.0f;                // part de gradient (0 à 1 du rapport cyclique)
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
@@ -113,8 +120,9 @@ void calculerBase() {
   v[0] = n[1]*u[2] - n[2]*u[1]; v[1] = n[2]*u[0] - n[0]*u[2]; v[2] = n[0]*u[1] - n[1]*u[0];
 }
 
-void ecrireBobine(const Axe &a, int canal, float d) {   // d : rapport cyclique signé, -1 à 1
+void ecrireBobine(const Axe &a, int canal, int bobine, float d) {   // d : rapport cyclique signé, -1 à 1
   d = constrain(d, -1.0f, 1.0f);
+  dutyCarre[bobine] = d * d;
   uint32_t duty = (uint32_t)(fabsf(d) * ((1 << PWM_BITS) - 1));
   if (d >= 0) { PWM_WRITE(a.lpwm, canal + 1, 0); PWM_WRITE(a.rpwm, canal, duty); }
   else        { PWM_WRITE(a.rpwm, canal, 0); PWM_WRITE(a.lpwm, canal + 1, duty); }
@@ -122,25 +130,21 @@ void ecrireBobine(const Axe &a, int canal, float d) {   // d : rapport cyclique 
 
 void appliquerAxe(int i, float b_mT) {
   float d = b_mT / calib_mT[i];
-  ecrireBobine(AXES[i], 2*i, d);
+  ecrireBobine(AXES[i], 2*i, i, d);
 #if KIT_GRADIENT
-  if (i < 2) ecrireBobine(AXES2[i], 6 + 2*i, d);       // hors mode gradient : les deux bobines ensemble
+  if (i < 2) ecrireBobine(AXES2[i], 6 + 2*i, 3 + i, d);       // hors mode gradient : les deux bobines ensemble
 #endif
 }
 
 // Mode gradient : bobine 1 = commun + gradient, bobine 2 = commun - gradient.
-// Renvoie la part de rapport cyclique de la bobine la plus chargée (budget thermique).
-float appliquerGradient() {
+void appliquerGradient() {
 #if KIT_GRADIENT
   int i = gradAxe;
   float commun = fminf(amplitude_mT / calib_mT[i], 1.0f - gradFrac);
   float g = gradSigne * gradFrac;
   for (int k = 0; k < 3; k++) if (k != i) appliquerAxe(k, 0.0f);
-  ecrireBobine(AXES[i], 2*i, commun + g);
-  ecrireBobine(AXES2[i], 6 + 2*i, commun - g);
-  return commun + gradFrac;
-#else
-  return 0.0f;
+  ecrireBobine(AXES[i], 2*i, i, commun + g);
+  ecrireBobine(AXES2[i], 6 + 2*i, 3 + i, commun - g);
 #endif
 }
 
@@ -148,6 +152,7 @@ void couper(const char *raison) {
   mode = ARRET;
   etapeCourante = -1;
   for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); }
+  for (int i = 0; i < NB_BOBINES; i++) dutyCarre[i] = 0;
 #if KIT_GRADIENT
   for (int i = 0; i < 2; i++) { PWM_WRITE(AXES2[i].rpwm, 6 + 2*i, 0); PWM_WRITE(AXES2[i].lpwm, 7 + 2*i, 0); }
 #endif
@@ -346,10 +351,14 @@ void loop() {
   if (now - dernierUs < PERIODE_US) return;
   float dt = (now - dernierUs) * 1e-6f;
   dernierUs = now;
-  float p = mode == TOURNANT || mode == FIXE ? amplitude_mT / BMAX_mT : 0.0f;
-  if (mode == GRADIENT) p = appliquerGradient() * calib_mT[gradAxe] / BMAX_mT;   // bobine la plus chargée
-  charge_s += (p * p - charge_s / TAU_S) * dt;
-  if (charge_s < 0) charge_s = 0;
+  if (mode == GRADIENT) appliquerGradient();
+  charge_s = 0;
+  for (int i = 0; i < NB_BOBINES; i++) {
+    float q = mode == ARRET ? 0.0f : dutyCarre[i];
+    charge_axe[i] += (q - charge_axe[i] / TAU_S) * dt;
+    if (charge_axe[i] < 0) charge_axe[i] = 0;
+    if (charge_axe[i] > charge_s) charge_s = charge_axe[i];
+  }
   if (mode != ARRET && charge_s > CHARGE_COUPURE) couper("budget thermique");
   if (mode == ARRET || mode == GRADIENT) return;
 

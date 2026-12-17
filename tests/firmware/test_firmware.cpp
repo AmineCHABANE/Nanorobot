@@ -143,17 +143,28 @@ int main() {
   envoyer("F 10"); envoyer("ON");
   for (int i = 0; i < 20; i++) { sim::us += 40u * 1000000u; envoyer("STATUS"); }
   VERIFIE(tout_coupe(), "STATUS n'empêche pas la coupure au bout de 10 min");
-  // budget thermique : pleine puissance, commandes régulières, coupure avant 10 min
-  charge_s = 0; envoyer("B 12"); envoyer("ON");
+  // budget thermique par bobine (v0.9)
+  auto refroidir = [] { for (int i = 0; i < 3; i++) charge_axe[i] = 0; charge_s = 0; };
+  envoyer("CAL 12 12 12"); envoyer("DIR 0 0");
+  refroidir(); envoyer("B 12"); envoyer("HOLD");
   bool coupe = false; double t = 0;
-  while (t < 600 && !coupe) { avancer(1.0); t += 1.0; if ((int)t % 30 == 0) envoyer("F 10"); coupe = mode == ARRET; }
-  VERIFIE(coupe && t > 420 && t < 540, "budget thermique : coupure vers 8 min à pleine puissance");
+  while (t < 600 && !coupe) { avancer(1.0); t += 1.0; if ((int)t % 30 == 0) envoyer("B 12"); coupe = mode == ARRET; }
+  VERIFIE(coupe && t > 420 && t < 540, "HOLD à 100 % sur une bobine : coupure vers 8 min");
   sim::tx.clear(); envoyer("ON");
-  VERIFIE(mode == ARRET && sim::tx.find("chaudes") != std::string::npos, "ON refusé tant que les bobines sont chaudes");
+  VERIFIE(mode == ARRET && sim::tx.find("chaudes") != std::string::npos, "ON refusé tant que la bobine est chaude");
   avancer(400.0);
   envoyer("ON"); VERIFIE(mode == TOURNANT, "ON accepté après refroidissement");
   envoyer("OFF");
-  charge_s = 0; envoyer("B 5"); envoyer("ON");
+  refroidir(); envoyer("B 12"); envoyer("F 10"); envoyer("ON");
+  for (int i = 0; i < 18; i++) { avancer(30.0); envoyer("F 10"); }
+  VERIFIE(mode == TOURNANT, "champ tournant à pleine amplitude : chaque bobine ne chauffe qu'à moitié, pas de coupure en 9 min");
+  envoyer("OFF");
+  // défaut corrigé : l'ancien budget (B/BMAX)² ignorait une bobine faible poussée à 100 %
+  refroidir(); envoyer("CAL 12 6 12"); envoyer("B 6"); envoyer("HOLD");
+  coupe = false; t = 0;
+  while (t < 600 && !coupe) { avancer(1.0); t += 1.0; if ((int)t % 30 == 0) envoyer("B 6"); coupe = mode == ARRET; }
+  VERIFIE(coupe && t < 540, "bobine faible à 100 % (B = 6 mT seulement) : coupée elle aussi");
+  refroidir(); envoyer("CAL 13 13 13"); envoyer("B 5"); envoyer("ON");
   for (int i = 0; i < 9; i++) { avancer(60.0); envoyer("F 10"); }
   VERIFIE(mode == TOURNANT, "à 5 mT le budget thermique ne coupe pas");
   envoyer("OFF");

@@ -57,15 +57,18 @@ int main() {
   sim::entrees[PIN_ARRET] = LOW; avancer(0.002); sim::entrees[PIN_ARRET] = HIGH;
   VERIFIE(tout_coupe(), "l'arrêt d'urgence coupe le mode gradient");
 
-  // budget thermique : une bobine à 100 % avec une calibration égale à BMAX coupe vers 8 min
-  calib_mT[0] = 12.0f; charge_s = 0; envoyer("B 10"); envoyer("GRAD X+ 100");
+  // budget thermique par bobine : une bobine à 100 % coupe vers 8 min
+  for (auto &c : charge_axe) { c = 0; }
+  envoyer("B 10"); envoyer("GRAD X+ 100");
   bool coupe = false; double t = 0;
   while (t < 900 && !coupe) { avancer(1.0); t += 1.0; if ((int)t % 30 == 0) envoyer("F 10"); coupe = mode == ARRET; }
   VERIFIE(coupe && t > 420 && t < 540, "budget thermique actif en mode gradient");
-  // avec une calibration de 10 mT, la bobine la plus chargée reste à 10/12 : régime établi sous le seuil
-  avancer(400.0); calib_mT[0] = 10.0f; charge_s = 0; envoyer("GRAD X+ 100");
+  // à 80 % sur la bobine la plus chargée, régime établi 300 × 0,64 = 192 < 240 : pas de coupure
+  avancer(400.0);
+  for (auto &c : charge_axe) { c = 0; }
+  envoyer("B 0"); envoyer("GRAD X+ 80");
   for (int i = 0; i < 9; i++) { avancer(60.0); envoyer("F 10"); }
-  VERIFIE(mode == GRADIENT, "à 10 mT sur 12, pas de coupure thermique");
+  VERIFIE(mode == GRADIENT, "à 80 %, pas de coupure thermique");
 
   if (echecs) { std::cerr << echecs << " échec(s)\n"; return 1; }
   std::cout << "gradient : tous les tests passent\n";
