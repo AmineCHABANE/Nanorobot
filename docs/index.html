@@ -98,7 +98,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 <div class="facts">
 <div><b><a href="catalogue.html" style="color:inherit">324</a></b><span>robots dans le <a href="catalogue.html" style="color:inherit">catalogue ouvert</a></span></div>
 <div><b>10 mT</b><span>champ tournant 3 axes, de 1 à 30 Hz</span></div>
-<div><b>8 TP</b><span>avec corrigés et grilles d'évaluation</span></div>
+<div><b>12 TP</b><span>avec corrigés et grilles d'évaluation</span></div>
 </div>
 </div>
 <svg viewBox="0 0 660 400" role="img" aria-label="Pilote à bobines de Helmholtz faisant tourner un robot hélicoïdal">
@@ -230,8 +230,8 @@ const offres=[
  {n:"Pack TP n° 2",p:"29 €",s:"net",d:["TP 7 : piloter un essaim de 2 robots","TP 8 : projet nageur biodégradable","Corrigés chiffrés, grilles, lien avec les programmes"],u:"https://buy.stripe.com/7sYeVc7ek9aSgp5eaF6g805",b:"Acheter le pack TP n° 2"},
  {n:"Pack TP n° 3",p:"29 €",s:"net",d:["Au-delà du magnétisme : bulles, son, hydrogel","TP 9 à 12, corrigés chiffrés et grilles","Matériel à moins de 40 € par poste"],u:"https://buy.stripe.com/14AdR8aqw3Qy7SzfeJ6g809",b:"Acheter le pack TP n° 3"},
  {n:"Labo virtuel",p:"19 €",s:"net",d:["Simulateur de microrobots, hors ligne","4 missions notées, séquences de champ","Export CSV pour Python ou tableur"],u:"https://buy.stripe.com/4gMcN4dCIcn4dcT9Up6g808",b:"Acheter le labo"},
- {n:"Licence établissement",p:"149 €",s:"net",d:["Guide + 8 TP (packs 1 et 2) pour toute l'équipe","Reproduction dans tout l'établissement","Facture au nom de l'établissement"],u:"https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803",b:"Acheter la licence"},
- {n:"Abonnement enseignant",p:"79 €",s:"par an",d:["Guide, TP 1 à 6 et Pack TP n° 2 inclus","Nouvelles séquences de TP pendant un an","14 jours d'essai gratuit"],u:"https://buy.stripe.com/bJe9AS2Y4dr8a0HfeJ6g806",b:"Essayer 14 jours"}
+ {n:"Licence établissement",p:"149 €",s:"net",d:["Guide + 12 TP (packs 1 à 3) pour toute l'équipe","Reproduction dans tout l'établissement","Facture au nom de l'établissement"],u:"https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803",b:"Acheter la licence"},
+ {n:"Abonnement enseignant",p:"79 €",s:"par an",d:["Guide et TP 1 à 12 (packs 1 à 3) inclus","Nouvelles séquences de TP pendant un an","14 jours d'essai gratuit"],u:"https://buy.stripe.com/bJe9AS2Y4dr8a0HfeJ6g806",b:"Essayer 14 jours"}
 ];
 document.getElementById('offres').innerHTML=offres.map(o=>`<article class="card${o.star?' star':''}">${o.star?'<span class="tag">Le meilleur prix</span>':''}<h3>${o.n}</h3><div class="price">${o.p} <small>${o.s}</small></div><ul>${o.d.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="${o.u}">${o.b}</a></article>`).join('');
 }
