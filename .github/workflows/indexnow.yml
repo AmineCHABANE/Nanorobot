@@ -1,0 +1,38 @@
+name: indexnow
+
+# Signale toutes les pages du site (sitemap) aux moteurs IndexNow
+# (Bing, Yandex, Seznam, Naver ; utilisés aussi par DuckDuckGo, Ecosia, Qwant)
+# après chaque modification du dossier docs/ sur main.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attendre la publication GitHub Pages
+        run: sleep 120
+      - name: Envoyer le plan du site à IndexNow
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("docs/sitemap.xml", encoding="utf-8").read())
+          key = "0371b974439076d1a71ee6da7171fd04"
+          data = json.dumps({
+              "host": "aminechabane.github.io",
+              "key": key,
+              "keyLocation": f"https://aminechabane.github.io/Nanorobot/{key}.txt",
+              "urlList": urls,
+          }).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=data,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              print(r.status, len(urls), "pages signalées")
+          PY
