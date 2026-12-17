@@ -75,6 +75,19 @@ def test_contact_email_publie():
         assert "chabane.amine7@icloud.com" in _texte(DOCS / page), page
 
 
+def test_annuaire_europeen():
+    donnees = json.loads(_texte(DOCS / "annuaire-europe.json"))
+    assert len(donnees["entrees"]) >= 20
+    for x in donnees["entrees"]:
+        assert x["source"].startswith("https://"), x["nom"]
+        assert x["pays"]["fr"] and x["pays"]["en"] and x["quoi"]["fr"] and x["quoi"]["en"], x["nom"]
+    for page in ("annuaire-europeen-microrobotique.html", "en/european-microrobotics-directory.html"):
+        s = _texte(DOCS / page)
+        assert 'hreflang="fr"' in s and 'hreflang="en"' in s
+        for x in donnees["entrees"]:
+            assert x["source"].replace("&", "&amp;") in s or x["source"] in s, (page, x["nom"])
+
+
 def test_versions_anglaises_liees():
     """Chaque page anglaise pointe vers sa version française (hreflang) et réciproquement."""
     for p in sorted(DOCS.glob("en/*.html")):
@@ -82,3 +95,17 @@ def test_versions_anglaises_liees():
         assert 'hreflang="fr"' in s and 'hreflang="en"' in s, p.name
         fr = s.split('hreflang="fr" href="https://aminechabane.github.io/Nanorobot/', 1)[1].split('"', 1)[0] or "index.html"
         assert 'hreflang="en"' in _texte(DOCS / fr), fr
+
+
+def test_veille_europeenne():
+    donnees = json.loads(_texte(DOCS / "veille.json"))
+    for n in donnees["numeros"]:
+        assert n["breves"], n["id"]
+        for b in n["breves"]:
+            assert b["source"].startswith("https://") and b["fr"] and b["en"], b["source"]
+    for page in ("veille-microrobotique.html", "en/microrobotics-watch.html"):
+        s = _texte(DOCS / page)
+        assert 'hreflang="fr"' in s and 'hreflang="en"' in s
+        for n in donnees["numeros"]:
+            for b in n["breves"]:
+                assert b["source"] in s, (page, b["source"])
