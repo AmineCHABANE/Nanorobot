@@ -41,10 +41,15 @@ FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
 GESTES = {"aller", "saisir", "lacher", "balayer", "agiter", "mesurer", "attendre",
           "pour_chaque", "points_de_passage"}
 CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
-# Modèle thermique du firmware (controle/firmware/champ_tournant) : charge q avec
-# dq/dt = (B / 10 mT)² - q / 300 s ; coupure quand q dépasse 240, nouvel ON refusé tant que q > 120.
+# Modèle thermique du firmware (controle/firmware/champ_tournant), bobine par bobine : pour chaque
+# bobine, dq/dt = d² - q / 300 s, d = rapport cyclique (B sur cet axe / champ de calibration) ;
+# coupure quand la bobine la plus chaude dépasse 240, nouvel ON refusé tant qu'elle reste au-dessus de 120.
+# En champ tournant, chaque bobine du plan ne voit en moyenne que d²/2 ; en champ fixe (HOLD,
+# pour serrer ou lâcher), on suppose le pire : une seule bobine porte tout le champ.
+# On suit la bobine la plus sollicitée, celle qui porte aussi les champs fixes.
 TAU_THERMIQUE_S = 300.0
-CHAMP_REFERENCE_MT = 10.0
+CHAMP_REFERENCE_MT = 10.0                        # champ de calibration : rapport cyclique 1
+PART_TOURNANT = 0.5                              # moyenne de cos² sur un tour
 SEUIL_COUPURE = 240.0
 SEUIL_REPRISE = 120.0
 TOLERANCE_ARRIVEE_MM = 0.5
@@ -122,10 +127,10 @@ def verifier(mission, outils=None):
         besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
         if besoin_outil and nom not in outil["gestes"]:
             raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
-    q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2
+    q_eq = TAU_THERMIQUE_S * PART_TOURNANT * (champ / CHAMP_REFERENCE_MT) ** 2
     if q_eq > SEUIL_COUPURE:
         t = TAU_THERMIQUE_S * math.log(q_eq / (q_eq - SEUIL_COUPURE))
-        avert.append(f"à {champ:g} mT le firmware coupe le champ après {t / 60:.0f} min en continu (pause simulée)")
+        avert.append(f"à {champ:g} mT en champ tournant, le firmware coupe le champ après {t / 60:.0f} min en continu (pause simulée)")
     return avert
 
 
@@ -196,7 +201,8 @@ class Simulateur:
         self.r.trajectoire.append((self.x, self.y))
         self.hasard = random.Random(mission.get("graine", 1) if graine is None else graine)
         champ = float(mission["commande"]["champ_mT"])
-        self.q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2   # charge en régime établi
+        self.q_eq_fixe = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2     # charge en régime établi
+        self.q_eq = self.q_eq_fixe * PART_TOURNANT                               # en champ tournant
         self.q = 0.0
         self.charge: list[Objet] = []
         self.courant: Objet | None = None
@@ -232,18 +238,20 @@ class Simulateur:
         return x0 <= x <= x1 and y0 <= y <= y1
 
     # -- temps et chaleur
-    def _actif(self, dt):
+    def _actif(self, dt, fixe=False):
         """Temps passé avec le champ allumé, avec la même équation de charge que le firmware.
 
+        fixe=True : champ fixe (HOLD), une bobine porte tout ; sinon champ tournant.
         Si la charge atteint le seuil de coupure, le firmware coupe le champ : on attend
         qu'elle redescende au seuil de reprise (300 x ln 2 ≈ 208 s depuis 240), puis on repart."""
+        q_eq = self.q_eq_fixe if fixe else self.q_eq
         while dt > 1e-12:
-            if self.q_eq > SEUIL_COUPURE:
-                t_coupure = TAU_THERMIQUE_S * math.log((self.q_eq - self.q) / (self.q_eq - SEUIL_COUPURE))
+            if q_eq > SEUIL_COUPURE and self.q < SEUIL_COUPURE:
+                t_coupure = TAU_THERMIQUE_S * math.log((q_eq - self.q) / (q_eq - SEUIL_COUPURE))
             else:
-                t_coupure = math.inf          # sous 8,9 mT la charge plafonne sous le seuil
+                t_coupure = math.inf          # la charge plafonne sous le seuil
             pas = min(dt, t_coupure)
-            self.q = self.q_eq + (self.q - self.q_eq) * math.exp(-pas / TAU_THERMIQUE_S)
+            self.q = q_eq + (self.q - q_eq) * math.exp(-pas / TAU_THERMIQUE_S)
             self.r.duree_s += pas
             self.r.duree_active_s += pas
             dt -= pas
@@ -347,7 +355,8 @@ class Simulateur:
             raise MissionInvalide("outil déjà plein")
         essais = int(g.get("essais_max", 3))
         for _ in range(essais):
-            self._actif(self.outil["duree_prise_s"] + DUREE_BASCULE_S)
+            self._actif(self.outil["duree_prise_s"])           # alignement en roulant
+            self._actif(DUREE_BASCULE_S, fixe=True)             # serrer : champ fixe
             if self.hasard.random() < self.outil["taux_prise"]:
                 self.courant.etat = "porte"
                 self.charge.append(self.courant)
@@ -358,7 +367,7 @@ class Simulateur:
         self.r.journal.append(f"{self.courant.nom} manqué après {essais} essais")
 
     def _g_lacher(self, g):
-        self._actif(DUREE_BASCULE_S)
+        self._actif(DUREE_BASCULE_S, fixe=True)
         for o in self.charge:
             o.x, o.y = self.x, self.y
             o.etat = "depose" if self._bien_place(o) else "libre"

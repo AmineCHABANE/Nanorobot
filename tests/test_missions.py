@@ -1,5 +1,6 @@
 """Missions NU-1 : garde-fous, simulation et sorties (scripts/missions.py)."""
 import copy
+import math
 import json
 import os
 
@@ -111,20 +112,27 @@ def _parcours_long(champ, repetitions):
     return m
 
 
-def test_coupure_thermique_comme_le_firmware_a_10_mT():
-    # Firmware : 1re coupure après 300 ln 5 ≈ 483 s, puis 208 s d'attente (300 ln 2).
-    m = _parcours_long(10, 1)
-    m["gestes"] = [{"geste": "attendre", "duree_s": 0}]
-    sim = M.Simulateur(m)
-    sim._actif(482.0)
+def test_coupure_thermique_en_champ_fixe_a_10_mT():
+    # Firmware, une bobine à rapport cyclique 1 : coupure après 300 ln 5 ≈ 483 s, reprise après 300 ln 2.
+    sim = M.Simulateur(_parcours_long(10, 1))
+    sim._actif(482.0, fixe=True)
     assert sim.r.pauses == 0
-    sim._actif(1.0)
+    sim._actif(1.0, fixe=True)
     assert sim.r.pauses == 1
-    assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * __import__("math").log(2))
+    assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * math.log(2))
 
 
-def test_pas_de_coupure_sous_8_9_mT():
-    r = M.simuler(_parcours_long(8.8, 90))
+def test_champ_tournant_partage_la_chaleur_entre_deux_bobines():
+    # Chaque bobine ne voit que d²/2 : à 20 mT, q_eq = 600, coupure après 300 ln(600/360) ≈ 153 s.
+    sim = M.Simulateur(_parcours_long(20, 1))
+    sim._actif(152.0)
+    assert sim.r.pauses == 0
+    sim._actif(2.0)
+    assert sim.r.pauses == 1
+
+
+def test_pas_de_coupure_en_champ_tournant_sous_12_6_mT():
+    r = M.simuler(_parcours_long(12.5, 90))
     assert r.duree_active_s > 1000 and r.pauses == 0
 
 
