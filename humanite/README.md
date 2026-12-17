@@ -38,12 +38,24 @@ Une mission est un fichier JSON dans [`missions/`](missions/) : le besoin, le co
 ```
 python scripts/missions.py                                  # simule toutes les missions
 python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
-python -m pytest -q tests/test_missions.py                  # 36 tests, ~1 s
+python -m pytest -q tests/test_missions.py                  # 46 tests, ~2 s
 ```
 
 Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware (charge q, dq/dt = (B/10 mT)² − q/300 s, coupure à 240, reprise sous 120) : à 10 mT en continu le champ se coupe après environ 8 min puis repart après environ 3 min 30 ; sous 8,9 mT il ne se coupe jamais.
 
-Ce que montre la simulation : la pince et le godet restent au-dessus de 78 % de réussite même avec un outil deux fois moins fiable ; l'écumoire tombe à 61 %, c'est l'outil à valider en premier sur le banc.
+Ce que montre la simulation (9 missions, les 6 outils utilisés) :
+
+- La pince et le godet restent au-dessus de 78 % de réussite même avec un outil deux fois moins fiable ; l'écumoire tombe à 61 % : c'est l'outil à valider en premier sur le banc.
+- Sur le même échantillon de 12 fragments, la **pince** (un par un) finit en 1,8 min contre 4,5 min pour la **pelle** (balayage en 3 passes), avec une réussite proche (99 % contre 98 %, 81 % contre 76 % en scénario pessimiste) : saisir vaut mieux que balayer quand les objets sont épars.
+- Le micro-bioréacteur d'algues agite 12 min sur 24 sans coupure thermique grâce aux repos de 6 min ; sans ces repos, le firmware coupe le champ. Les missions longues doivent prévoir des `attendre`.
+
+## Défi NU-1 (concours entre classes)
+
+Une épreuve est une mission dont le bac, les objets, la cible et la durée maximale sont imposés ; chaque équipe rend sa propre version (outil, corps, champ, gestes libres). Le simulateur vérifie la conformité, joue chaque copie 50 fois et la note sur 1000 : 600 points pour la réussite moyenne, 200 pour la robustesse (outil deux fois moins fiable), 200 pour la rapidité.
+
+```
+python scripts/missions.py --epreuve humanite/missions/eau-fragments-fond.json copies/*.json
+```
 
 ## Ce qui manque pour passer au réel
 

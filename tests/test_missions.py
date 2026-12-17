@@ -181,3 +181,40 @@ def test_cli_accepte_des_outils_recales(tmp_path, capsys):
     f.write_text(json.dumps(outils), encoding="utf-8")
     assert M.main(["--json", "--outils", str(f), os.path.join(M.DOSSIER_MISSIONS, "eau-fragments-fond.json")]) == 0
     assert json.loads(capsys.readouterr().out)["objets_deposes"] == 0
+
+
+def test_cartographie_ph_mesure_les_six_points_dans_l_ordre():
+    r = M.simuler(charger("agri-hydroponie-ph"))
+    assert [x["lieu"] for x in r.mesures] == ["A1", "A2", "A3", "B3", "B2", "B1"]
+
+
+def test_repos_evite_la_coupure_thermique_du_bioreacteur():
+    m = charger("labo-bioreacteur-algues")
+    assert M.simuler(m).pauses == 0
+    m["gestes"] = [g for g in m["gestes"] if g["geste"] != "attendre"]
+    assert M.simuler(m).pauses >= 1
+
+
+def test_defi_classe_les_copies_et_refuse_les_tricheurs(tmp_path):
+    epreuve = charger("eau-fragments-fond")
+    bonne = copy.deepcopy(epreuve)
+    lente = copy.deepcopy(epreuve)
+    lente["gestes"][0]["ordre"] = "fichier"
+    lente["gestes"][0]["faire"][2]["vers"] = "depot"
+    tricheur = copy.deepcopy(epreuve)
+    tricheur["objets"][0]["nombre"] = 2
+    fichiers = []
+    for nom, m in [("bonne", bonne), ("lente", lente), ("tricheur", tricheur)]:
+        f = tmp_path / f"{nom}.json"
+        f.write_text(json.dumps(m), encoding="utf-8")
+        fichiers.append(str(f))
+    c = M.classement(fichiers, epreuve, n=10)
+    assert [l["copie"] for l in c] == ["bonne.json", "lente.json", "tricheur.json"]
+    assert c[2]["points"] == 0 and "objets" in c[2]["refus"]
+    assert 0 < c[1]["points"] < c[0]["points"] <= 1000
+
+
+def test_points_bornes():
+    parfait = {"taux_moyen": 1, "taux_pessimiste": 1, "duree_mediane_s": 0}
+    assert M.points(parfait, 600) == 1000
+    assert M.points({"taux_moyen": 0, "taux_pessimiste": 0, "duree_mediane_s": 900}, 600) == 0

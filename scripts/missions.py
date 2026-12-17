@@ -20,6 +20,7 @@ Utilisation :
     python scripts/missions.py humanite/missions/eau-fragments-fond.json
     python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
     python scripts/missions.py --outils mes-outils.json     # outils recalés sur vos mesures
+    python scripts/missions.py --epreuve epreuve.json copies/*.json   # classement d'un défi NU-1
 """
 from __future__ import annotations
 
@@ -428,6 +429,47 @@ def simuler_repete(mission, n=50, **kw):
     }
 
 
+# --------------------------------------------------------------------------- défi
+
+CHAMPS_IMPOSES = ("arene", "objets", "cible", "graine")
+
+
+def conforme_a_l_epreuve(mission, epreuve):
+    """Une copie rendue pour un défi doit garder le bac, les objets et la cible de l'épreuve."""
+    for cle in CHAMPS_IMPOSES:
+        if mission.get(cle) != epreuve.get(cle):
+            raise MissionInvalide(f"le champ {cle!r} diffère de l'épreuve : seuls l'outil, le corps, la commande et les gestes sont libres")
+    duree_max = epreuve["commande"].get("duree_max_s")
+    if duree_max and mission["commande"].get("duree_max_s") != duree_max:
+        raise MissionInvalide("la durée maximale est fixée par l'épreuve")
+
+
+def points(stats, duree_max_s):
+    """Note sur 1000 : 600 pour la réussite moyenne, 200 pour la robustesse (outil 2 fois
+    moins fiable), 200 pour la rapidité (durée médiane rapportée à la durée maximale)."""
+    rapidite = max(0.0, 1.0 - stats["duree_mediane_s"] / duree_max_s) if duree_max_s else 0.0
+    return round(600 * stats["taux_moyen"] + 200 * stats["taux_pessimiste"] + 200 * rapidite)
+
+
+def classement(fichiers, epreuve, outils=None, n=50):
+    """Classe les copies d'un défi ; une copie refusée a 0 point et la raison du refus."""
+    outils = outils or outils_par_id()
+    lignes = []
+    for f in fichiers:
+        m = charger_json(f)
+        try:
+            conforme_a_l_epreuve(m, epreuve)
+            stats = simuler_repete(m, n=n, outils=outils)
+            stats["taux_pessimiste"] = simuler_repete(m, n=n, outils=outils, facteur_prise=0.5)["taux_moyen"]
+            lignes.append({"copie": os.path.basename(f), "points": points(stats, epreuve["commande"].get("duree_max_s")),
+                           "reussite": stats["taux_moyen"], "pessimiste": stats["taux_pessimiste"],
+                           "duree_mediane_s": stats["duree_mediane_s"], "refus": ""})
+        except MissionInvalide as e:
+            lignes.append({"copie": os.path.basename(f), "points": 0, "reussite": 0.0, "pessimiste": 0.0,
+                           "duree_mediane_s": 0.0, "refus": str(e)})
+    return sorted(lignes, key=lambda l: -l["points"])
+
+
 # --------------------------------------------------------------------------- sorties
 
 COULEURS = {"verte": "#2e7d32", "rouge": "#c62828", "bleue": "#1565c0", "jaune": "#f9a825"}
@@ -497,9 +539,17 @@ def main(argv=None):
     p.add_argument("--rapport", help="fichier Markdown de synthèse")
     p.add_argument("--json", action="store_true", help="afficher les résultats en JSON")
     p.add_argument("--outils", default=FICHIER_OUTILS, help="fichier d'outils (copie recalée sur vos mesures)")
+    p.add_argument("--epreuve", help="défi NU-1 : classe les missions données comme copies de cette épreuve")
     a = p.parse_args(argv)
     fichiers = a.missions or lister_missions()
     outils = outils_par_id(a.outils)
+    if a.epreuve:
+        for rang, l in enumerate(classement(fichiers, charger_json(a.epreuve), outils), 1):
+            detail = f"refusée : {l['refus']}" if l["refus"] else (
+                f"réussite {l['reussite'] * 100:.0f} %, pessimiste {l['pessimiste'] * 100:.0f} %, "
+                f"{l['duree_mediane_s']:.0f} s")
+            print(f"{rang:>2}. {l['copie']:<32} {l['points']:>4} pts  {detail}")
+        return 0
     lignes, code = [], 0
     for f in fichiers:
         m = charger_json(f)
