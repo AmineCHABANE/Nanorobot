@@ -30,6 +30,28 @@ R_EN et L_EN des trois modules : GPIO 33, avec une résistance de rappel de 10 k
 
 Le GPIO 12 n'est plus utilisé (v0.6) : c'est une broche de démarrage de l'ESP32, tirée au niveau haut par le module elle peut empêcher la carte de démarrer.
 
+### Kit gradient (facultatif, mode `GRAD`)
+
+Pour tirer un robot en ligne droite (patineur GER, robots NU-1), les deux bobines des paires X et Y
+sont commandées séparément : courants opposés = gradient, partie commune = champ d'orientation.
+
+| Qté | Pièce | Rôle | Prix unitaire estimé |
+| --- | --- | --- | --- |
+| 2 | Module pont en H BTS7960 (IBT-2) supplémentaire | 2e bobine de X et de Y | 8 € |
+
+Câblage : défaire la mise en série des deux bobines de X et de Y ; la 1re bobine reste sur son module,
+la 2e va sur le nouveau. Bien respecter le même sens de bobinage que dans la paire de Helmholtz.
+
+| Bobine | RPWM | LPWM |
+| --- | --- | --- |
+| X, 2e bobine | GPIO 16 | GPIO 17 |
+| Y, 2e bobine | GPIO 23 | GPIO 13 |
+
+R_EN/L_EN des nouveaux modules sur la même ligne EN (GPIO 33, arrêt d'urgence en série). Compiler le
+firmware avec `KIT_GRADIENT` à 1 (en tête de `champ_tournant_main.cpp`). Gradient attendu : 0,40 T/m
+à 1,5 A sur la paire X (`python3 scripts/gradient.py`) ; un millirobot MIL-M traverse 30 mm de glycérine
+en environ 2 s à 50 %. Sans le kit, `GRAD` est refusé.
+
 ### Arrêt d'urgence (double coupure)
 
 Utiliser un bouton coup-de-poing à deux contacts :

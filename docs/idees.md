@@ -44,7 +44,7 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Essaim en boucle fermée | fait (v0.8) | `scripts/essaim_boucle.py` : erreur divisée par plus de 3 quand le modèle se trompe de 20 % |
 | Évitement d'obstacles | fait (v0.8) | `pilote_auto.py --eviter` : chemin A* autour des obstacles vus à la caméra |
 | Outil tout-en-un Windows | fait (v0.8) | `Nanorobot.exe`, construit et vérifié par la CI |
-| Mode gradient (`GRAD x+ 50%`) | prochaine | Tirer un robot en ligne droite : un pont en H par bobine, environ 0,3 T/m estimés (MicroRoboScope, arXiv 2510.10392) |
+| Mode gradient (`GRAD X+ 50`) | fait | Tirer un robot en ligne droite : kit de 2 BTS7960 (16 €), paire anti-Helmholtz, 0,40 T/m à 1,5 A calculés (`scripts/gradient.py`), firmware `KIT_GRADIENT`. Reste : bouton dans l'interface web, étapes GRAD dans les séquences |
 | Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
 | Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
 | Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
