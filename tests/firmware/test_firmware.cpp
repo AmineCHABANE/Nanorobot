@@ -157,6 +157,10 @@ int main() {
   for (int i = 0; i < 9; i++) { avancer(60.0); envoyer("F 10"); }
   VERIFIE(mode == TOURNANT, "à 5 mT le budget thermique ne coupe pas");
   envoyer("OFF");
+#if !KIT_GRADIENT
+  sim::tx.clear(); envoyer("GRAD X+ 50");
+  VERIFIE(mode == ARRET && sim::tx.find("kit gradient absent") != std::string::npos, "GRAD refusé sans le kit");
+#endif
 
   if (echecs) { std::cerr << echecs << " échec(s)\n"; return 1; }
   std::cout << "firmware : tous les tests passent\n";

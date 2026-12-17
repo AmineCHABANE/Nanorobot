@@ -12,3 +12,13 @@ def test_firmware_sur_pc():
                        cwd=RACINE, check=True, capture_output=True, text=True)
         r = subprocess.run([exe], capture_output=True, text=True, timeout=120)
         assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.skipif(not shutil.which("g++"), reason="g++ absent")
+def test_mode_gradient_sur_pc():
+    with tempfile.TemporaryDirectory() as d:
+        exe = os.path.join(d, "test_gradient")
+        subprocess.run(["g++", "-std=c++17", "-Wall", "-DKIT_GRADIENT=1", "-I", "tests/firmware",
+                        "tests/firmware/test_gradient.cpp", "-o", exe], cwd=RACINE, check=True, capture_output=True, text=True)
+        r = subprocess.run([exe], capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr
