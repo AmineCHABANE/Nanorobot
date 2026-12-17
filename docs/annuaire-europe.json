@@ -13,7 +13,12 @@
     "fr": "Microrobots magnétiques pour la médecine peu invasive, dont la chirurgie de l'œil",
     "en": "Magnetic microrobots for minimally invasive medicine, including eye surgery"
    },
-   "source": "https://en.wikipedia.org/wiki/Institute_of_Robotics_and_Intelligent_Systems"
+   "source": "https://en.wikipedia.org/wiki/Institute_of_Robotics_and_Intelligent_Systems",
+   "technos": [
+    "actionnement-magnetique",
+    "bobines-helmholtz-maxwell",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "labo",
@@ -27,7 +32,11 @@
     "fr": "Microrobots souples et biohybrides",
     "en": "Soft and biohybrid microrobots"
    },
-   "source": "https://www.epfl.ch/labs/microbs"
+   "source": "https://www.epfl.ch/labs/microbs",
+   "technos": [
+    "biohybride",
+    "hydrogels-stimulables"
+   ]
   },
   {
    "type": "labo",
@@ -42,7 +51,12 @@
     "en": "Magnetic microrobots, swarms, magnetised microalgae"
    },
    "source": "https://is.mpg.de/pi/news",
-   "nom_en": "Physical Intelligence Department"
+   "nom_en": "Physical Intelligence Department",
+   "technos": [
+    "actionnement-magnetique",
+    "commande-essaims",
+    "biohybride"
+   ]
   },
   {
    "type": "labo",
@@ -57,7 +71,12 @@
     "en": "Propelled micro- and nanohelices, molecular systems"
    },
    "source": "https://www.imseam.uni-heidelberg.de/en/fischer",
-   "lieu_en": "Heidelberg University"
+   "lieu_en": "Heidelberg University",
+   "technos": [
+    "actionnement-magnetique",
+    "depot-couches-magnetiques",
+    "simulation-bas-reynolds"
+   ]
   },
   {
    "type": "labo",
@@ -72,7 +91,11 @@
     "en": "Smart microrobots that communicate and collaborate in water"
    },
    "source": "https://www.tu-chemnitz.de/tu/pressestelle/aktuell/13085/en",
-   "nom_en": "Microrobotics (Oliver G. Schmidt)"
+   "nom_en": "Microrobotics (Oliver G. Schmidt)",
+   "technos": [
+    "microfabrication-salle-blanche",
+    "commande-essaims"
+   ]
   },
   {
    "type": "labo",
@@ -87,7 +110,11 @@
     "en": "Self-propelled nanomotors and nanorobots for biomedicine"
    },
    "source": "https://www.icrea.cat/community/icreas/17705/samuel-sanchez-ordonez",
-   "lieu_en": "IBEC, Barcelona"
+   "lieu_en": "IBEC, Barcelona",
+   "technos": [
+    "propulsion-chimique",
+    "revetements-biocompatibles"
+   ]
   },
   {
    "type": "labo",
@@ -103,7 +130,11 @@
    },
    "source": "https://www.nanogune.eu/en/research/nanobiosystems/news/mariana-medina-sanchez-sinergy-microrobotics-nanobiosensors-ai-transforming-assisted-reproduction",
    "nom_en": "Microrobotics and nanobiosensors (Mariana Medina-Sánchez)",
-   "lieu_en": "CIC nanoGUNE, San Sebastián"
+   "lieu_en": "CIC nanoGUNE, San Sebastián",
+   "technos": [
+    "biohybride",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "labo",
@@ -118,7 +149,11 @@
     "en": "Medical microrobots and surgical robotics"
    },
    "source": "https://www.santannapisa.it/en/institute/biorobotics/medical-microrobotics-lab",
-   "lieu_en": "Scuola Superiore Sant'Anna, BioRobotics Institute, Pisa"
+   "lieu_en": "Scuola Superiore Sant'Anna, BioRobotics Institute, Pisa",
+   "technos": [
+    "actionnement-magnetique",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "labo",
@@ -132,7 +167,11 @@
     "fr": "Nanomatériaux et nanorobots en interface avec le vivant",
     "en": "Nanomaterials and nanorobots interfacing with living systems"
    },
-   "source": "https://www.iit.it/en-US/web/guest/staff/-/people/gianni-ciofani"
+   "source": "https://www.iit.it/en-US/web/guest/staff/-/people/gianni-ciofani",
+   "technos": [
+    "revetements-biocompatibles",
+    "actionnement-magnetique"
+   ]
   },
   {
    "type": "labo",
@@ -147,7 +186,12 @@
     "en": "Collaborative magnetic microrobots, surgical robotics"
    },
    "source": "https://www.utwente.nl/en/et/be/research/sr/",
-   "lieu_en": "University of Twente, Enschede"
+   "lieu_en": "University of Twente, Enschede",
+   "technos": [
+    "actionnement-magnetique",
+    "commande-boucle-fermee",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "labo",
@@ -163,7 +207,11 @@
    },
    "source": "https://teams.femto-st.fr/micro-and-nano-robotics",
    "nom_en": "Micro- and nanorobotics, AS2M department",
-   "lieu_en": "FEMTO-ST Institute, Besançon"
+   "lieu_en": "FEMTO-ST Institute, Besançon",
+   "technos": [
+    "microfabrication-salle-blanche",
+    "commande-boucle-fermee"
+   ]
   },
   {
    "type": "labo",
@@ -179,7 +227,12 @@
    },
    "source": "https://www.isir.upmc.fr/projects/mobile-microrobotics/?lang=en",
    "nom_en": "Mobile microrobotics",
-   "lieu_en": "ISIR, Sorbonne University, Paris"
+   "lieu_en": "ISIR, Sorbonne University, Paris",
+   "technos": [
+    "actionnement-optique",
+    "actionnement-magnetique",
+    "suivi-video"
+   ]
   },
   {
    "type": "labo",
@@ -194,7 +247,11 @@
     "en": "Micro- and nanorobots for biomedicine and the environment"
    },
    "source": "https://nanorobots.vsb.cz/en/people/about-martin/",
-   "lieu_en": "VŠB – Technical University of Ostrava"
+   "lieu_en": "VŠB – Technical University of Ostrava",
+   "technos": [
+    "propulsion-chimique",
+    "actionnement-optique"
+   ]
   },
   {
    "type": "labo",
@@ -209,7 +266,12 @@
     "en": "Small magnetic robots for endoscopy and cancer care"
    },
    "source": "https://www.leeds.ac.uk/news/article/5354/tiny-surgical-robots-could-transform-detection-and-treatment-of-cancers",
-   "lieu_en": "University of Leeds"
+   "lieu_en": "University of Leeds",
+   "technos": [
+    "actionnement-magnetique",
+    "gradient-magnetique",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "projet",
@@ -225,7 +287,10 @@
    },
    "source": "https://cordis.europa.eu/project/id/101162939",
    "nom_en": "I-BOT: Implantable microroBOT",
-   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)"
+   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)",
+   "technos": [
+    "actionnement-magnetique"
+   ]
   },
   {
    "type": "projet",
@@ -241,7 +306,10 @@
    },
    "source": "https://cordis.europa.eu/project/id/101213190",
    "nom_en": "SOFTINVADERS: ultra-soft microrobots for tumour penetration",
-   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)"
+   "lieu_en": "Scuola Superiore Sant'Anna (coordinator)",
+   "technos": [
+    "hydrogels-stimulables"
+   ]
   },
   {
    "type": "projet",
@@ -257,7 +325,11 @@
    },
    "source": "https://cordis.europa.eu/project/id/101277686",
    "nom_en": "MAGMAbots: magnetic hyperthermia with microrobots",
-   "lieu_en": "Istituto Italiano di Tecnologia (coordinator)"
+   "lieu_en": "Istituto Italiano di Tecnologia (coordinator)",
+   "technos": [
+    "actionnement-magnetique",
+    "materiaux-magnetiques-doux"
+   ]
   },
   {
    "type": "projet",
@@ -273,7 +345,11 @@
    },
    "source": "https://cordis.europa.eu/project/id/101217497",
    "nom_en": "SmartMicroBiopsy: microrobotic brain biopsy",
-   "lieu_en": "Robeauté (coordinator)"
+   "lieu_en": "Robeauté (coordinator)",
+   "technos": [
+    "actionnement-magnetique",
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "projet",
@@ -289,7 +365,11 @@
    },
    "source": "https://cordis.europa.eu/project/id/803894",
    "nom_en": "Biohybrid microrobots from magnetic swimmers and S-layers",
-   "lieu_en": "University of Exeter (coordinator)"
+   "lieu_en": "University of Exeter (coordinator)",
+   "technos": [
+    "biohybride",
+    "actionnement-magnetique"
+   ]
   },
   {
    "type": "entreprise",
@@ -303,7 +383,10 @@
     "fr": "Microrobot neurochirurgical de la taille d'un grain de riz",
     "en": "Rice-grain-sized neurosurgical microrobot"
    },
-   "source": "https://tech.eu/2026/01/02/robeaut-is-turning-microrobotics-into-a-surgical-platform-for-the-brain/"
+   "source": "https://tech.eu/2026/01/02/robeaut-is-turning-microrobotics-into-a-surgical-platform-for-the-brain/",
+   "technos": [
+    "imagerie-medicale"
+   ]
   },
   {
    "type": "entreprise",
@@ -317,7 +400,11 @@
     "fr": "Générateurs de champ magnétique pour la microrobotique et la biologie",
     "en": "Magnetic field generators for microrobotics and biology"
    },
-   "source": "https://magneticsmag.com/magnebotix-in-zurich-enables-new-frontiers-in-micro-robotics-and-biotech/"
+   "source": "https://magneticsmag.com/magnebotix-in-zurich-enables-new-frontiers-in-micro-robotics-and-biotech/",
+   "technos": [
+    "bobines-helmholtz-maxwell",
+    "actionnement-magnetique"
+   ]
   },
   {
    "type": "evenement",
@@ -332,7 +419,8 @@
     "en": "Manipulation, automation and robotics at small scales, yearly"
    },
    "source": "https://ieeenano.org/conferences/marss/",
-   "lieu_en": "International conference, changing venue"
+   "lieu_en": "International conference, changing venue",
+   "technos": []
   },
   {
    "type": "formation",
@@ -347,7 +435,174 @@
     "en": "ETH Zurich introductory microrobotics course"
    },
    "source": "https://classcentral.com/course/engineering-eth-zurich-microrobotics-349976",
-   "lieu_en": "Online course"
+   "lieu_en": "Online course",
+   "technos": []
+  },
+  {
+   "type": "labo",
+   "nom": "Microrobots multimatériaux",
+   "lieu": "DTU Nanolab, Lyngby",
+   "pays": {
+    "fr": "Danemark",
+    "en": "Denmark"
+   },
+   "quoi": {
+    "fr": "Microrobots imprimés en 3D à deux photons, squelette rigide et polymère sensible pour mesurer le pH",
+    "en": "Two-photon 3D-printed microrobots with a rigid frame and a responsive polymer for local pH sensing"
+   },
+   "source": "https://www.nanolab.dtu.dk/education/phd-school/phds-at-nanolab/completed-phds/daniel-maher",
+   "technos": [
+    "lithographie-deux-photons",
+    "hydrogels-stimulables"
+   ],
+   "lieu_en": "DTU Nanolab, Lyngby"
+  },
+  {
+   "type": "labo",
+   "nom": "Interdisciplinary Nanoscience Center (iNANO)",
+   "lieu": "Université d'Aarhus",
+   "pays": {
+    "fr": "Danemark",
+    "en": "Denmark"
+   },
+   "quoi": {
+    "fr": "Co-auteurs de la feuille de route mondiale des micro- et nanorobots publiée dans ACS Nano",
+    "en": "Co-authors of the worldwide micro- and nanorobot roadmap published in ACS Nano"
+   },
+   "source": "https://hci.au.dk/news-events/news/nyhed/artikel/technology-roadmap-of-micronanorobots",
+   "technos": [
+    "revetements-biocompatibles"
+   ],
+   "lieu_en": "Aarhus University"
+  },
+  {
+   "type": "labo",
+   "nom": "Physique de la matière molle (Martin Kaltenbrunner)",
+   "lieu": "Université Johannes Kepler, Linz",
+   "pays": {
+    "fr": "Autriche",
+    "en": "Austria"
+   },
+   "quoi": {
+    "fr": "Robotique souple, muscles artificiels compostables",
+    "en": "Soft robotics, compostable artificial muscles"
+   },
+   "source": "https://www.jku.at/institut-fuer-experimentalphysik/abteilung-physik-weicher-materie/news-highlights/detail/news/jku-forscherinnen-bauten-kompostierbare-roboter-muskeln/",
+   "technos": [
+    "materiaux-biodegradables",
+    "hydrogels-stimulables"
+   ],
+   "nom_en": "Soft Matter Physics (Martin Kaltenbrunner)",
+   "lieu_en": "Johannes Kepler University Linz"
+  },
+  {
+   "type": "projet",
+   "nom": "REACT : accès endovasculaire robotisé",
+   "lieu": "Nanoflex Robotics (coordinateur)",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "EIC Accelerator, 2026-2028, 2,50 M€ de l'UE",
+    "en": "EIC Accelerator, 2026-2028, EUR 2.50 M EU contribution"
+   },
+   "source": "https://cordis.europa.eu/project/id/101330984",
+   "technos": [
+    "actionnement-magnetique",
+    "imagerie-medicale"
+   ],
+   "nom_en": "REACT: Robotic Endovascular Access for Critical Treatment",
+   "lieu_en": "Nanoflex Robotics (coordinator)"
+  },
+  {
+   "type": "entreprise",
+   "nom": "Nanoflex Robotics",
+   "lieu": "Zurich",
+   "pays": {
+    "fr": "Suisse",
+    "en": "Switzerland"
+   },
+   "quoi": {
+    "fr": "Navigation magnétique de cathéters pour traiter l'AVC à distance",
+    "en": "Magnetic catheter navigation for remote stroke treatment"
+   },
+   "source": "https://healthcare-in-europe.com/en/news/magnetic-catheter-improve-stroke-treatment.html",
+   "technos": [
+    "actionnement-magnetique",
+    "imagerie-medicale"
+   ]
+  },
+  {
+   "type": "entreprise",
+   "nom": "Nanoscribe",
+   "lieu": "Eggenstein-Leopoldshafen, près de Karlsruhe",
+   "pays": {
+    "fr": "Allemagne",
+    "en": "Germany"
+   },
+   "quoi": {
+    "fr": "Imprimantes 3D à deux photons, très utilisées pour fabriquer des microrobots",
+    "en": "Two-photon 3D printers, widely used to make microrobots"
+   },
+   "source": "https://www.nanoscribe.com/en/company-profile",
+   "technos": [
+    "lithographie-deux-photons"
+   ],
+   "lieu_en": "Eggenstein-Leopoldshafen, near Karlsruhe"
+  },
+  {
+   "type": "entreprise",
+   "nom": "UpNano",
+   "lieu": "Vienne",
+   "pays": {
+    "fr": "Autriche",
+    "en": "Austria"
+   },
+   "quoi": {
+    "fr": "Impression 3D à deux photons de micropièces, machines et service",
+    "en": "Two-photon 3D printing of microparts, machines and service"
+   },
+   "source": "https://innovation-radar.ec.europa.eu/innovator/897509864",
+   "technos": [
+    "lithographie-deux-photons"
+   ],
+   "lieu_en": "Vienna"
+  },
+  {
+   "type": "evenement",
+   "nom": "Hamlyn Symposium on Medical Robotics",
+   "lieu": "Londres, chaque année en juin",
+   "pays": {
+    "fr": "Royaume-Uni",
+    "en": "United Kingdom"
+   },
+   "quoi": {
+    "fr": "Robotique médicale, dont microrobots et cathéters magnétiques",
+    "en": "Medical robotics, including microrobots and magnetic catheters"
+   },
+   "source": "https://www.rgs.org/events/upcoming-events/hamlyn-symposium-medical-robotics-2026/",
+   "technos": [
+    "imagerie-medicale",
+    "actionnement-magnetique"
+   ],
+   "lieu_en": "London, every June"
+  },
+  {
+   "type": "reseau",
+   "nom": "euRobotics",
+   "lieu": "Bruxelles",
+   "pays": {
+    "fr": "Belgique",
+    "en": "Belgium"
+   },
+   "quoi": {
+    "fr": "Association de la communauté européenne de la robotique, partenaire de la Commission",
+    "en": "Association of the European robotics community, partner of the European Commission"
+   },
+   "source": "https://eu-robotics.net/presentation/",
+   "technos": [],
+   "lieu_en": "Brussels"
   }
  ]
 }

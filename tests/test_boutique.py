@@ -95,3 +95,17 @@ def test_versions_anglaises_liees():
         assert 'hreflang="fr"' in s and 'hreflang="en"' in s, p.name
         fr = s.split('hreflang="fr" href="https://aminechabane.github.io/Nanorobot/', 1)[1].split('"', 1)[0] or "index.html"
         assert 'hreflang="en"' in _texte(DOCS / fr), fr
+
+
+def test_veille_europeenne():
+    donnees = json.loads(_texte(DOCS / "veille.json"))
+    for n in donnees["numeros"]:
+        assert n["breves"], n["id"]
+        for b in n["breves"]:
+            assert b["source"].startswith("https://") and b["fr"] and b["en"], b["source"]
+    for page in ("veille-microrobotique.html", "en/microrobotics-watch.html"):
+        s = _texte(DOCS / page)
+        assert 'hreflang="fr"' in s and 'hreflang="en"' in s
+        for n in donnees["numeros"]:
+            for b in n["breves"]:
+                assert b["source"] in s, (page, b["source"])

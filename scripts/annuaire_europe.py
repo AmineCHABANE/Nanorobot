@@ -18,8 +18,8 @@ TXT = {
         "desc": "Les laboratoires, projets financés par l'UE, entreprises, conférences et cours de micro- et nanorobotique en Europe, chacun avec sa source. Mis à jour régulièrement.",
         "h1": "Annuaire européen de la micro- et nanorobotique",
         "intro": "Qui fait quoi en Europe : laboratoires, projets financés par l'Union européenne, entreprises, conférences et cours. Chaque fiche renvoie à une source publique, vérifiée à la date indiquée. Nanorobot n'a aucun lien avec les acteurs cités.",
-        "cats": {"labo": "Laboratoires", "projet": "Projets financés par l'UE", "entreprise": "Entreprises", "evenement": "Conférences", "formation": "Cours en ligne"},
-        "cols": ["Nom", "Pays", "Ce qu'on y fait", "Source"],
+        "cats": {"labo": "Laboratoires", "projet": "Projets financés par l'UE", "entreprise": "Entreprises", "evenement": "Conférences", "reseau": "Réseaux", "formation": "Cours en ligne"},
+        "cols": ["Nom", "Pays", "Ce qu'on y fait", "Technologies", "Source"],
         "src": "source",
         "maj": "Vérifié le", "fiches": "fiches",
         "corriger": f"Une fiche à corriger ou à ajouter ? Écrivez à <a href=\"mailto:{CONTACT}\">{CONTACT}</a> avec un lien vers une source publique.",
@@ -35,8 +35,8 @@ TXT = {
         "desc": "Labs, EU-funded projects, companies, conferences and courses in micro- and nanorobotics across Europe, each with its source. Updated regularly.",
         "h1": "European micro- and nanorobotics directory",
         "intro": "Who does what in Europe: labs, EU-funded projects, companies, conferences and courses. Every entry links to a public source, checked on the date shown. Nanorobot has no ties with the organisations listed.",
-        "cats": {"labo": "Labs", "projet": "EU-funded projects", "entreprise": "Companies", "evenement": "Conferences", "formation": "Online courses"},
-        "cols": ["Name", "Country", "Focus", "Source"],
+        "cats": {"labo": "Labs", "projet": "EU-funded projects", "entreprise": "Companies", "evenement": "Conferences", "reseau": "Networks", "formation": "Online courses"},
+        "cols": ["Name", "Country", "Focus", "Technologies", "Source"],
         "src": "source",
         "maj": "Checked on", "fiches": "entries",
         "corriger": f"An entry to fix or add? Write to <a href=\"mailto:{CONTACT}\">{CONTACT}</a> with a link to a public source.",
@@ -47,6 +47,15 @@ TXT = {
         "accueil": "Nanorobot",
     },
 }
+
+
+def technos(x, pre):
+    """Étiquettes de technologies, liées à l'atlas (docs/technologies.html ou docs/en/technologies.html) dès qu'il existe."""
+    atlas = DOCS / ("en" if pre else "") / "technologies.html"
+    noms = [(tid, html.escape(tid.replace("-", " "))) for tid in x.get("technos", [])]
+    if atlas.exists():
+        return ", ".join(f'<a href="technologies.html#{tid}">{nom}</a>' for tid, nom in noms)
+    return ", ".join(nom for _, nom in noms)
 
 
 def page(lang, donnees):
@@ -63,7 +72,7 @@ def page(lang, donnees):
             continue
         rangs = "".join(
             f"<tr><td><b>{e(x.get('nom_' + lang, x['nom']))}</b><br><span class=\"soft\">{e(x.get('lieu_' + lang, x['lieu']))}</span></td><td>{e(x['pays'][lang])}</td>"
-            f"<td>{e(x['quoi'][lang])}</td><td><a href=\"{e(x['source'])}\" rel=\"noopener\">{t['src']}</a></td></tr>"
+            f"<td>{e(x['quoi'][lang])}</td><td class=\"soft\">{technos(x, pre)}</td><td><a href=\"{e(x['source'])}\" rel=\"noopener\">{t['src']}</a></td></tr>"
             for x in sorted(lignes, key=lambda x: (x["pays"][lang], x["nom"]))
         )
         sections.append(
