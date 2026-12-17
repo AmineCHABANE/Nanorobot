@@ -48,7 +48,13 @@ CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
 # pour serrer ou lâcher), on suppose le pire : une seule bobine porte tout le champ.
 # On suit la bobine la plus sollicitée, celle qui porte aussi les champs fixes.
 TAU_THERMIQUE_S = 300.0
-CHAMP_REFERENCE_MT = 10.0                        # champ de calibration : rapport cyclique 1
+CHAMP_REFERENCE_MT = 10.0                        # calibration du banc de référence : B à rapport cyclique 1
+                                                 # (firmware : 13 mT par défaut, ou valeur de CAL/CALAUTO ;
+                                                 #  à donner dans commande.calibration_mT)
+
+
+def calibration_mT(mission):
+    return float(mission["commande"].get("calibration_mT", CHAMP_REFERENCE_MT))
 PART_TOURNANT = 0.5                              # moyenne de cos² sur un tour
 SEUIL_COUPURE = 240.0
 SEUIL_REPRISE = 120.0
@@ -142,10 +148,13 @@ def verifier(mission, outils=None):
         besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
         if besoin_outil and nom not in outil["gestes"]:
             raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
-    q_eq = TAU_THERMIQUE_S * PART_TOURNANT * (champ / CHAMP_REFERENCE_MT) ** 2
-    if q_eq > SEUIL_COUPURE:
-        t = TAU_THERMIQUE_S * math.log(q_eq / (q_eq - SEUIL_COUPURE))
-        avert.append(f"à {champ:g} mT en champ tournant, le firmware coupe le champ après {t / 60:.0f} min en continu (pause simulée)")
+    calib = calibration_mT(mission)
+    if not (CHAMP_MIN_MT <= calib <= CHAMP_MAX_MT):
+        raise MissionInvalide(f"calibration {calib} mT hors de 1 à 50 mT (limites de CAL)")
+    if champ > calib:
+        raise MissionInvalide(f"champ {champ} mT au-dessus de la calibration du banc ({calib} mT) : rapport cyclique > 1")
+    # En champ tournant la charge plafonne à 300 × d²/2 ≤ 150 < 240 : seuls le champ fixe
+    # (serrer, lâcher) et le gradient peuvent provoquer une coupure thermique.
     return avert
 
 
@@ -216,7 +225,8 @@ class Simulateur:
         self.r.trajectoire.append((self.x, self.y))
         self.hasard = random.Random(mission.get("graine", 1) if graine is None else graine)
         champ = float(mission["commande"]["champ_mT"])
-        self.q_eq_fixe = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2     # charge en régime établi
+        self.calib = calibration_mT(mission)
+        self.q_eq_fixe = TAU_THERMIQUE_S * (champ / self.calib) ** 2     # charge en régime établi
         self.q_eq = self.q_eq_fixe * PART_TOURNANT                               # en champ tournant
         self.q = 0.0
         self.charge: list[Objet] = []
@@ -376,7 +386,9 @@ class Simulateur:
                 raise MissionInvalide(f"'tirer' hors de la zone utile du gradient (±{ZONE_GRAD_MM:g} mm autour du centre)")
         pct = float(g.get("gradient", 0.5))
         champ = float(self.m["commande"]["champ_mT"])
-        d2 = min(1.0, champ / CHAMP_REFERENCE_MT + pct) ** 2   # partie commune + gradient sur la 1re bobine
+        # Firmware : commun = min(B/calib, 1 - part), d1 = commun + part ; au-delà de 1,
+        # c'est le champ d'orientation qui est réduit, le gradient reste entier.
+        d2 = min(1.0, champ / self.calib + pct) ** 2
         for axe, cible in (("x", (x, self.y)), ("y", (x, y))):
             d = math.hypot(cible[0] - self.x, cible[1] - self.y)
             if d <= TOLERANCE_ARRIVEE_MM:

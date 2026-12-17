@@ -2,7 +2,7 @@
   "id": "labo-bioreacteur-algues",
   "titre": "Laboratoire : homogénéiser un micro-bioréacteur d'algues",
   "besoin": "Recherche moins chère pour les petites équipes",
-  "contexte": "Une culture de micro-algues (spiruline, chlorelle) se dépose et forme des zones mortes. La palette d'agitation visite 4 zones et les mélange 60 s chacune, toutes les 10 minutes, sans agitateur ni moteur dans le bac. Le milieu dense demande 15 mT : mission longue qui montre le rôle du budget thermique des bobines (à 15 mT en champ tournant, coupure après environ 6 min en continu).",
+  "contexte": "Une culture de micro-algues (spiruline, chlorelle) se dépose et forme des zones mortes. La palette d'agitation visite 4 zones et les mélange 60 s chacune, toutes les 10 minutes, sans agitateur ni moteur dans le bac. Mission longue en champ tournant : chaque bobine ne voit que la moitié de l'échauffement, le firmware ne coupe donc jamais le champ.",
   "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
   "outil": "agitateur",
   "arene": {
@@ -10,7 +10,7 @@
     "depart": [25, 25],
     "puits": {"Z1": [12, 12], "Z2": [38, 12], "Z3": [38, 38], "Z4": [12, 38]}
   },
-  "commande": {"champ_mT": 15, "frequence_Hz": 3, "duree_max_s": 3600},
+  "commande": {"champ_mT": 10, "frequence_Hz": 3, "duree_max_s": 3600},
   "gestes": [
     {"geste": "aller", "vers": "puits:Z1"}, {"geste": "agiter", "duree_s": 60, "f_hz": 3},
     {"geste": "aller", "vers": "puits:Z2"}, {"geste": "agiter", "duree_s": 60, "f_hz": 3},

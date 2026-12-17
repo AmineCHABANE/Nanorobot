@@ -122,24 +122,26 @@ def test_coupure_thermique_en_champ_fixe_a_10_mT():
     assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * math.log(2))
 
 
-def test_champ_tournant_partage_la_chaleur_entre_deux_bobines():
-    # Chaque bobine ne voit que d²/2 : à 20 mT, q_eq = 600, coupure après 300 ln(600/360) ≈ 153 s.
-    sim = M.Simulateur(_parcours_long(20, 1))
-    sim._actif(152.0)
-    assert sim.r.pauses == 0
-    sim._actif(2.0)
-    assert sim.r.pauses == 1
-
-
-def test_pas_de_coupure_en_champ_tournant_sous_12_6_mT():
-    r = M.simuler(_parcours_long(12.5, 90))
+def test_champ_tournant_ne_coupe_jamais():
+    # Chaque bobine voit au plus d²/2 : charge plafonnée à 150, sous le seuil de 240.
+    m = _parcours_long(20, 90)
+    m["commande"]["calibration_mT"] = 20
+    r = M.simuler(m)
     assert r.duree_active_s > 1000 and r.pauses == 0
+    assert r.duree_s == pytest.approx(r.duree_active_s)
 
 
-def test_pauses_quand_le_champ_est_fort():
-    r = M.simuler(_parcours_long(30, 20))
-    assert r.pauses >= 2
-    assert r.duree_s > r.duree_active_s
+def test_champ_au_dessus_de_la_calibration_refuse():
+    with pytest.raises(M.MissionInvalide, match="calibration"):
+        M.verifier(_parcours_long(20, 1))
+
+
+def test_gradient_prolonge_provoque_des_coupures():
+    m = _mission_gradient(vers=(35, 30))
+    m["commande"]["duree_max_s"] = 100_000
+    m["gestes"] = [{"geste": "tirer", "vers": [30 + 10 * (i % 2), 30], "gradient": 1.0} for i in range(10_000)]
+    r = M.simuler(m)
+    assert r.pauses >= 2 and r.duree_s > r.duree_active_s
 
 
 def test_repos_fait_redescendre_la_charge():
@@ -196,11 +198,9 @@ def test_cartographie_ph_mesure_les_six_points_dans_l_ordre():
     assert [x["lieu"] for x in r.mesures] == ["A1", "A2", "A3", "B3", "B2", "B1"]
 
 
-def test_repos_evite_la_coupure_thermique_du_bioreacteur():
-    m = charger("labo-bioreacteur-algues")
-    assert M.simuler(m).pauses == 0
-    m["gestes"] = [g for g in m["gestes"] if g["geste"] != "attendre"]
-    assert M.simuler(m).pauses >= 1
+def test_bioreacteur_sans_coupure():
+    r = M.simuler(charger("labo-bioreacteur-algues"))
+    assert r.pauses == 0 and r.duree_active_s > 600
 
 
 def test_defi_classe_les_copies_et_refuse_les_tricheurs(tmp_path):
