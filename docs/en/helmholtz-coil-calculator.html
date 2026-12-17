@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helmholtz coil calculator and ESP32 3-axis rotating field | Nanorobot</title>
+<meta name="description" content="Compute the field at the centre of a Helmholtz coil pair from turns, radius and current, plus wire length, resistance and power. ESP32 + BTS7960 wiring for a 3-axis rotating field.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/en/helmholtz-coil-calculator.html">
+<link rel="alternate" hreflang="en" href="https://aminechabane.github.io/Nanorobot/en/helmholtz-coil-calculator.html">
+<link rel="alternate" hreflang="fr" href="https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html">
+<link rel="alternate" hreflang="x-default" href="https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Helmholtz coil calculator and ESP32 3-axis rotating field | Nanorobot">
+<meta property="og:description" content="Compute the field at the centre of a Helmholtz coil pair from turns, radius and current, plus wire length, resistance and power. ESP32 + BTS7960 wiring for a 3-axis rotating field.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/en/helmholtz-coil-calculator.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/en/"}, {"@type": "ListItem", "position": 2, "name": "Helmholtz coil calculator", "item": "https://aminechabane.github.io/Nanorobot/en/helmholtz-coil-calculator.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Helmholtz coil calculator", "applicationCategory": "EducationalApplication", "operatingSystem": "Web browser", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#offers">Guides</a><a href="free-lab.html">Free lab</a><a href="catalogue.html">Catalogue</a><a href="../bobines-helmholtz-esp32.html" hreflang="fr" lang="fr">Français</a></span></nav>
+<div class="in"><h1>Helmholtz coil calculator</h1><p>Enter turns, radius and current: get the central field, wire length and dissipated power. Then wire three pairs to an ESP32 to make a rotating field.</p></div>
+</header>
+<main>
+<div class="box">
+<label for="n">Turns per coil (N)</label><input id="n" type="number" value="222" min="1">
+<label for="r">Mean radius (mm)</label><input id="r" type="number" value="30" min="1" step="0.5">
+<label for="i">Current (A)</label><input id="i" type="number" value="1.5" min="0" step="0.1">
+<label for="d">Enamelled wire diameter (mm)</label><input id="d" type="number" value="0.8" min="0.1" step="0.05">
+<p>Central field: <output id="b">-</output></p><p class="soft" id="det"></p></div>
+<script>
+const $=id=>document.getElementById(id);
+function calc(){const N=+$('n').value,R=+$('r').value/1000,I=+$('i').value,d=+$('d').value/1000;
+if(!(N>0&&R>0&&d>0)){$('b').textContent='-';return}
+const B=Math.pow(0.8,1.5)*4e-7*Math.PI*N*I/R,L=2*N*2*Math.PI*R,Rw=1.72e-8*L/(Math.PI*d*d/4);
+$('b').textContent=(B*1000).toFixed(2)+' mT';
+$('det').textContent=(B*1000/(I||1)).toFixed(2)+' mT/A. Wire for the pair: '+L.toFixed(1)+' m, resistance '+Rw.toFixed(2)+' Ω, voltage '+(Rw*I).toFixed(1)+' V, power '+(Rw*I*I).toFixed(1)+' W (copper at 20 °C). Space the two coils '+(R*1000).toFixed(0)+' mm apart.';}
+['n','r','i','d'].forEach(k=>$(k).addEventListener('input',calc));calc();
+</script>
+<h2>The formula</h2><p class="formula">B = (4/5)^(3/2) × μ0 × N × I / R</p>
+<p>μ<sub>0</sub> = 4π × 10<sup>-7</sup> T·m/A, N turns per coil, I the current, R the mean radius. The coils are coaxial and spaced by one radius, which makes the central field uniform.</p>
+<h2>Three pairs for a rotating field</h2><p>Nest three orthogonal pairs with radii of 30, 38 and 46 mm and size each for the same field. Driving B<sub>X</sub> = B·cos(2πft) and B<sub>Y</sub> = B·sin(2πft) gives a field of constant magnitude that rotates, turning and so propelling a magnetised helical robot.</p>
+<h2>ESP32 and BTS7960 wiring</h2>
+<table><tr><th>Axis</th><th>RPWM</th><th>LPWM</th></tr><tr><td>X</td><td>GPIO 25</td><td>GPIO 26</td></tr><tr><td>Y</td><td>GPIO 27</td><td>GPIO 14</td></tr><tr><td>Z</td><td>GPIO 12</td><td>GPIO 13</td></tr></table>
+<p>R_EN and L_EN of all three modules on GPIO 33, emergency stop on GPIO 32 to ground, common ground, 12 V 10 A supply. Open firmware and full bill of materials on <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a>.</p><div class="cta"><h3>The step-by-step build guide</h3>
+<p>Useful physics, coil sizing, winding, ESP32 and H-bridge wiring, firmware, printing the robots, calibration and troubleshooting. 14 chapters, PDF.</p>
+<div class="row"><a class="btn" href="https://buy.stripe.com/3cI7sKaqw2Mu4Gn0jP6g800">Buy the guide, €24</a><a class="btn ghost" href="https://buy.stripe.com/3cIbJ0buA5YGa0H8Ql6g802">Guide + 6 labs, €59</a></div><p class="soft" style="font-size:14px">The paid guides are currently written in French. Formulas, tables, code and diagrams are easy to follow whatever your language.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · digital content · open hardware CERN-OHL-S and MIT software · Seller based in France, VAT not applicable (art. 293 B CGI) · <a href="mailto:chabane.amine7@icloud.com">chabane.amine7@icloud.com</a></span><span><a href="./">Home</a><a href="../cgv.html" hreflang="fr">Terms of sale (French)</a></span></div></footer>
+</body>
+</html>

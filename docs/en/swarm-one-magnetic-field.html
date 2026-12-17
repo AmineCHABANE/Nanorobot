@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steer a swarm of microrobots with a single magnetic field (frequency addressing) | Nanorobot</title>
+<meta name="description" content="How to send two microrobots to two different targets with one magnetic field: step-out frequency, a 2 × 2 linear system and an online solver for the durations.">
+<link rel="canonical" href="https://aminechabane.github.io/Nanorobot/en/swarm-one-magnetic-field.html">
+<link rel="alternate" hreflang="en" href="https://aminechabane.github.io/Nanorobot/en/swarm-one-magnetic-field.html">
+<link rel="alternate" hreflang="fr" href="https://aminechabane.github.io/Nanorobot/essaim-microrobots-un-seul-champ.html">
+<link rel="alternate" hreflang="x-default" href="https://aminechabane.github.io/Nanorobot/essaim-microrobots-un-seul-champ.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:site_name" content="Nanorobot">
+<meta property="og:title" content="Steer a swarm of microrobots with a single magnetic field (frequency addressing) | Nanorobot">
+<meta property="og:description" content="How to send two microrobots to two different targets with one magnetic field: step-out frequency, a 2 × 2 linear system and an online solver for the durations.">
+<meta property="og:url" content="https://aminechabane.github.io/Nanorobot/en/swarm-one-magnetic-field.html">
+<meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Nanorobot", "item": "https://aminechabane.github.io/Nanorobot/en/"}, {"@type": "ListItem", "position": 2, "name": "Two robots, one field: steering a swarm", "item": "https://aminechabane.github.io/Nanorobot/en/swarm-one-magnetic-field.html"}]}</script>
+</head>
+<body>
+<header>
+<nav><b><a href="./" style="text-decoration:none">Nanorobot</a></b><span><a href="./#offers">Guides</a><a href="free-lab.html">Free lab</a><a href="catalogue.html">Catalogue</a><a href="../essaim-microrobots-un-seul-champ.html" hreflang="fr" lang="fr">Français</a></span></nav>
+<div class="in"><h1>Two robots, one field: steering a swarm</h1><p>Every robot in the tank feels the same magnetic field. You can still send each one to its own target, using two frequencies and a system of two equations.</p></div>
+</header>
+<main>
+<h2>The idea: step-out</h2><p>A helical robot follows the rotating field until its step-out frequency; above it, the robot slips and barely moves. Robots with different sizes and magnets step out at different frequencies. Pick f<sub>1</sub> where both swim and f<sub>2</sub> where only the large one swims well, then dose the time spent at each.</p>
+<p class="formula">v11·t1 + v12·t2 = d1<br>v21·t1 + v22·t2 = d2</p>
+<div class="box"><p><b>Solver</b> (speeds in mm/s, distances in mm)</p>
+<label>Small robot: v11 and v12</label><input id="a" type="number" value="2" step="any"> <input id="b" type="number" value="1" step="any">
+<label>Large robot: v21 and v22</label><input id="c" type="number" value="3" step="any"> <input id="d" type="number" value="6" step="any">
+<label>Targets: d1 (small) and d2 (large)</label><input id="e" type="number" value="12" step="any"> <input id="f" type="number" value="30" step="any">
+<p>Durations: <output id="o">-</output></p><p class="soft" id="m"></p></div>
+<script>
+const v=id=>+document.getElementById(id).value;
+function s(){const D=v('a')*v('d')-v('b')*v('c'),o=document.getElementById('o'),m=document.getElementById('m');
+if(Math.abs(D)<1e-9){o.textContent='impossible';m.textContent='Both robots react the same way to both frequencies: choose more different frequencies.';return}
+const t1=(v('e')*v('d')-v('b')*v('f'))/D,t2=(v('a')*v('f')-v('e')*v('c'))/D;
+o.textContent='t1 = '+t1.toFixed(1)+' s ; t2 = '+t2.toFixed(1)+' s';
+m.textContent=(t1<0||t2<0)?'A negative duration means: same frequency, reversed rotation (backwards).':'Run f1 for t1, then f2 for t2.';}
+['a','b','c','d','e','f'].forEach(k=>document.getElementById(k).addEventListener('input',s));s();
+</script>
+<p>The open firmware runs such a plan by itself with its sequence commands, and the essaim.py script on <a href="https://github.com/AmineCHABANE/Nanorobot">GitHub</a> computes it for 2, 3 or 4 robots.</p>
+<div class="cta"><h3>The full lab, with worked answers</h3><p>Lab pack no. 2: steer a swarm of 2 robots, and the biodegradable swimmer project. Student sheets, numerical answers and marking grids.</p><div class="row"><a class="btn" href="https://buy.stripe.com/7sYeVc7ek9aSgp5eaF6g805">Lab pack no. 2, €29</a></div><p class="soft" style="font-size:14px">The paid guides are currently written in French. Formulas, tables, code and diagrams are easy to follow whatever your language.</p></div>
+</main>
+<footer><div class="in"><span>Nanorobot · digital content · open hardware CERN-OHL-S and MIT software · Seller based in France, VAT not applicable (art. 293 B CGI) · <a href="mailto:chabane.amine7@icloud.com">chabane.amine7@icloud.com</a></span><span><a href="./">Home</a><a href="../cgv.html" hreflang="fr">Terms of sale (French)</a></span></div></footer>
+</body>
+</html>
