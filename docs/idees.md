@@ -17,7 +17,8 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Pince à deux billes aimantées (PIN) | fait (v0.6) | Saisir et relâcher sans pousser | Billes NdFeB libres : champ selon leur axe = serre, perpendiculaire = ouvre ; résine flexible obligatoire (en résine rigide l'ouverture tombe sous 0,05 mm) |
 | Cube modulaire à bille (CUB) | fait (v0.6) | Structures qui s'assemblent seules, kit éducatif | Cube creux + bille NdFeB libre ; deux cubes se tiennent avec 7 à 14 fois leur poids |
 | Nageur à queue souple | prochaine | Plus rapide dans les liquides épais | Tête rigide + queue en hydrogel (Purdue 2023) |
-| Robot à interrupteur thermique | prochaine | Désactivation définitive programmée | Hydrogel qui se dissout au-dessus d'une température |
+| Robot à interrupteur thermique (INT) | fait (modèle) | S'active ou se désactive avec la température, de façon réversible ; adressage thermique d'un essaim ; arrêt sûr en milieu trop chaud | Bâtonnet doux à point de Curie bas (ferrite thermique 35/45/60 °C, Ni-Cu, gadolinium) à la place de l'aimant du MIL-M : `scripts/interrupteur.py`. Reste : pièce STL et mesures |
+| Désactivation définitive programmée | recherche | Robot qui disparaît après usage | Hydrogel qui se dissout au-dessus d'une température (voir aussi TP 11, alginate + citrate) |
 | Trajectoires programmées (SEQ) | fait | Enchaîner directions, fréquences et durées | `SEQ ADD/RUN`, arrêt d'urgence prioritaire |
 | Tapis de cils inclinés (CIL, Lab Chip 2025) | écartée (v0.6) | Pomper un liquide sans pièce mobile câblée | Calcul fait : un cil de 240 × 24 µm nickelé (150 nm) ne fléchit que d'environ 0,03° à 10 mT, même en IP-PDMS. Il faut des cils en composite chargé de poudre NdFeB : hors de nos procédés pour l'instant |
 | Patineur d'interface (GER) | prochaine | Ramasser microplastiques ou gouttes d'huile à la surface | Pattes hydrophobes, tiré par un gradient : demande le mode gradient ci-dessous (PMC9837820) |

@@ -1,0 +1,636 @@
+{
+ "verifie_le": "2026-12-17",
+ "depot": "https://github.com/AmineCHABANE/Nanorobot/blob/main/",
+ "entrees": [
+  {
+   "id": "lithographie-deux-photons",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Lithographie à deux photons",
+    "en": "Two-photon lithography"
+   },
+   "principe": {
+    "fr": "Un laser femtoseconde polymérise une résine seulement au point focal : on « écrit » l'objet en 3D, voxel par voxel.",
+    "en": "A femtosecond laser cures resin only at its focal point, writing the object in 3D voxel by voxel."
+   },
+   "echelle": "0,2 à 500 µm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Formes 3D libres, détail sub-micrométrique, idéale pour les hélices.",
+    "en": "Free-form 3D, sub-micron detail, ideal for helices."
+   },
+   "moins": {
+    "fr": "Machine coûteuse (plateforme ou service), lente pour de grands lots.",
+    "en": "Expensive tool (shared facility or service), slow for large batches."
+   },
+   "sources": [
+    "https://doi.org/10.1002/adma.201103818"
+   ],
+   "depot": "docs/fabrication.md"
+  },
+  {
+   "id": "impression-resine-msla",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Impression résine de bureau (MSLA)",
+    "en": "Desktop resin printing (MSLA)"
+   },
+   "principe": {
+    "fr": "Un écran LCD masque une lumière UV et durcit une couche de résine entière à la fois.",
+    "en": "An LCD masks UV light and cures a whole resin layer at once."
+   },
+   "echelle": "0,05 à 200 mm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Quelques centaines d'euros, à la maison ou en classe ; millirobots avec aimant NdFeB.",
+    "en": "A few hundred euros, at home or in class; millirobots with an NdFeB magnet."
+   },
+   "moins": {
+    "fr": "Détail limité à environ 50 µm : millirobots, pas microrobots.",
+    "en": "Detail limited to about 50 µm: millirobots, not microrobots."
+   },
+   "sources": [
+    "https://arxiv.org/abs/2509.07959"
+   ],
+   "depot": "scripts/formes.py"
+  },
+  {
+   "id": "impression-4d",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Impression 4D de matériaux magnétiques souples",
+    "en": "4D printing of soft magnetic materials"
+   },
+   "principe": {
+    "fr": "On imprime un élastomère chargé de particules NdFeB en orientant leur aimantation pendant l'impression : la pièce se plie sous champ.",
+    "en": "An elastomer loaded with NdFeB particles is printed while its magnetisation is oriented, so the part folds under a field."
+   },
+   "echelle": "1 à 100 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Robots souples aux mouvements programmés dans la matière.",
+    "en": "Soft robots whose motion is programmed into the material."
+   },
+   "moins": {
+    "fr": "Imprimante dédiée (extrusion sous champ), surtout à l'échelle millimétrique.",
+    "en": "Dedicated printer (extrusion under a field), mostly at mm scale."
+   },
+   "sources": [
+    "https://doi.org/10.1038/s41586-018-0185-0"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "depot-couches-magnetiques",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Dépôt de couches magnétiques",
+    "en": "Magnetic thin-film deposition"
+   },
+   "principe": {
+    "fr": "Évaporation ou pulvérisation de nickel ou de fer (environ 150 nm), puis titane pour isoler le nickel.",
+    "en": "Evaporation or sputtering of nickel or iron (about 150 nm), then titanium to seal the nickel."
+   },
+   "echelle": "film de 20 à 500 nm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Rend magnétique une structure imprimée en polymère.",
+    "en": "Makes a printed polymer structure magnetic."
+   },
+   "moins": {
+    "fr": "Faible moment magnétique, recouvrement directionnel inégal.",
+    "en": "Small magnetic moment, uneven directional coverage."
+   },
+   "sources": [
+    "https://doi.org/10.1002/adma.201103818",
+    "https://doi.org/10.1063/1.3079655"
+   ],
+   "depot": "scripts/simulation.py"
+  },
+  {
+   "id": "origami-adn",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Origami ADN",
+    "en": "DNA origami"
+   },
+   "principe": {
+    "fr": "Un long brin d'ADN replié par des centaines de courts brins « agrafes » en une forme choisie.",
+    "en": "A long DNA strand folded by hundreds of short 'staple' strands into a chosen shape."
+   },
+   "echelle": "10 à 100 nm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Précision nanométrique, verrous moléculaires.",
+    "en": "Nanometre precision, molecular locks."
+   },
+   "moins": {
+    "fr": "Pas de propulsion propre, fragile hors solution saline.",
+    "en": "No self-propulsion, fragile outside saline buffer."
+   },
+   "sources": [
+    "https://doi.org/10.1038/nature04586",
+    "https://doi.org/10.1126/science.1214081"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "microfabrication-salle-blanche",
+   "cat": "fabrication",
+   "nom": {
+    "fr": "Microfabrication en salle blanche",
+    "en": "Cleanroom microfabrication"
+   },
+   "principe": {
+    "fr": "Lithographie, gravure et dépôts hérités de la microélectronique ; hélices par enroulement de films ou dépôt en incidence rasante.",
+    "en": "Lithography, etching and deposition from microelectronics; helices by self-scrolling films or glancing-angle deposition."
+   },
+   "echelle": "0,1 à 100 µm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Fabrication en très grand nombre, matériaux variés.",
+    "en": "Very large batches, wide choice of materials."
+   },
+   "moins": {
+    "fr": "Accès à une salle blanche, formes 3D limitées.",
+    "en": "Needs a cleanroom, limited 3D shapes."
+   },
+   "sources": [
+    "https://doi.org/10.1063/1.3079655",
+    "https://doi.org/10.1021/nl900186w"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "actionnement-magnetique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Champ magnétique tournant",
+    "en": "Rotating magnetic field"
+   },
+   "principe": {
+    "fr": "Un champ uniforme qui tourne fait tourner l'aimant du robot ; une hélice convertit la rotation en avancée, comme un tire-bouchon.",
+    "en": "A uniform rotating field spins the robot's magnet; a helix turns rotation into forward motion, like a corkscrew."
+   },
+   "echelle": "1 µm à 2 cm",
+   "maturite": "preclinique",
+   "plus": {
+    "fr": "Sans fil, sans danger aux champs faibles (quelques mT), traverse les tissus.",
+    "en": "Wireless, safe at weak fields (a few mT), passes through tissue."
+   },
+   "moins": {
+    "fr": "Tous les robots reçoivent le même champ : il faut des astuces pour les séparer.",
+    "en": "Every robot sees the same field: separating them takes tricks."
+   },
+   "sources": [
+    "https://doi.org/10.1177/0278364909341658",
+    "https://doi.org/10.1146/annurev-bioeng-010510-103409"
+   ],
+   "depot": "controle/firmware/"
+  },
+  {
+   "id": "gradient-magnetique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Gradient magnétique",
+    "en": "Magnetic field gradient"
+   },
+   "principe": {
+    "fr": "Un champ non uniforme tire l'aimant vers les zones de champ fort.",
+    "en": "A non-uniform field pulls the magnet towards strong-field regions."
+   },
+   "echelle": "10 µm à 1 cm",
+   "maturite": "preclinique",
+   "plus": {
+    "fr": "Tire en ligne droite, utile pour les robots qui ne nagent pas.",
+    "en": "Pulls in a straight line, useful for robots that cannot swim."
+   },
+   "moins": {
+    "fr": "La force chute vite avec la taille du robot ; demande de forts courants.",
+    "en": "Force drops fast as robots shrink; needs strong currents."
+   },
+   "sources": [
+    "https://doi.org/10.1177/0278364909341658",
+    "https://doi.org/10.1109/TRO.2010.2073030"
+   ],
+   "depot": "docs/idees.md"
+  },
+  {
+   "id": "actionnement-acoustique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Ultrasons",
+    "en": "Ultrasound"
+   },
+   "principe": {
+    "fr": "Les ondes ultrasonores font vibrer le robot ou le liquide autour ; l'asymétrie de forme crée une poussée.",
+    "en": "Ultrasound vibrates the robot or the surrounding liquid; shape asymmetry creates thrust."
+   },
+   "echelle": "1 à 100 µm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Rapide, compatible avec les tissus, robots sans matériau magnétique.",
+    "en": "Fast, tissue-compatible, robots need no magnetic material."
+   },
+   "moins": {
+    "fr": "Direction difficile à commander finement.",
+    "en": "Direction is hard to steer precisely."
+   },
+   "sources": [
+    "https://doi.org/10.1021/nn301312z"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "actionnement-optique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Lumière (pinces optiques)",
+    "en": "Light (optical tweezers)"
+   },
+   "principe": {
+    "fr": "Un faisceau laser focalisé piège et déplace de petits objets transparents.",
+    "en": "A focused laser beam traps and moves small transparent objects."
+   },
+   "echelle": "0,1 à 10 µm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Précision extrême, plusieurs pièges à la fois.",
+    "en": "Extreme precision, many traps at once."
+   },
+   "moins": {
+    "fr": "Ne traverse pas les milieux opaques ; laser puissant.",
+    "en": "Cannot go through opaque media; needs a powerful laser."
+   },
+   "sources": [
+    "https://doi.org/10.1364/OL.11.000288"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "propulsion-chimique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Propulsion chimique (catalytique)",
+    "en": "Chemical (catalytic) propulsion"
+   },
+   "principe": {
+    "fr": "Une face catalytique (platine) décompose un carburant (eau oxygénée) et pousse le robot.",
+    "en": "A catalytic face (platinum) breaks down a fuel (hydrogen peroxide) and pushes the robot."
+   },
+   "echelle": "0,1 à 50 µm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Autonome, sans équipement extérieur.",
+    "en": "Autonomous, no external equipment."
+   },
+   "moins": {
+    "fr": "Carburant souvent toxique, direction aléatoire sans guidage magnétique.",
+    "en": "Fuel often toxic, random direction without magnetic steering."
+   },
+   "sources": [
+    "https://doi.org/10.1021/ja047697z"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "actionnement-electrique",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Champ électrique",
+    "en": "Electric field"
+   },
+   "principe": {
+    "fr": "Un champ alternatif induit des charges et des écoulements autour de la particule (diélectrophorèse, électro-osmose).",
+    "en": "An AC field induces charges and flows around the particle (dielectrophoresis, electro-osmosis)."
+   },
+   "echelle": "1 µm à 1 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Électrodes simples, intégrable sur puce.",
+    "en": "Simple electrodes, chip-integrable."
+   },
+   "moins": {
+    "fr": "Portée courte, dépend de la conductivité du liquide.",
+    "en": "Short range, depends on liquid conductivity."
+   },
+   "sources": [
+    "https://doi.org/10.1038/nmat1843"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "biohybride",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Robots biohybrides",
+    "en": "Biohybrid robots"
+   },
+   "principe": {
+    "fr": "Une cellule mobile (spermatozoïde, bactérie) fournit la propulsion, une structure artificielle guide ou transporte.",
+    "en": "A motile cell (sperm, bacterium) provides propulsion while an artificial structure steers or carries."
+   },
+   "echelle": "1 à 50 µm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Moteur biologique efficace, navigation dans les fluides biologiques.",
+    "en": "Efficient biological motor, navigates biological fluids."
+   },
+   "moins": {
+    "fr": "Durée de vie courte, questions éthiques et réglementaires.",
+    "en": "Short lifetime, ethical and regulatory questions."
+   },
+   "sources": [
+    "https://doi.org/10.1002/adma.201205163"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "materiaux-magnetiques-doux",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Matériaux magnétiques doux (Ni, Fe)",
+    "en": "Soft magnetic materials (Ni, Fe)"
+   },
+   "principe": {
+    "fr": "S'aimantent sous le champ extérieur puis perdent leur aimantation quand on le coupe.",
+    "en": "Magnetise under the external field and lose it once switched off."
+   },
+   "echelle": "film ou particules",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Simples à déposer ; le fer se corrode et disparaît.",
+    "en": "Easy to deposit; iron corrodes away."
+   },
+   "moins": {
+    "fr": "Moment faible ; le nickel est toxique sans couche de titane.",
+    "en": "Weak moment; nickel is toxic without a titanium layer."
+   },
+   "sources": [
+    "https://doi.org/10.1002/adma.201103818"
+   ],
+   "depot": "scripts/simulation.py"
+  },
+  {
+   "id": "aimants-ndfeb",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Aimants permanents NdFeB",
+    "en": "NdFeB permanent magnets"
+   },
+   "principe": {
+    "fr": "Aimant dur : garde une forte aimantation, des milliers de fois plus de couple qu'un film de nickel.",
+    "en": "Hard magnet: keeps a strong magnetisation, thousands of times more torque than a nickel film."
+   },
+   "echelle": "0,1 à 10 mm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Très fort couple dès 1 à 5 mT ; billes et cylindres du commerce.",
+    "en": "Very strong torque from 1–5 mT; off-the-shelf beads and cylinders."
+   },
+   "moins": {
+    "fr": "Dangereux en cas d'ingestion ; difficile à miniaturiser sous 100 µm.",
+    "en": "Dangerous if swallowed; hard to shrink below 100 µm."
+   },
+   "sources": [
+    "https://doi.org/10.1038/s41586-018-0185-0"
+   ],
+   "depot": "scripts/catalogue.py"
+  },
+  {
+   "id": "hydrogels-stimulables",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Hydrogels stimulables",
+    "en": "Stimuli-responsive hydrogels"
+   },
+   "principe": {
+    "fr": "Gels qui gonflent ou se rétractent selon la température, le pH ou la lumière : le robot change de forme.",
+    "en": "Gels that swell or shrink with temperature, pH or light, so the robot changes shape."
+   },
+   "echelle": "10 µm à 10 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Robots souples, libération de médicament, interrupteur physique.",
+    "en": "Soft robots, drug release, physical switch."
+   },
+   "moins": {
+    "fr": "Lents, fragiles, propriétés qui dérivent.",
+    "en": "Slow, fragile, properties drift."
+   },
+   "sources": [
+    "https://doi.org/10.1038/ncomms12263"
+   ],
+   "depot": "docs/idees.md"
+  },
+  {
+   "id": "materiaux-biodegradables",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Matériaux biodégradables",
+    "en": "Biodegradable materials"
+   },
+   "principe": {
+    "fr": "Polymères ou métaux (fer, magnésium, zinc) qui se dissolvent après la mission.",
+    "en": "Polymers or metals (iron, magnesium, zinc) that dissolve after the mission."
+   },
+   "echelle": "1 µm à 10 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Pas de robot laissé dans le milieu.",
+    "en": "No robot left behind."
+   },
+   "moins": {
+    "fr": "Durée de vie difficile à régler, propriétés mécaniques plus faibles.",
+    "en": "Lifetime hard to tune, weaker mechanics."
+   },
+   "sources": [
+    "https://doi.org/10.1021/acsnano.8b09233"
+   ],
+   "depot": "scripts/catalogue.py"
+  },
+  {
+   "id": "revetements-biocompatibles",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Revêtements biocompatibles",
+    "en": "Biocompatible coatings"
+   },
+   "principe": {
+    "fr": "Titane, PEG ou hydrogel en surface pour isoler le cœur magnétique et réduire l'adhésion.",
+    "en": "Titanium, PEG or hydrogel on the surface to seal the magnetic core and reduce sticking."
+   },
+   "echelle": "film de 10 à 100 nm",
+   "maturite": "preclinique",
+   "plus": {
+    "fr": "Rend utilisables des matériaux toxiques (nickel).",
+    "en": "Makes toxic materials (nickel) usable."
+   },
+   "moins": {
+    "fr": "Une couche de plus à déposer et à contrôler.",
+    "en": "One more layer to deposit and check."
+   },
+   "sources": [
+    "https://doi.org/10.1039/c2nr32554c"
+   ],
+   "depot": "docs/surete.md"
+  },
+  {
+   "id": "bobines-helmholtz-maxwell",
+   "cat": "commande",
+   "nom": {
+    "fr": "Bobines de Helmholtz et de Maxwell",
+    "en": "Helmholtz and Maxwell coils"
+   },
+   "principe": {
+    "fr": "Paires de bobines qui créent un champ uniforme (Helmholtz) ou un gradient uniforme (Maxwell) ; trois paires orientent le champ en 3D.",
+    "en": "Coil pairs that create a uniform field (Helmholtz) or uniform gradient (Maxwell); three pairs steer the field in 3D."
+   },
+   "echelle": "volume de 1 cm à 50 cm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Faible coût, champ prévisible, montable en classe.",
+    "en": "Low cost, predictable field, buildable in class."
+   },
+   "moins": {
+    "fr": "Volume de travail petit devant la taille des bobines ; échauffement.",
+    "en": "Small workspace relative to coil size; heating."
+   },
+   "sources": [
+    "https://doi.org/10.1109/TRO.2010.2073030"
+   ],
+   "depot": "controle/calcul/bobines_helmholtz.py"
+  },
+  {
+   "id": "suivi-video",
+   "cat": "commande",
+   "nom": {
+    "fr": "Suivi vidéo",
+    "en": "Video tracking"
+   },
+   "principe": {
+    "fr": "Une caméra de microscope repère le robot image par image pour mesurer sa position et sa vitesse.",
+    "en": "A microscope camera locates the robot frame by frame to measure position and speed."
+   },
+   "echelle": "1 µm à 10 cm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Peu coûteux, permet la boucle fermée et la caractérisation automatique.",
+    "en": "Cheap, enables closed-loop control and automatic characterisation."
+   },
+   "moins": {
+    "fr": "Milieu transparent obligatoire.",
+    "en": "Needs a transparent medium."
+   },
+   "sources": [
+    "https://arxiv.org/abs/2510.10392"
+   ],
+   "depot": "controle/pilote_auto/"
+  },
+  {
+   "id": "imagerie-medicale",
+   "cat": "commande",
+   "nom": {
+    "fr": "Imagerie médicale (IRM, ultrasons, rayons X)",
+    "en": "Medical imaging (MRI, ultrasound, X-ray)"
+   },
+   "principe": {
+    "fr": "Localiser le robot dans un milieu opaque ; une IRM peut aussi le propulser par ses gradients.",
+    "en": "Locates the robot in opaque media; an MRI scanner can also propel it with its gradients."
+   },
+   "echelle": "50 µm à 1 cm",
+   "maturite": "preclinique",
+   "plus": {
+    "fr": "Seule voie vers des usages dans le corps.",
+    "en": "The only route to in-body use."
+   },
+   "moins": {
+    "fr": "Équipements hospitaliers, résolution limitée pour les plus petits robots.",
+    "en": "Hospital equipment, limited resolution for the smallest robots."
+   },
+   "sources": [
+    "https://doi.org/10.1063/1.2713229"
+   ],
+   "depot": ""
+  },
+  {
+   "id": "commande-essaims",
+   "cat": "commande",
+   "nom": {
+    "fr": "Commande d'essaims",
+    "en": "Swarm control"
+   },
+   "principe": {
+    "fr": "Piloter plusieurs robots différents avec un seul champ : chacun répond à des fréquences différentes.",
+    "en": "Steer several different robots with one field: each responds to different frequencies."
+   },
+   "echelle": "2 à des milliers de robots",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Plusieurs tâches en parallèle sans matériel en plus.",
+    "en": "Parallel tasks with no extra hardware."
+   },
+   "moins": {
+    "fr": "Robots à fabriquer avec des réponses bien séparées.",
+    "en": "Robots must be built with well-separated responses."
+   },
+   "sources": [
+    "https://doi.org/10.1109/TRO.2011.2170330"
+   ],
+   "depot": "scripts/essaim.py"
+  },
+  {
+   "id": "commande-boucle-fermee",
+   "cat": "commande",
+   "nom": {
+    "fr": "Commande en boucle fermée",
+    "en": "Closed-loop control"
+   },
+   "principe": {
+    "fr": "Mesurer la position, comparer à la cible, corriger en continu.",
+    "en": "Measure position, compare with the target, correct continuously."
+   },
+   "echelle": "toutes échelles",
+   "maturite": "preclinique",
+   "plus": {
+    "fr": "Robuste aux erreurs de fabrication et aux perturbations.",
+    "en": "Robust to fabrication errors and disturbances."
+   },
+   "moins": {
+    "fr": "Demande une mesure fiable et rapide.",
+    "en": "Needs fast, reliable sensing."
+   },
+   "sources": [
+    "https://doi.org/10.1109/TRO.2010.2073030"
+   ],
+   "depot": "scripts/essaim_boucle.py"
+  },
+  {
+   "id": "simulation-bas-reynolds",
+   "cat": "commande",
+   "nom": {
+    "fr": "Simulation à bas nombre de Reynolds",
+    "en": "Low-Reynolds-number simulation"
+   },
+   "principe": {
+    "fr": "À ces échelles l'inertie ne compte plus : théorie des forces résistives, corps élancés, décrochage.",
+    "en": "At these scales inertia vanishes: resistive-force theory, slender bodies, step-out."
+   },
+   "echelle": "Re < 1",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Choisir la géométrie, le champ et la fréquence avant d'imprimer.",
+    "en": "Choose geometry, field and frequency before printing."
+   },
+   "moins": {
+    "fr": "Ordres de grandeur à recaler sur des mesures.",
+    "en": "Orders of magnitude to calibrate against measurements."
+   },
+   "sources": [
+    "https://doi.org/10.1119/1.10903",
+    "https://doi.org/10.1137/1018040"
+   ],
+   "depot": "scripts/simulation.py"
+  }
+ ]
+}
