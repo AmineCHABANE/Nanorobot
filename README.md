@@ -41,6 +41,9 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | `tests/` | Environ 380 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
 | `controle/pilote_auto/caracteriser.py` | Caractérisation automatique : balayage en fréquence filmé, décrochage mesuré, simulation recalée |
 | [`docs/references.md`](docs/references.md) | Bibliographie : la source de chaque modèle et de chaque architecture |
+| [`docs/technologies.json`](docs/technologies.json) | Atlas des 24 technologies des micro- et nanorobots ([page web](https://aminechabane.github.io/Nanorobot/technologies.html)) |
+| [`docs/protocole-validation.md`](docs/protocole-validation.md) | Protocole de mesure réelle pour recaler la simulation (labo pilote) |
+| [`controle/levitation_acoustique/`](controle/levitation_acoustique/) | Lévitation acoustique 40 kHz (ESP32 + L298N) |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
 | `design/helice-v1/` | Hélice v1, le premier robot recommandé |
 | `controle/firmware/` | Firmware ESP32 du champ magnétique tournant 3 axes (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) |

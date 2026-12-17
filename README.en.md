@@ -57,7 +57,7 @@ No robot stores energy or can replicate. They move only inside an external magne
 
 ## Contributing
 
-The most valuable contribution is a **measurement**: print a robot, film it, and open an issue with the "Print or measurement result" template. Every measurement recalibrates the model for everyone. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/references.md](docs/references.md).
+The most valuable contribution is a **measurement**: print a robot, film it, and open an issue with the "Print or measurement result" template. Every measurement recalibrates the model for everyone. Follow [the measurement protocol](docs/protocole-validation.md) (in French) and see the [technology atlas](https://aminechabane.github.io/Nanorobot/en/technologies.html). See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/references.md](docs/references.md).
 
 ## Licences
 

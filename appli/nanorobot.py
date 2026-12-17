@@ -20,7 +20,7 @@ else:
 for sous in ("scripts", os.path.join("controle", "pilote_auto"), os.path.join("controle", "calcul")):
     sys.path.insert(0, os.path.join(RACINE, sous))
 
-VERSION = "0.8"
+VERSION = "0.9"
 
 
 # ================================================================== logique (testée)
