@@ -39,9 +39,12 @@ FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
 GESTES = {"aller", "saisir", "lacher", "balayer", "agiter", "mesurer", "attendre",
           "pour_chaque", "points_de_passage"}
 CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
-BUDGET_THERMIQUE_S = 480.0                       # ~8 min à pleine puissance (controle/nomenclature.md)
-CHAMP_PLEINE_PUISSANCE_MT = 10.0                 # hypothèse prudente : 10 mT = pleine puissance
-PAUSE_REFROIDISSEMENT_S = 300.0                  # estimation, à mesurer
+# Modèle thermique du firmware (controle/firmware/champ_tournant) : charge q avec
+# dq/dt = (B / 10 mT)² - q / 300 s ; coupure quand q dépasse 240, nouvel ON refusé tant que q > 120.
+TAU_THERMIQUE_S = 300.0
+CHAMP_REFERENCE_MT = 10.0
+SEUIL_COUPURE = 240.0
+SEUIL_REPRISE = 120.0
 TOLERANCE_ARRIVEE_MM = 0.5
 DUREE_BASCULE_S = 0.5                            # réorienter le champ pour serrer ou lâcher
 
@@ -117,8 +120,10 @@ def verifier(mission, outils=None):
         besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
         if besoin_outil and nom not in outil["gestes"]:
             raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
-    if champ > CHAMP_PLEINE_PUISSANCE_MT:
-        avert.append(f"champ de {champ} mT au-dessus de 10 mT : pauses de refroidissement fréquentes")
+    q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2
+    if q_eq > SEUIL_COUPURE:
+        t = TAU_THERMIQUE_S * math.log(q_eq / (q_eq - SEUIL_COUPURE))
+        avert.append(f"à {champ:g} mT le firmware coupe le champ après {t / 60:.0f} min en continu (pause simulée)")
     return avert
 
 
@@ -189,8 +194,8 @@ class Simulateur:
         self.r.trajectoire.append((self.x, self.y))
         self.hasard = random.Random(mission.get("graine", 1) if graine is None else graine)
         champ = float(mission["commande"]["champ_mT"])
-        self.budget = BUDGET_THERMIQUE_S * (CHAMP_PLEINE_PUISSANCE_MT / champ) ** 2
-        self.chauffe = 0.0
+        self.q_eq = TAU_THERMIQUE_S * (champ / CHAMP_REFERENCE_MT) ** 2   # charge en régime établi
+        self.q = 0.0
         self.charge: list[Objet] = []
         self.courant: Objet | None = None
         self.objets = self._placer_objets(mission.get("objets", []))
@@ -226,23 +231,31 @@ class Simulateur:
 
     # -- temps et chaleur
     def _actif(self, dt):
-        """Temps passé avec le champ allumé ; insère une pause quand le budget thermique est épuisé."""
-        while dt > 0:
-            reste = self.budget - self.chauffe
-            pas = min(dt, reste)
-            self.chauffe += pas
+        """Temps passé avec le champ allumé, avec la même équation de charge que le firmware.
+
+        Si la charge atteint le seuil de coupure, le firmware coupe le champ : on attend
+        qu'elle redescende au seuil de reprise (300 x ln 2 ≈ 208 s depuis 240), puis on repart."""
+        while dt > 1e-12:
+            if self.q_eq > SEUIL_COUPURE:
+                t_coupure = TAU_THERMIQUE_S * math.log((self.q_eq - self.q) / (self.q_eq - SEUIL_COUPURE))
+            else:
+                t_coupure = math.inf          # sous 8,9 mT la charge plafonne sous le seuil
+            pas = min(dt, t_coupure)
+            self.q = self.q_eq + (self.q - self.q_eq) * math.exp(-pas / TAU_THERMIQUE_S)
             self.r.duree_s += pas
             self.r.duree_active_s += pas
             dt -= pas
-            if self.chauffe >= self.budget - 1e-9:
+            if pas == t_coupure:
+                self.q = SEUIL_COUPURE
+                attente = TAU_THERMIQUE_S * math.log(SEUIL_COUPURE / SEUIL_REPRISE)
                 self.r.pauses += 1
-                self.r.duree_s += PAUSE_REFROIDISSEMENT_S
-                self.chauffe = 0.0
-                self.r.journal.append(f"pause de refroidissement des bobines ({PAUSE_REFROIDISSEMENT_S:.0f} s)")
+                self.r.duree_s += attente
+                self.q = SEUIL_REPRISE
+                self.r.journal.append(f"coupure thermique du firmware, reprise après {attente:.0f} s")
 
     def _inactif(self, dt):
         self.r.duree_s += dt
-        self.chauffe = max(0.0, self.chauffe - dt * self.budget / PAUSE_REFROIDISSEMENT_S)
+        self.q *= math.exp(-dt / TAU_THERMIQUE_S)
 
     # -- déplacements
     def _resoudre_cible(self, vers):

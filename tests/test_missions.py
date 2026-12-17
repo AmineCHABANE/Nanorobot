@@ -104,14 +104,42 @@ def test_outil_moins_fiable_fait_baisser_la_reussite():
     assert M.simuler_repete(m, n=20, facteur_prise=0.5)["taux_moyen"] < M.simuler_repete(m, n=20)["taux_moyen"]
 
 
-def test_pauses_de_refroidissement_quand_le_champ_est_fort():
+def _parcours_long(champ, repetitions):
     m = charger("edu-defi-parcours")
-    m["commande"] = {"champ_mT": 30, "duree_max_s": 10_000}
-    m["gestes"] = m["gestes"] * 20
-    r = M.simuler(m)
-    budget = M.BUDGET_THERMIQUE_S * (10 / 30) ** 2
-    assert r.pauses == int(r.duree_active_s // budget)
-    assert r.duree_s == pytest.approx(r.duree_active_s + r.pauses * M.PAUSE_REFROIDISSEMENT_S)
+    m["commande"] = {"champ_mT": champ, "duree_max_s": 100_000}
+    m["gestes"] = m["gestes"] * repetitions
+    return m
+
+
+def test_coupure_thermique_comme_le_firmware_a_10_mT():
+    # Firmware : 1re coupure après 300 ln 5 ≈ 483 s, puis 208 s d'attente (300 ln 2).
+    m = _parcours_long(10, 1)
+    m["gestes"] = [{"geste": "attendre", "duree_s": 0}]
+    sim = M.Simulateur(m)
+    sim._actif(482.0)
+    assert sim.r.pauses == 0
+    sim._actif(1.0)
+    assert sim.r.pauses == 1
+    assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * __import__("math").log(2))
+
+
+def test_pas_de_coupure_sous_8_9_mT():
+    r = M.simuler(_parcours_long(8.8, 90))
+    assert r.duree_active_s > 1000 and r.pauses == 0
+
+
+def test_pauses_quand_le_champ_est_fort():
+    r = M.simuler(_parcours_long(30, 20))
+    assert r.pauses >= 2
+    assert r.duree_s > r.duree_active_s
+
+
+def test_repos_fait_redescendre_la_charge():
+    sim = M.Simulateur(_parcours_long(10, 1))
+    sim._actif(300)
+    q = sim.q
+    sim._inactif(300)
+    assert sim.q == pytest.approx(q * __import__("math").exp(-1))
 
 
 def test_diagnostic_mesure_chaque_puits():
