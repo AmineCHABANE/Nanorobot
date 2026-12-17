@@ -39,7 +39,7 @@ FICHIER_OUTILS = os.path.join(RACINE, "humanite", "outils.json")
 FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
 
 GESTES = {"aller", "saisir", "lacher", "balayer", "agiter", "mesurer", "attendre",
-          "pour_chaque", "points_de_passage"}
+          "pour_chaque", "points_de_passage", "tirer"}
 CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
 # Modèle thermique du firmware (controle/firmware/champ_tournant), bobine par bobine : pour chaque
 # bobine, dq/dt = d² - q / 300 s, d = rapport cyclique (B sur cet axe / champ de calibration) ;
@@ -52,6 +52,15 @@ CHAMP_REFERENCE_MT = 10.0                        # champ de calibration : rappor
 PART_TOURNANT = 0.5                              # moyenne de cos² sur un tour
 SEUIL_COUPURE = 240.0
 SEUIL_REPRISE = 120.0
+# Mode gradient (GRAD, kit KIT_GRADIENT=1, scripts/gradient.py) : chiffres du fil technique pour
+# EDU-04-CUM-M (m = 0,011 A·m²). Force = m × G ; 0,40 T/m à 100 % sur X, 0,32 T/m sur Y.
+FORCE_GRAD_X_MN = 4.4            # à 100 % de gradient sur la paire X
+RAPPORT_GRAD_Y = 0.32 / 0.40
+FROTTEMENT_FOND_MN = 0.9         # robot de 0,3 g au fond, µ ≈ 0,3
+VITESSE_GRAD_GLYCERINE = 84.0    # mm/s à 4,4 mN (Stokes, borne haute vers Re ≈ 1)
+VITESSE_GRAD_PEU_VISQUEUX = 30.0 # mm/s, eau ou huile 50 cSt : limité par le frottement, ESTIMATION à mesurer
+ZONE_GRAD_MM = 10.0              # gradient à peu près uniforme sur ±10 mm autour du centre
+GRAD_MIN = 0.25                  # en dessous, le robot risque de ne pas décoller du fond
 TOLERANCE_ARRIVEE_MM = 0.5
 DUREE_BASCULE_S = 0.5                            # réorienter le champ pour serrer ou lâcher
 
@@ -124,6 +133,12 @@ def verifier(mission, outils=None):
         nom = g.get("geste")
         if nom not in GESTES:
             raise MissionInvalide(f"geste inconnu : {nom!r}")
+        if nom == "tirer":
+            pct = float(g.get("gradient", 0.5))
+            if not (GRAD_MIN <= pct <= 1.0):
+                raise MissionInvalide(f"gradient de {pct:.0%} hors de {GRAD_MIN:.0%} à 100 % : sous 25 % le robot ne décolle pas du fond")
+            if not mission.get("kit_gradient"):
+                raise MissionInvalide("le geste 'tirer' demande le kit gradient (\"kit_gradient\": true, firmware KIT_GRADIENT=1)")
         besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
         if besoin_outil and nom not in outil["gestes"]:
             raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
@@ -238,13 +253,15 @@ class Simulateur:
         return x0 <= x <= x1 and y0 <= y <= y1
 
     # -- temps et chaleur
-    def _actif(self, dt, fixe=False):
+    def _actif(self, dt, fixe=False, d2=None):
         """Temps passé avec le champ allumé, avec la même équation de charge que le firmware.
 
         fixe=True : champ fixe (HOLD), une bobine porte tout ; sinon champ tournant.
         Si la charge atteint le seuil de coupure, le firmware coupe le champ : on attend
         qu'elle redescende au seuil de reprise (300 x ln 2 ≈ 208 s depuis 240), puis on repart."""
         q_eq = self.q_eq_fixe if fixe else self.q_eq
+        if d2 is not None:
+            q_eq = TAU_THERMIQUE_S * d2
         while dt > 1e-12:
             if q_eq > SEUIL_COUPURE and self.q < SEUIL_COUPURE:
                 t_coupure = TAU_THERMIQUE_S * math.log((q_eq - self.q) / (q_eq - SEUIL_COUPURE))
@@ -339,6 +356,37 @@ class Simulateur:
 
     def _g_aller(self, g):
         self._aller(*self._resoudre_cible(g["vers"]))
+
+    def _vitesse_traction(self, pct, axe):
+        force = FORCE_GRAD_X_MN * pct * (RAPPORT_GRAD_Y if axe == "y" else 1.0)
+        utile = force - FROTTEMENT_FOND_MN
+        if utile <= 0:
+            raise MissionInvalide(f"gradient trop faible sur {axe} : force {force:.1f} mN sous le frottement du fond")
+        if "glyc" in str(self.m["arene"].get("liquide", "")).lower():
+            return VITESSE_GRAD_GLYCERINE * utile / FORCE_GRAD_X_MN
+        return VITESSE_GRAD_PEU_VISQUEUX * min(1.0, utile / (FORCE_GRAD_X_MN - FROTTEMENT_FOND_MN))
+
+    def _g_tirer(self, g):
+        """Traction en ligne droite par gradient (GRAD X+|X-|Y+|Y-) : un axe à la fois,
+        seulement dans la zone utile de ±10 mm autour du centre du bac (centré sur le banc)."""
+        x, y = self._resoudre_cible(g["vers"])
+        cx, cy = self.L / 2, self.H / 2
+        for px_, py_ in ((self.x, self.y), (x, y)):
+            if abs(px_ - cx) > ZONE_GRAD_MM + 1e-9 or abs(py_ - cy) > ZONE_GRAD_MM + 1e-9:
+                raise MissionInvalide(f"'tirer' hors de la zone utile du gradient (±{ZONE_GRAD_MM:g} mm autour du centre)")
+        pct = float(g.get("gradient", 0.5))
+        champ = float(self.m["commande"]["champ_mT"])
+        d2 = min(1.0, champ / CHAMP_REFERENCE_MT + pct) ** 2   # partie commune + gradient sur la 1re bobine
+        for axe, cible in (("x", (x, self.y)), ("y", (x, y))):
+            d = math.hypot(cible[0] - self.x, cible[1] - self.y)
+            if d <= TOLERANCE_ARRIVEE_MM:
+                continue
+            self._actif(d / self._vitesse_traction(pct, axe), d2=d2)
+            self.r.distance_mm += d
+            self.x, self.y = cible
+            for o in self.charge:
+                o.x, o.y = cible
+            self.r.trajectoire.append(cible)
 
     def _g_points_de_passage(self, g):
         for p in g["points"]:

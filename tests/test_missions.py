@@ -253,3 +253,44 @@ def test_corps_impose_par_l_epreuve():
     m["corps"]["robot"] = "EDU-04-CUM-L"
     with pytest.raises(M.MissionInvalide, match="non autorisé"):
         M.verifier_exigences(m, M.simuler(m))
+
+
+def _mission_gradient(liquide="glycérine", gradient=0.5, vers=(35, 30), kit=True):
+    m = charger("edu-defi-parcours")
+    m["arene"].update({"liquide": liquide, "depart": [40, 30]})
+    m["corps"] = {"robot": "EDU-04-CUM-M"}
+    m["kit_gradient"] = kit
+    m["gestes"] = [{"geste": "tirer", "vers": list(vers), "gradient": gradient}]
+    return m
+
+
+def test_tirer_en_glycerine_suit_les_chiffres_du_banc():
+    r = M.simuler(_mission_gradient())          # 5 mm sur X à 50 % : (2,2 - 0,9) mN -> 24,8 mm/s
+    assert r.duree_active_s == pytest.approx(5 / (84 * 1.3 / 4.4), rel=1e-6)
+
+
+def test_tirer_decoupe_en_deux_axes_et_y_est_plus_faible():
+    r = M.simuler(_mission_gradient(vers=(35, 35)))
+    vx, vy = 84 * (2.2 - 0.9) / 4.4, 84 * (2.2 * 0.8 - 0.9) / 4.4
+    assert r.duree_active_s == pytest.approx(5 / vx + 5 / vy, rel=1e-6)
+    assert r.trajectoire[-2:] == [(35.0, 30.0), (35.0, 35.0)]
+
+
+@pytest.mark.parametrize("kw, message", [
+    ({"gradient": 0.2}, "ne décolle pas"),
+    ({"kit": False}, "kit gradient"),
+])
+def test_tirer_garde_fous(kw, message):
+    with pytest.raises(M.MissionInvalide, match=message):
+        M.verifier(_mission_gradient(**kw))
+
+
+def test_tirer_hors_zone_utile_refuse():
+    with pytest.raises(M.MissionInvalide, match="zone utile"):
+        M.simuler(_mission_gradient(vers=(10, 30)))
+
+
+def test_tirer_trop_faible_sur_y():
+    # 25 % sur Y : 4,4 × 0,25 × 0,8 = 0,88 mN, sous le frottement de 0,9 mN.
+    with pytest.raises(M.MissionInvalide, match="trop faible"):
+        M.simuler(_mission_gradient(gradient=0.25, vers=(40, 35)))

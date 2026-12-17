@@ -38,7 +38,7 @@ Une mission est un fichier JSON dans [`missions/`](missions/) : le besoin, le co
 ```
 python scripts/missions.py                                  # simule toutes les missions
 python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
-python -m pytest -q tests/test_missions.py                  # 52 tests, ~3 s
+python -m pytest -q tests/test_missions.py                  # 58 tests, ~3 s
 ```
 
 Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware, bobine par bobine (dq/dt = d² − q/300 s, d = rapport cyclique, coupure quand la bobine la plus chaude dépasse 240, reprise sous 120). En champ tournant, chaque bobine ne voit que d²/2 : le champ ne se coupe jamais sous 12,6 mT, et à 20 mT il se coupe après environ 2 min 30. En champ fixe (serrer, lâcher), une bobine porte tout : à 10 mT elle tiendrait environ 8 min. Après une coupure, la reprise demande environ 3 min 30.
@@ -48,6 +48,10 @@ Ce que montre la simulation (9 missions, les 6 outils utilisés) :
 - La pince et le godet restent au-dessus de 78 % de réussite même avec un outil deux fois moins fiable ; l'écumoire tombe à 61 % : c'est l'outil à valider en premier sur le banc.
 - Sur le même échantillon de 12 fragments, la **pince** (un par un) finit en 1,8 min contre 4,5 min pour la **pelle** (balayage en 3 passes), avec une réussite proche (99 % contre 98 %, 81 % contre 76 % en scénario pessimiste) : saisir vaut mieux que balayer quand les objets sont épars.
 - Le micro-bioréacteur d'algues (15 mT, milieu dense) agite 12 min sur 24 sans coupure thermique grâce aux repos de 6 min ; sans ces repos, le firmware coupe le champ deux fois. Les missions longues à champ fort doivent prévoir des `attendre`.
+
+## Geste « tirer » (mode gradient)
+
+Avec le kit gradient (firmware `KIT_GRADIENT=1`, `"kit_gradient": true` dans la mission), le geste `tirer` déplace le robot en ligne droite par la force m × G, un axe à la fois. Chiffres du fil technique pour EDU-04-CUM-M : 4,4 mN à 100 % sur X (0,40 T/m), 20 % de moins sur Y, frottement d'environ 0,9 mN au fond. Le simulateur refuse un gradient sous 25 % (le robot ne décolle pas), une force inférieure au frottement, et toute traction hors de la zone utile de ±10 mm autour du centre. Dans la glycérine, 50 % sur X donne environ 25 mm/s ; dans l'eau ou l'huile, la vitesse (30 mm/s au maximum) est une estimation à mesurer. Pour l'échauffement, la première bobine de l'axe porte la partie commune plus le gradient (hypothèse : d = B/10 mT + part du gradient, plafonné à 1).
 
 ## Défi NU-1 (concours entre classes)
 
