@@ -1,0 +1,23 @@
+{
+  "id": "agri-hydroponie-ph",
+  "titre": "Agriculture : cartographier le pH d'un bac d'hydroponie",
+  "besoin": "Cultiver hors-sol avec moins d'engrais et d'eau",
+  "contexte": "En hydroponie, un pH hors de 5,5 à 6,5 bloque l'absorption des nutriments. Le robot porte un disque de papier pH non déteignant (réversible) et le pose en 6 points du bac ; la caméra lit la couleur à chaque arrêt. On repère ainsi une zone mal mélangée sans plonger 6 sondes.",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
+  "outil": "porte-capteur",
+  "arene": {
+    "type": "bac_ferme", "liquide": "solution nutritive", "largeur_mm": 64, "hauteur_mm": 48,
+    "depart": [4, 4],
+    "puits": {"A1": [12, 12], "A2": [32, 12], "A3": [52, 12], "B1": [12, 36], "B2": [32, 36], "B3": [52, 36]}
+  },
+  "commande": {"champ_mT": 6, "frequence_Hz": 2, "duree_max_s": 900},
+  "gestes": [
+    {"geste": "aller", "vers": "puits:A1"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60},
+    {"geste": "aller", "vers": "puits:A2"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60},
+    {"geste": "aller", "vers": "puits:A3"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60},
+    {"geste": "aller", "vers": "puits:B3"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60},
+    {"geste": "aller", "vers": "puits:B2"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60},
+    {"geste": "aller", "vers": "puits:B1"}, {"geste": "mesurer", "capteur": "bandelette", "duree_s": 60}
+  ],
+  "sources": ["https://news.mit.edu/2025/will-vegetables-future-be-fortified-using-tiny-needles-0429"]
+}

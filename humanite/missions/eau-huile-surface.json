@@ -1,0 +1,23 @@
+{
+  "id": "eau-huile-surface",
+  "titre": "Eau propre : rassembler des gouttes d'huile en surface",
+  "besoin": "Pollution aux hydrocarbures",
+  "contexte": "Modèle réduit de récupération d'une nappe : l'écumoire hydrophobe pousse les gouttes vers un bord où on les aspire à la pipette. Inspiré des essaims hydrophobes à l'indigo (ACS AMI 2022).",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire ; version patineur (GER, mode gradient) prévue par le fil technique"},
+  "outil": "ecumoire",
+  "arene": {
+    "type": "bac_ferme", "liquide": "eau + huile végétale colorée", "largeur_mm": 64, "hauteur_mm": 40,
+    "depart": [4, 36], "depot": [0, 0, 64, 6]
+  },
+  "objets": [{"type": "goutte-huile", "nombre": 10, "zone": [2, 10, 62, 38], "proprietes": {"volume_uL": 5}}],
+  "cible": {"type": "goutte-huile"},
+  "commande": {"champ_mT": 8, "frequence_Hz": 2, "duree_max_s": 600},
+  "gestes": [
+    {"geste": "balayer", "objets": ["goutte-huile"], "passes": 1},
+    {"geste": "balayer", "objets": ["goutte-huile"], "passes": 1}
+  ],
+  "sources": [
+    "https://dspace.vsb.cz/items/c1eee94b-34e3-4623-bb3d-e7cd0020fb2f",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9837820/"
+  ]
+}

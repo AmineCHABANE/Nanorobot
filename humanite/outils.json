@@ -1,0 +1,117 @@
+{
+  "_note": "Outils clipsables de la plateforme NU-1, conçus par le pôle R&D 2. Les taux de prise, durées de prise (alignement à la caméra compris) et facteurs de vitesse sont des ESTIMATIONS à recaler sur le banc (voir humanite/README.md). Dimensions en mm. L'interface de clipsage est fixée par le corps NU-1 (fil technique) : 'interface' indique seulement ce dont l'outil a besoin.",
+  "outils": [
+    {
+      "id": "pince",
+      "nom": "Pince à deux billes aimantées",
+      "fonction": "Saisir, transporter et lâcher un objet de 0,3 à 3 mm",
+      "gestes": ["saisir", "lacher"],
+      "capacite": 1,
+      "taux_prise": 0.8,
+      "duree_prise_s": 4.0,
+      "facteur_vitesse": 0.6,
+      "largeur_mm": 3.0,
+      "fabrication": "Résine flexible + 2 billes NdFeB de 1,5 mm (architecture PIN du catalogue)",
+      "interface": "Fente de 3 x 1,5 mm à l'avant du corps, les billes restent libres",
+      "statut": "existe (PIN), à monter sur le corps NU-1",
+      "sources": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC12803339/"]
+    },
+    {
+      "id": "ecumoire",
+      "nom": "Écumoire flottante hydrophobe",
+      "fonction": "Rassembler gouttes d'huile et paillettes flottantes vers un bord du bac",
+      "gestes": ["balayer"],
+      "capacite": 6,
+      "taux_prise": 0.7,
+      "duree_prise_s": 0.0,
+      "facteur_vitesse": 0.5,
+      "largeur_mm": 8.0,
+      "fabrication": "Peigne imprimé en résine standard, dents de 0,6 mm espacées de 0,8 mm, rendu hydrophobe à la cire de bougie fondue ou au spray hydrofuge ; flotteur creux fermé",
+      "interface": "Bras de 10 mm qui maintient le peigne à la surface pendant que le corps roule au fond (bac de 5 mm de profondeur) ou flotte (version patineur GER)",
+      "statut": "nouveau concept",
+      "sources": [
+        "https://dspace.vsb.cz/items/c1eee94b-34e3-4623-bb3d-e7cd0020fb2f",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9837820/"
+      ]
+    },
+    {
+      "id": "pelle",
+      "nom": "Pelle pousseuse",
+      "fonction": "Pousser des particules posées au fond vers une zone de dépôt",
+      "gestes": ["balayer"],
+      "capacite": 4,
+      "taux_prise": 0.75,
+      "duree_prise_s": 0.0,
+      "facteur_vitesse": 0.7,
+      "largeur_mm": 5.0,
+      "fabrication": "Lame courbe de 5 x 1,5 x 0,4 mm, résine standard (version millimétrique de PEL)",
+      "interface": "Clip frontal",
+      "statut": "existe en micro (PEL), version millimétrique à imprimer",
+      "sources": []
+    },
+    {
+      "id": "godet",
+      "nom": "Godet à goutte",
+      "fonction": "Transporter une goutte aqueuse de 2 à 10 µL dans un bain d'huile de silicone, la déposer dans un puits réactif",
+      "gestes": ["saisir", "lacher"],
+      "capacite": 1,
+      "taux_prise": 0.9,
+      "duree_prise_s": 4.0,
+      "facteur_vitesse": 0.5,
+      "largeur_mm": 3.0,
+      "fabrication": "Coupelle hémisphérique de 2,5 mm de diamètre intérieur, intérieur rendu hydrophile (plasma ou détergent), extérieur brut",
+      "interface": "Clip frontal ; la goutte est tenue par capillarité, relâchée en inclinant le corps (champ basculé de 90°)",
+      "statut": "nouveau concept",
+      "sources": [
+        "https://www.aip.org/aipp/magnetic-microrobot-mechanically-mixes-microscopic-materials"
+      ]
+    },
+    {
+      "id": "agitateur",
+      "nom": "Palette d'agitation",
+      "fonction": "Mélanger un puits ou une goutte en tournant sur place",
+      "gestes": ["agiter"],
+      "capacite": 0,
+      "taux_prise": 1.0,
+      "duree_prise_s": 0.0,
+      "facteur_vitesse": 0.8,
+      "largeur_mm": 4.0,
+      "fabrication": "Palette en croix de 4 mm, résine standard",
+      "interface": "Clip frontal",
+      "statut": "existe en micro (AGI), version millimétrique à imprimer",
+      "sources": []
+    },
+    {
+      "id": "porte-capteur",
+      "nom": "Porte-capteur colorimétrique",
+      "fonction": "Plonger un disque de papier indicateur (pH, nitrates, chlore) dans un échantillon ; la caméra du banc lit la couleur",
+      "gestes": ["mesurer"],
+      "capacite": 0,
+      "taux_prise": 1.0,
+      "duree_prise_s": 0.0,
+      "facteur_vitesse": 0.7,
+      "largeur_mm": 3.0,
+      "fabrication": "Cadre de 3 mm qui pince un disque de bandelette d'aquarium découpé à l'emporte-pièce ; un disque neuf par échantillon",
+      "interface": "Clip frontal",
+      "statut": "nouveau concept",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11986900/"
+      ]
+    },
+    {
+      "id": "aucun",
+      "nom": "Sans outil",
+      "fonction": "Déplacement seul (parcours, enseignement)",
+      "gestes": [],
+      "capacite": 0,
+      "taux_prise": 1.0,
+      "duree_prise_s": 0.0,
+      "facteur_vitesse": 1.0,
+      "largeur_mm": 0.0,
+      "fabrication": "",
+      "interface": "",
+      "statut": "existe",
+      "sources": []
+    }
+  ]
+}
