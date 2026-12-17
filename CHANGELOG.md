@@ -1,7 +1,20 @@
 # Journal des versions
 
-## Non publié (cycle technique du 16 décembre 2026)
+## Prochaine version
 - **Sûreté** : budget thermique calculé bobine par bobine à partir du rapport cyclique réel. L'ancien calcul sur (B/BMAX)² sous-estimait d'un facteur 4 l'échauffement d'une bobine faible (calibrée à 6 mT) poussée à 100 % ; elle est maintenant coupée comme les autres. En champ tournant, la puissance se répartit entre deux bobines et la coupure ne tombe plus à tort.
+- **Mode gradient** (`GRAD X+|X-|Y+|Y- <%>`, kit facultatif de 2 BTS7960) : les deux bobines d'une paire sont commandées séparément ; courants opposés = gradient qui tire le robot en ligne droite, partie commune = champ d'orientation, aucune bobine au-delà de 100 %, budget thermique sur la bobine la plus chargée, arrêt d'urgence et OFF couvrent le kit. `scripts/gradient.py` : 0,40 T/m à 1,5 A sur le banc de référence, un MIL-M traverse 30 mm de glycérine en environ 2 s à 50 %. Sans le kit, `GRAD` est refusé ; la CI compile les deux variantes. Nécessaire au patineur GER et aux robots à usage général NU-1.
+- **Robot à interrupteur thermique (INT)** (`scripts/interrupteur.py`) : l'aimant du millirobot est remplacé par un bâtonnet magnétique doux à point de Curie bas. Sous ce point, il nage ; au-dessus, il s'arrête même champ allumé, et repart en refroidissant. Modèle (Kuz'min, facteurs démagnétisants, couple d'un corps doux en B²) : coupure à 35, 45 ou 60 °C selon la ferrite, 19,5 °C pour le gadolinium. **Adressage thermique** : deux robots aux points de Curie distants d'au moins 10 K se commandent séparément par la température du bain. Ordres de grandeur à recaler par des mesures.
+
+## v0.9 (17 décembre 2026)
+- **Nanorobot.exe officiel** : icône, informations de version Windows (éditeur, licence, version), empreintes `SHA256SUMS.txt` et attestation de provenance Sigstore jointes à chaque release (`gh attestation verify Nanorobot.exe --repo AmineCHABANE/Nanorobot`). Signature Authenticode prête à brancher (SignPath, activée dès que les secrets existent) ; politique dans `CODE_SIGNING_POLICY.md`.
+- **Atlas des technologies** (`docs/technologies.json`, `scripts/atlas_technologies.py`) : 24 technologies sourcées (fabrication, actionnement, matériaux, commande et mesure), pages FR et EN ; chaque fiche renvoie au code du dépôt et, quand il existe, au TP ou au guide pour passer à la pratique.
+- **Lévitation acoustique** (`controle/levitation_acoustique/`) : ESP32 + L298N + deux émetteurs 40 kHz, commandes série, fréquence bornée, arrêt automatique après 10 min ; compilée par la CI.
+- **Protocole de validation réelle** (`docs/protocole-validation.md`, `mesures/`) : mesure, format de fichier, critères de validité et recalage de l'efficacité magnétique, pour remplacer les suppositions de la simulation par des mesures.
+
+## v0.8 (16 décembre 2026)
+- **Outil tout-en-un pour Windows** (`appli/`) : `Nanorobot.exe` réunit le catalogue consultable, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage. L'exe est construit par GitHub Actions, vérifié (`--verifier`) puis joint aux releases ; toute la suite de tests tourne aussi sous Windows.
+- **Évitement d'obstacles** (`controle/pilote_auto/chemin.py`, option `--eviter`) : obstacles lus sur l'image, gonflés du rayon du robot, chemin A* simplifié, nouveau calcul si le robot dévie.
+- **Essaim en boucle fermée** (`scripts/essaim_boucle.py`) : mesure, nouveau plan, exécution partielle, recommence. Avec des robots réels 20 % différents du modèle, l'erreur finale passe de plus de 10 µm à moins de 4 µm.
 
 ## v0.7 (16 décembre 2026)
 - **Caractérisation automatique** (`controle/pilote_auto/caracteriser.py`) : balayage de 1 à 60 Hz en aller-retour (le robot reste dans le champ de la caméra), suivi vidéo, fréquence de décrochage mesurée, efficacité magnétique recalée ; durée bornée à 9 min, OFF garanti même en cas d'erreur. Testée sur un film synthétique passé au vrai détecteur.

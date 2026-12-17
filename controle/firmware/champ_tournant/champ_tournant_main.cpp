@@ -18,6 +18,10 @@
 //    SEQ RUN | SEQ LIST | SEQ CLEAR             exécute, liste, efface la séquence (32 étapes max)
 //    CALAUTO <0|1|2>    calibre l'axe X, Y ou Z avec un capteur Hall SS49E (sur PIN_HALL),
 //                       orienté selon cet axe, au centre des bobines
+//    GRAD <X+|X-|Y+|Y-> <%>  mode gradient (kit gradient, KIT_GRADIENT=1) : tire le robot
+//                       en ligne droite. Les deux bobines de l'axe sont commandées séparément :
+//                       courants opposés = gradient (paire anti-Helmholtz), partie commune =
+//                       champ d'orientation (B, réduit si besoin pour qu'aucune bobine ne dépasse 100 %).
 //  Sécurité : bouton d'arrêt d'urgence sur PIN_ARRET (vers GND) ET, en série,
 //  coupure matérielle de la ligne EN (voir nomenclature.md) ; résistance de
 //  rappel 10 kΩ de EN vers GND ; coupure automatique après DUREE_MAX_MS sans
@@ -44,6 +48,16 @@
 struct Axe { uint8_t rpwm, lpwm; };
 // GPIO 12 est une broche de démarrage (strapping) : on ne l'utilise pas.
 const Axe AXES[3] = { {25, 26}, {27, 14}, {18, 19} };  // X, Y, Z
+// Kit gradient (facultatif) : la deuxième bobine des paires X et Y reçoit son propre
+// BTS7960 au lieu d'être en série avec la première. Sans le kit, laisser KIT_GRADIENT à 0.
+#ifndef KIT_GRADIENT
+#define KIT_GRADIENT 0
+#endif
+const Axe AXES2[2] = { {16, 17}, {23, 13} };              // 2e bobine de X et de Y
+// Gradient produit à 100 % en anti-Helmholtz, rapporté au champ à 100 % en Helmholtz (T/m par T),
+// pour des bobines écartées de leur rayon : 40 pour X (rayon 30 mm), 31,6 pour Y (rayon 38 mm).
+// Recalculer avec scripts/gradient.py si les bobines changent.
+const float    GRAD_PAR_CHAMP[2] = { 40.0f, 31.6f };
 const uint8_t PIN_EN     = 33;  // R_EN et L_EN des 3 modules reliés ensemble
 const uint8_t PIN_ARRET  = 32;  // bouton d'arrêt d'urgence (INPUT_PULLUP)
 const uint8_t PIN_LED    = 2;   // LED témoin : allumée = champ actif
@@ -58,12 +72,13 @@ const uint32_t DUREE_MAX_MS = 10UL * 60UL * 1000UL;  // 10 min
 const uint32_t PERIODE_US = 500;     // mise à jour du champ à 2 kHz
 const float    CAL_MIN_mT = 1.0f, CAL_MAX_mT = 50.0f;   // calibration plausible
 const unsigned LIGNE_MAX  = 64;      // caractères par commande
-// Budget thermique (par bobine, v0.9) : pour chaque axe, intégrale à fuite du carré du
+// Budget thermique (par bobine, v0.9) : pour chaque bobine, intégrale à fuite du carré du
 // rapport cyclique (la chaleur dégagée est en R·I², I proportionnel au rapport cyclique),
 // constante TAU_S. Une bobine à 100 % en continu est coupée après TAU_S·ln(5) ≈ 8 min ;
 // ON refusé tant que la bobine la plus chaude n'est pas redescendue sous CHARGE_REPRISE.
 // Tient compte de la calibration (une bobine faible travaille plus près de 100 %) et du
-// mode : en champ tournant chaque bobine ne chauffe qu'à moitié, en HOLD une seule chauffe.
+// mode : en champ tournant chaque bobine ne chauffe qu'à moitié, en HOLD une seule chauffe,
+// en GRAD la bobine qui porte commun + gradient chauffe le plus.
 const float    TAU_S = 300.0f, CHARGE_COUPURE = 240.0f, CHARGE_REPRISE = 120.0f;
 const uint32_t WDT_S = 3;            // chien de garde matériel
 
@@ -71,7 +86,7 @@ const uint32_t WDT_S = 3;            // chien de garde matériel
 float calib_mT[3] = { 13.0f, 13.0f, 13.0f };
 
 // ---- État -----------------------------------------------------------
-enum Mode { ARRET, TOURNANT, FIXE };
+enum Mode { ARRET, TOURNANT, FIXE, GRADIENT };
 Mode   mode = ARRET;
 float  freqHz = 5.0f, amplitude_mT = 5.0f;
 float  lacet = 0.0f, tangage = 0.0f;   // degrés
@@ -79,8 +94,11 @@ int    sens = 1;
 double phase = 0.0;
 uint32_t dernierUs = 0, derniereCommandeMs = 0;
 float  charge_s = 0.0f;                // budget thermique de la bobine la plus chaude (s équivalentes à 100 %)
-float  charge_axe[3] = {0, 0, 0};
-float  dutyCarre[3] = {0, 0, 0};      // carré du rapport cyclique appliqué à chaque axe
+const int NB_BOBINES = 5;              // X, Y, Z, puis 2e bobine de X et de Y (kit gradient)
+float  charge_axe[NB_BOBINES] = {0, 0, 0, 0, 0};
+float  dutyCarre[NB_BOBINES] = {0, 0, 0, 0, 0};   // carré du rapport cyclique de chaque bobine
+int    gradAxe = 0, gradSigne = 1;     // mode GRADIENT : axe (0 = X, 1 = Y) et sens de traction
+float  gradFrac = 0.0f;                // part de gradient (0 à 1 du rapport cyclique)
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
 
 // ---- Séquences (trajectoires programmées, essaims) -------------------
@@ -102,19 +120,42 @@ void calculerBase() {
   v[0] = n[1]*u[2] - n[2]*u[1]; v[1] = n[2]*u[0] - n[0]*u[2]; v[2] = n[0]*u[1] - n[1]*u[0];
 }
 
+void ecrireBobine(const Axe &a, int canal, int bobine, float d) {   // d : rapport cyclique signé, -1 à 1
+  d = constrain(d, -1.0f, 1.0f);
+  dutyCarre[bobine] = d * d;
+  uint32_t duty = (uint32_t)(fabsf(d) * ((1 << PWM_BITS) - 1));
+  if (d >= 0) { PWM_WRITE(a.lpwm, canal + 1, 0); PWM_WRITE(a.rpwm, canal, duty); }
+  else        { PWM_WRITE(a.rpwm, canal, 0); PWM_WRITE(a.lpwm, canal + 1, duty); }
+}
+
 void appliquerAxe(int i, float b_mT) {
   float d = b_mT / calib_mT[i];
-  d = constrain(d, -1.0f, 1.0f);
-  uint32_t duty = (uint32_t)(fabsf(d) * ((1 << PWM_BITS) - 1));
-  dutyCarre[i] = d * d;
-  if (d >= 0) { PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); PWM_WRITE(AXES[i].rpwm, 2*i, duty); }
-  else        { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, duty); }
+  ecrireBobine(AXES[i], 2*i, i, d);
+#if KIT_GRADIENT
+  if (i < 2) ecrireBobine(AXES2[i], 6 + 2*i, 3 + i, d);       // hors mode gradient : les deux bobines ensemble
+#endif
+}
+
+// Mode gradient : bobine 1 = commun + gradient, bobine 2 = commun - gradient.
+void appliquerGradient() {
+#if KIT_GRADIENT
+  int i = gradAxe;
+  float commun = fminf(amplitude_mT / calib_mT[i], 1.0f - gradFrac);
+  float g = gradSigne * gradFrac;
+  for (int k = 0; k < 3; k++) if (k != i) appliquerAxe(k, 0.0f);
+  ecrireBobine(AXES[i], 2*i, i, commun + g);
+  ecrireBobine(AXES2[i], 6 + 2*i, 3 + i, commun - g);
+#endif
 }
 
 void couper(const char *raison) {
   mode = ARRET;
   etapeCourante = -1;
-  for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); dutyCarre[i] = 0; }
+  for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); }
+  for (int i = 0; i < NB_BOBINES; i++) dutyCarre[i] = 0;
+#if KIT_GRADIENT
+  for (int i = 0; i < 2; i++) { PWM_WRITE(AXES2[i].rpwm, 6 + 2*i, 0); PWM_WRITE(AXES2[i].lpwm, 7 + 2*i, 0); }
+#endif
   digitalWrite(PIN_EN, LOW);
   digitalWrite(PIN_LED, LOW);
   Serial.printf("OFF (%s)\n", raison);
@@ -132,10 +173,13 @@ bool activer(Mode m) {
 }
 
 void afficherEtat() {
-  const char *noms[] = {"ARRET", "TOURNANT", "FIXE"};
+  const char *noms[] = {"ARRET", "TOURNANT", "FIXE", "GRADIENT"};
   Serial.printf("mode=%s f=%.2fHz B=%.2fmT dir=(%.1f,%.1f) sens=%d cal=(%.2f,%.2f,%.2f) charge=%.0fs\n",
                 noms[mode], freqHz, amplitude_mT, lacet, tangage, sens,
                 calib_mT[0], calib_mT[1], calib_mT[2], charge_s);
+  if (mode == GRADIENT)
+    Serial.printf("gradient axe=%c%c %.0f%% soit %.2f T/m\n", gradAxe ? 'Y' : 'X', gradSigne > 0 ? '+' : '-',
+                  gradFrac * 100, GRAD_PAR_CHAMP[gradAxe] * calib_mT[gradAxe] * 1e-3f * gradFrac);
 }
 
 void lancerEtape(int k) {
@@ -201,11 +245,29 @@ void calibrerAxe(int axe) {
   Serial.printf("CALAUTO axe %d : %.2f mT a 100%%\n", axe, mT);
 }
 
+void traiterGrad(const char *reste) {
+#if KIT_GRADIENT
+  char ax[4] = {0}; float pct = NAN;
+  int k = sscanf(reste, " %3s %f", ax, &pct);
+  String a(ax);
+  int axe = (a == "X+" || a == "X-") ? 0 : (a == "Y+" || a == "Y-") ? 1 : -1;
+  if (k < 2 || axe < 0 || !isfinite(pct) || pct <= 0 || pct > 100) {
+    Serial.println("GRAD refusee : GRAD X+|X-|Y+|Y- <1 a 100 %>"); return;
+  }
+  gradAxe = axe; gradSigne = ax[1] == '+' ? 1 : -1; gradFrac = pct / 100.0f;
+  if (activer(GRADIENT)) Serial.printf("GRAD %s %.0f%%\n", ax, pct);
+#else
+  (void)reste;
+  Serial.println("GRAD refusee : kit gradient absent (KIT_GRADIENT=0, voir nomenclature.md)");
+#endif
+}
+
 void traiter(String l) {
   l.trim(); l.toUpperCase();
   if (l.length() == 0) return;
   if (!(l == "STATUS")) derniereCommandeMs = millis();   // STATUS n'entretient pas le champ
   if (strncmp(l.c_str(), "SEQ", 3) == 0) { traiterSeq(l.c_str() + 3); return; }
+  if (strncmp(l.c_str(), "GRAD", 4) == 0) { traiterGrad(l.c_str() + 4); return; }
   char cmd[8] = {0}; float a = 0, b = 0, c = 0;
   int k = sscanf(l.c_str(), "%7s %f %f %f", cmd, &a, &b, &c);
   if ((k >= 2 && !isfinite(a)) || (k >= 3 && !isfinite(b)) || (k >= 4 && !isfinite(c))) {
@@ -227,7 +289,7 @@ void traiter(String l) {
   }
   else if (s == "STATUS") { afficherEtat(); }
   else if (s == "CALAUTO" && k >= 2) { calibrerAxe((int)a); }
-  else Serial.println("? commandes : ON OFF F B DIR REV HOLD CAL CALAUTO SEQ STATUS");
+  else Serial.println("? commandes : ON OFF F B DIR REV HOLD GRAD CAL CALAUTO SEQ STATUS");
 }
 
 void setup() {
@@ -239,6 +301,12 @@ void setup() {
     PWM_ATTACH(AXES[i].rpwm, 2*i, PWM_FREQ, PWM_BITS);
     PWM_ATTACH(AXES[i].lpwm, 2*i+1, PWM_FREQ, PWM_BITS);
   }
+#if KIT_GRADIENT
+  for (int i = 0; i < 2; i++) {
+    PWM_ATTACH(AXES2[i].rpwm, 6 + 2*i, PWM_FREQ, PWM_BITS);
+    PWM_ATTACH(AXES2[i].lpwm, 7 + 2*i, PWM_FREQ, PWM_BITS);
+  }
+#endif
   calculerBase();
   couper("démarrage");
 #if defined(ARDUINO_ARCH_ESP32)
@@ -283,15 +351,16 @@ void loop() {
   if (now - dernierUs < PERIODE_US) return;
   float dt = (now - dernierUs) * 1e-6f;
   dernierUs = now;
+  if (mode == GRADIENT) appliquerGradient();
   charge_s = 0;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < NB_BOBINES; i++) {
     float q = mode == ARRET ? 0.0f : dutyCarre[i];
     charge_axe[i] += (q - charge_axe[i] / TAU_S) * dt;
     if (charge_axe[i] < 0) charge_axe[i] = 0;
     if (charge_axe[i] > charge_s) charge_s = charge_axe[i];
   }
   if (mode != ARRET && charge_s > CHARGE_COUPURE) couper("budget thermique");
-  if (mode == ARRET) return;
+  if (mode == ARRET || mode == GRADIENT) return;
 
   float cu, sv;
   if (mode == TOURNANT) {

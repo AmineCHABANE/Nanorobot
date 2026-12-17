@@ -2,12 +2,16 @@
 
 [![tests](https://github.com/AmineCHABANE/Nanorobot/actions/workflows/tests.yml/badge.svg)](https://github.com/AmineCHABANE/Nanorobot/actions/workflows/tests.yml) · **[English](README.en.md)** · [Références](docs/references.md) · [Citer ce dépôt](CITATION.cff)
 
-**[Boutique : guides PDF et 6 TP corrigés](https://aminechabane.github.io/Nanorobot/)** · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
+**[Boutique : guide, 12 TP corrigés, labo virtuel, dès 9 €](https://aminechabane.github.io/Nanorobot/)** · [Atlas des technologies des nanorobots](https://aminechabane.github.io/Nanorobot/technologies.html) · [Catalogue de 324 microrobots](https://aminechabane.github.io/Nanorobot/catalogue.html) · [Démo gratuite du labo virtuel](https://aminechabane.github.io/Nanorobot/labo-virtuel.html) · [TP gratuit](https://aminechabane.github.io/Nanorobot/tp-gratuit.html) · [Calculateur de bobines de Helmholtz](https://aminechabane.github.io/Nanorobot/bobines-helmholtz-esp32.html)
 
 Un catalogue de 324 microrobots (17 architectures imprimables) pour 19 domaines de la vie, avec les fichiers d'impression, le pilote magnétique qui les active et les désactive, et la documentation de fabrication. Version 0.7 : chaque robot passe les tests automatiques (géométrie imprimable, simulation de nage, firmware), voir [docs/tests.md](docs/tests.md). Ce sont des points de départ à confirmer par une première impression.
 
 ![Architectures 1 à 6](docs/images/architectures.png)
 ![Architectures 7 à 12](docs/images/architectures-v03.png)
+
+## Windows : l'outil tout-en-un
+
+`Nanorobot.exe` réunit le catalogue, l'export des STL, l'hélice sur mesure, le calcul des bobines, l'essaim, la caractérisation et le pilotage, sans ligne de commande. Voir [appli/README.md](appli/README.md).
 
 ## Démarrer
 
@@ -28,13 +32,19 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | `scripts/essaim.py` | Calcule la séquence qui envoie chaque robot d'un trio ou d'un quatuor vers sa propre cible |
 | `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
 | [`controle/web/pilote.html`](controle/web/pilote.html) | Interface de pilotage dans le navigateur (Chrome ou Edge, câble USB), sans installation |
-| `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible |
+| `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible, évitement d'obstacles (`--eviter`) |
+| `scripts/missions.py` | Missions NU-1 au service de l'humanité (eau propre, diagnostic, agriculture, micro-fabrication, enseignement) : garde-fous, simulation et dessins, voir `humanite/` |
+| `scripts/essaim_boucle.py` | Essaim en boucle fermée : corrige chaque robot à partir des positions mesurées |
+| [`appli/`](appli/README.md) | Outil tout-en-un (Windows, macOS, Linux) et `Nanorobot.exe` |
 | [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
 | [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Versions, comment ajouter un robot |
 | `scripts/simulation.py` | Simulation de nage, décrochage, sédimentation, roulement et nombre de Reynolds |
 | `tests/` | Environ 380 tests automatiques, dont le firmware exécuté sur PC avec un Arduino simulé |
 | `controle/pilote_auto/caracteriser.py` | Caractérisation automatique : balayage en fréquence filmé, décrochage mesuré, simulation recalée |
 | [`docs/references.md`](docs/references.md) | Bibliographie : la source de chaque modèle et de chaque architecture |
+| [`docs/technologies.json`](docs/technologies.json) | Atlas des 24 technologies des micro- et nanorobots ([page web](https://aminechabane.github.io/Nanorobot/technologies.html)) |
+| [`docs/protocole-validation.md`](docs/protocole-validation.md) | Protocole de mesure réelle pour recaler la simulation (labo pilote) |
+| [`controle/levitation_acoustique/`](controle/levitation_acoustique/) | Lévitation acoustique 40 kHz (ESP32 + L298N) |
 | `scripts/helice.py` | Générateur d'hélice en ligne de commande, matrices d'impression (n x n) et estimation de vitesse et de fréquence de décrochage |
 | `design/helice-v1/` | Hélice v1, le premier robot recommandé |
 | `controle/firmware/` | Firmware ESP32 du champ magnétique tournant 3 axes (ON, OFF, fréquence, direction, marche arrière, arrêt d'urgence) |

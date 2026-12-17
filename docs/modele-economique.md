@@ -9,11 +9,14 @@ Aucune fabrication ni livraison. Les plans et le code restent gratuits sur ce d�
 
 | Offre | Prix (TVA non applicable, art. 293 B du CGI) | Contenu |
 | --- | --- | --- |
-| Guide PDF | 24 € | Construire son labo de microrobots magnétiques (10 pages) |
-| Pack enseignant | 49 € | 6 TP avec corrigés et grilles, licence individuelle |
-| Pack complet | 59 € | Guide + pack enseignant |
-| Licence établissement | 149 € | Pack complet, reproduction dans tout l'établissement |
-| Abonnement enseignant | 149 €/an | Nouvelles séquences de TP et fiches, 14 jours d'essai |
+| Guide PDF | 12 € | Construire son labo de microrobots magnétiques |
+| Pack enseignant | 19 € | TP 1 à 6 avec corrigés et grilles, licence individuelle |
+| Pack TP n° 2 | 15 € | TP 7 et 8 (essaim, nageur biodégradable) |
+| Pack TP n° 3 | 15 € | TP 9 à 12 (au-delà du magnétisme) |
+| Labo virtuel | 9 € | Simulateur hors ligne, missions notées, export CSV |
+| Pack intégral | 39 € | Guide + 12 TP + labo virtuel |
+| Licence établissement | 99 € | Pack intégral, reproduction dans tout l'établissement |
+| Club enseignant | 29 €/an | Tout le catalogue et chaque nouveau pack, 14 jours d'essai |
 
 Les contenus payants ne sont pas publiés dans ce dépôt.
 

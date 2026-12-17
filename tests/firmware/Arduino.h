@@ -10,6 +10,9 @@
 #include <map>
 #include <algorithm>
 
+#ifndef M_PI                      // MinGW (Windows) en -std=c++17 ne le définit pas
+#define M_PI 3.14159265358979323846
+#endif
 #define ESP_ARDUINO_VERSION_MAJOR 3
 #define OUTPUT 1
 #define INPUT_PULLUP 2

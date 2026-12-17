@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commander pour un établissement : devis, licence, facture | Nanorobot</title>
-<meta name="description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 149 €, TVA non applicable.">
+<meta name="description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 99 €, TVA non applicable.">
 <link rel="canonical" href="https://aminechabane.github.io/Nanorobot/etablissements.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Nanorobot">
 <meta property="og:title" content="Commander pour un établissement : devis, licence, facture | Nanorobot">
-<meta property="og:description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 149 €, TVA non applicable.">
+<meta property="og:description" content="Lycées, IUT, écoles : générez un devis au nom de votre établissement, puis payez par carte avec facture au nom de l'établissement. Licence établissement à 99 €, TVA non applicable.">
 <meta property="og:url" content="https://aminechabane.github.io/Nanorobot/etablissements.html">
 <meta property="og:image" content="https://aminechabane.github.io/Nanorobot/images/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
 <main>
 <h2>Quelle offre choisir ?</h2>
 <div class="scroll"><table><tr><th>Besoin</th><th>Offre</th><th>Prix</th></tr>
-<tr><td>Un enseignant, ses propres classes</td><td>Pack enseignant (6 TP)</td><td>49 €</td></tr>
-<tr><td>Un enseignant qui construit aussi le mini-labo</td><td>Pack complet (guide + 6 TP)</td><td>59 €</td></tr>
-<tr><td>Toute l'équipe, reproduction dans l'établissement, guide + 8 TP</td><td>Licence établissement</td><td>149 €</td></tr></table></div>
+<tr><td>Un enseignant, ses propres classes</td><td>Pack enseignant (6 TP)</td><td>19 €</td></tr>
+<tr><td>Un enseignant qui veut tout (mini-labo, 12 TP, simulateur)</td><td>Pack intégral (guide + 12 TP + labo virtuel)</td><td>39 €</td></tr>
+<tr><td>Toute l'équipe, reproduction dans l'établissement, guide + 12 TP + labo virtuel</td><td>Licence établissement</td><td>99 €</td></tr></table></div>
 <p class="soft">TVA non applicable, art. 293 B du CGI : le prix affiché est le prix payé.</p>
 <h2>Générer un devis</h2>
 <div class="box noprint">
@@ -38,12 +38,12 @@
 <label for="ad">Adresse</label><input id="ad" style="width:100%" placeholder="Rue, code postal, ville">
 <label for="ct">Demandeur</label><input id="ct" style="width:100%" placeholder="Nom, discipline">
 <label for="of">Offre</label>
-<select id="of" style="font:inherit;padding:8px;border-radius:6px"><option value="Licence établissement : guide + 8 TP (pack enseignant et pack TP n° 2), reproduction dans tout l'établissement|149">Licence établissement, 149 €</option><option value="Pack complet : guide de construction + pack enseignant 6 TP, licence individuelle|59">Pack complet, 59 €</option><option value="Pack enseignant : 6 TP corrigés, licence individuelle|49">Pack enseignant, 49 €</option></select>
+<select id="of" style="font:inherit;padding:8px;border-radius:6px"><option value="Licence établissement : guide + 12 TP (pack enseignant, packs TP n° 2 et 3) + labo virtuel, reproduction dans tout l'établissement|99">Licence établissement, 99 €</option><option value="Pack intégral : guide + 12 TP + labo virtuel, licence individuelle|39">Pack intégral, 39 €</option><option value="Pack enseignant : 6 TP corrigés, licence individuelle|19">Pack enseignant, 19 €</option></select>
 <div class="row"><button class="btn" id="go" type="button">Imprimer ou enregistrer le devis en PDF</button></div>
 </div>
 <div id="devis" class="box">
 <h3 style="margin-top:0">Devis <span id="num"></span></h3>
-<p><b>Émetteur</b> : Nanorobot, Amine Chabane, entrepreneur individuel<span id="siret"></span><br>Contenus numériques, <a href="./">aminechabane.github.io/Nanorobot</a></p>
+<p><b>Émetteur</b> : Nanorobot, Amine Chabane, entrepreneur individuel<span id="siret"></span><br>Contact : <a href="mailto:chabane.amine7@icloud.com">chabane.amine7@icloud.com</a><br>Contenus numériques, <a href="./">aminechabane.github.io/Nanorobot</a></p>
 <p><b>Client</b> : <span id="cli">(nom de l'établissement)</span><br><span id="cad"></span><br><span id="cct"></span></p>
 <p><b>Date</b> : <span id="dt"></span> · <b>Validité</b> : 30 jours</p>
 <table><tr><th>Désignation</th><th>Qté</th><th>Prix</th></tr><tr><td id="lib"></td><td>1</td><td id="px"></td></tr>
@@ -64,7 +64,7 @@ q('cli').textContent=q('et').value||'(nom de l\'établissement)';q('cad').textCo
 <ol><li>Faites valider le devis par votre gestionnaire.</li>
 <li>Réglez par carte (y compris carte achat) : saisissez le nom de l'établissement au paiement, il figurera sur la facture.</li>
 <li>Téléchargez les PDF dès la confirmation et partagez-les avec votre équipe selon la licence.</li></ol>
-<div class="cta"><h3>Licence établissement</h3><p>Guide et 8 TP pour toute l'équipe, reproduction autorisée dans tout l'établissement, facture au nom de l'établissement.</p><div class="row"><a class="btn" href="https://buy.stripe.com/eVq9AS2Y43QydcTfeJ6g803">Acheter la licence, 149 €</a><a class="btn ghost" href="tp-gratuit.html">Voir le TP gratuit</a></div></div>
+<div class="cta"><h3>Licence établissement</h3><p>Guide, 12 TP et labo virtuel pour toute l'équipe, reproduction autorisée dans tout l'établissement, facture au nom de l'établissement.</p><div class="row"><a class="btn" href="https://buy.stripe.com/6oU28qbuAbj03Cj3w16g80g">Acheter la licence, 99 €</a><a class="btn ghost" href="tp-gratuit.html">Voir le TP gratuit</a></div></div>
 </main>
 <footer><div class="in"><span>Nanorobot · contenus numériques · plans libres CERN-OHL-S et logiciel MIT · TVA non applicable, art. 293 B du CGI</span><span><a href="./">Boutique</a><a href="cgv.html">CGV et mentions légales</a></span></div></footer>
 </body>

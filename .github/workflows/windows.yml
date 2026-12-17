@@ -1,0 +1,114 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write      # joindre l'exe à la release
+  id-token: write      # attestation d'origine signée (Sigstore)
+  attestations: write
+
+jobs:
+  tests-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements-tests.txt
+      - run: python -m pytest -q tests
+
+  nanorobot-exe:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      SIGNPATH_ACTIF: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy networkx trimesh manifold3d pyinstaller
+      - name: Informations de version Windows
+        run: python appli/version_windows.py build/version.txt
+      - name: Construire Nanorobot.exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name Nanorobot
+          --icon appli/nanorobot.ico --version-file build/version.txt
+          --paths scripts --paths controle/pilote_auto --paths controle/calcul
+          --hidden-import catalogue --hidden-import formes --hidden-import helice --hidden-import essaim
+          --hidden-import simulation --hidden-import recalage --hidden-import caracteriser
+          --hidden-import bobines_helmholtz --hidden-import pilote_auto --hidden-import manifold3d
+          --collect-data trimesh
+          --add-data "controle/web;controle/web"
+          appli/nanorobot.py
+      - name: Vérifier l'exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/Nanorobot.exe -ArgumentList "--verifier" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Nanorobot.exe --verifier a échoué ($($p.ExitCode))" }
+      # Signature Authenticode : active dès que le certificat est configuré (voir CODE_SIGNING_POLICY.md).
+      # Sans les secrets, l'étape est sautée et l'exe reste non signé mais attesté.
+      - name: Envoyer l'exe non signé à SignPath
+        id: non-signe
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.SIGNPATH_ACTIF != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nanorobot-non-signe
+          path: dist/Nanorobot.exe
+      - name: Signer avec SignPath
+        if: steps.non-signe.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: Nanorobot
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.non-signe.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist
+      - name: Empreinte SHA-256
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/Nanorobot.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  Nanorobot.exe" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Attestation d'origine signée (vérifiable avec gh attestation verify)
+        if: github.event_name == 'push'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/Nanorobot.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nanorobot-Windows
+          path: |
+            dist/Nanorobot.exe
+            dist/SHA256SUMS.txt
+      - name: Lire la version
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path appli/nanorobot.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "tag=v$v.0" >> $env:GITHUB_OUTPUT
+      - name: Publier la version (main ou étiquette v*)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Nanorobot ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || steps.version.outputs.tag }}
+          body: |
+            Outil tout-en-un pour Windows : catalogue, export STL, hélice sur mesure, bobines, essaim, caractérisation, pilotage.
+            Télécharger Nanorobot.exe ci-dessous et le lancer. Tant que la signature Authenticode n'est pas en place, Windows SmartScreen peut avertir : « Informations complémentaires » puis « Exécuter quand même ».
+
+            Authenticité : l'exe est construit et vérifié par GitHub Actions à partir du commit ${{ github.sha }}, avec une attestation d'origine signée (Sigstore). Pour la contrôler : `gh attestation verify Nanorobot.exe --repo AmineCHABANE/Nanorobot`. Empreinte SHA-256 : fichier SHA256SUMS.txt. Politique de signature : CODE_SIGNING_POLICY.md. Notes : CHANGELOG.md.
+          files: |
+            dist/Nanorobot.exe
+            dist/SHA256SUMS.txt

@@ -17,7 +17,8 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Pince à deux billes aimantées (PIN) | fait (v0.6) | Saisir et relâcher sans pousser | Billes NdFeB libres : champ selon leur axe = serre, perpendiculaire = ouvre ; résine flexible obligatoire (en résine rigide l'ouverture tombe sous 0,05 mm) |
 | Cube modulaire à bille (CUB) | fait (v0.6) | Structures qui s'assemblent seules, kit éducatif | Cube creux + bille NdFeB libre ; deux cubes se tiennent avec 7 à 14 fois leur poids |
 | Nageur à queue souple | prochaine | Plus rapide dans les liquides épais | Tête rigide + queue en hydrogel (Purdue 2023) |
-| Robot à interrupteur thermique | prochaine | Désactivation définitive programmée | Hydrogel qui se dissout au-dessus d'une température |
+| Robot à interrupteur thermique (INT) | fait (modèle) | S'active ou se désactive avec la température, de façon réversible ; adressage thermique d'un essaim ; arrêt sûr en milieu trop chaud | Bâtonnet doux à point de Curie bas (ferrite thermique 35/45/60 °C, Ni-Cu, gadolinium) à la place de l'aimant du MIL-M : `scripts/interrupteur.py`. Reste : pièce STL et mesures |
+| Désactivation définitive programmée | recherche | Robot qui disparaît après usage | Hydrogel qui se dissout au-dessus d'une température (voir aussi TP 11, alginate + citrate) |
 | Trajectoires programmées (SEQ) | fait | Enchaîner directions, fréquences et durées | `SEQ ADD/RUN`, arrêt d'urgence prioritaire |
 | Tapis de cils inclinés (CIL, Lab Chip 2025) | écartée (v0.6) | Pomper un liquide sans pièce mobile câblée | Calcul fait : un cil de 240 × 24 µm nickelé (150 nm) ne fléchit que d'environ 0,03° à 10 mT, même en IP-PDMS. Il faut des cils en composite chargé de poudre NdFeB : hors de nos procédés pour l'instant |
 | Patineur d'interface (GER) | prochaine | Ramasser microplastiques ou gouttes d'huile à la surface | Pattes hydrophobes, tiré par un gradient : demande le mode gradient ci-dessous (PMC9837820) |
@@ -40,9 +41,10 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Interface web de pilotage (WebSerial) | fait | `controle/web/pilote.html` |
 | Recalage de la simulation sur des mesures | fait | `scripts/recalage.py` corrige l'efficacité magnétique |
 | Essaim en 2D | fait | `essaim.py --2d` : un passage selon x puis selon y |
-| Essaim en boucle fermée | prochaine | Corriger chaque robot en continu grâce au suivi multi-robots |
-| Évitement d'obstacles | prochaine | Planifier un chemin autour d'obstacles vus à la caméra |
-| Mode gradient (`GRAD x+ 50%`) | prochaine | Tirer un robot en ligne droite : un pont en H par bobine, environ 0,3 T/m estimés (MicroRoboScope, arXiv 2510.10392) |
+| Essaim en boucle fermée | fait (v0.8) | `scripts/essaim_boucle.py` : erreur divisée par plus de 3 quand le modèle se trompe de 20 % |
+| Évitement d'obstacles | fait (v0.8) | `pilote_auto.py --eviter` : chemin A* autour des obstacles vus à la caméra |
+| Outil tout-en-un Windows | fait (v0.8) | `Nanorobot.exe`, construit et vérifié par la CI |
+| Mode gradient (`GRAD X+ 50`) | fait | Tirer un robot en ligne droite : kit de 2 BTS7960 (16 €), paire anti-Helmholtz, 0,40 T/m à 1,5 A calculés (`scripts/gradient.py`), firmware `KIT_GRADIENT`. Reste : bouton dans l'interface web, étapes GRAD dans les séquences |
 | Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
 | Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
 | Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
