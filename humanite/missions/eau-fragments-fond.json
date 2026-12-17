@@ -1,0 +1,27 @@
+{
+  "id": "eau-fragments-fond",
+  "titre": "Eau propre : ramasser des fragments de plastique au fond",
+  "besoin": "Microplastiques dans l'eau douce",
+  "contexte": "1 personne sur 4 n'a pas d'eau potable gérée en toute sécurité (OMS-UNICEF, 2025). Démonstration et recherche : trier et compter les fragments d'un échantillon d'eau prélevé, sans filtre ni pompe.",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire (culbuteur millimétrique) en attendant le corps NU-1"},
+  "outil": "pince",
+  "arene": {
+    "type": "bac_ferme", "liquide": "eau", "largeur_mm": 60, "hauteur_mm": 60,
+    "depart": [30, 4], "depot": [0, 0, 60, 8]
+  },
+  "objets": [{"type": "fragment-PET", "nombre": 12, "zone": [4, 14, 56, 56], "proprietes": {"taille_mm": 1.0}}],
+  "cible": {"type": "fragment-PET"},
+  "commande": {"champ_mT": 10, "frequence_Hz": 2, "duree_max_s": 900},
+  "gestes": [
+    {"geste": "pour_chaque", "objets": "fragment-PET", "ordre": "plus_proche", "faire": [
+      {"geste": "aller", "vers": "objet"},
+      {"geste": "saisir", "essais_max": 3},
+      {"geste": "aller", "vers": "depot_proche"},
+      {"geste": "lacher"}
+    ]}
+  ],
+  "sources": [
+    "https://www.who.int/news/item/26-08-2025-1-in-4-people-globally-still-lack-access-to-safe-drinking-water---who--unicef",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11112980"
+  ]
+}

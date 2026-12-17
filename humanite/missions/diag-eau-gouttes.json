@@ -1,0 +1,34 @@
+{
+  "id": "diag-eau-gouttes",
+  "titre": "Diagnostic à bas coût : analyser une eau en trois gouttes",
+  "besoin": "Analyses d'eau là où il n'y a pas de laboratoire",
+  "contexte": "Une goutte d'eau à tester est déposée trois fois dans un bain d'huile de silicone ; le godet porte chaque goutte dans un puits de réactif de kit d'aquarium (pH, nitrates, chlore), le corps agite, la caméra lit la couleur. Ni pompe ni tube. Inspiré du robot à gouttes de Sun et al. (Nanotechnology and Precision Engineering, 2025).",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
+  "outil": "godet",
+  "arene": {
+    "type": "bac_ferme", "liquide": "huile de silicone 50 cSt", "largeur_mm": 50, "hauteur_mm": 32,
+    "depart": [4, 16],
+    "puits": {"echantillon": [8, 16], "pH": [32, 26], "nitrates": [36, 16], "chlore": [32, 6]}
+  },
+  "objets": [
+    {"type": "goutte", "positions": [[8, 16]], "proprietes": {"destination": "pH", "volume_uL": 5}},
+    {"type": "goutte", "positions": [[8, 16]], "proprietes": {"destination": "nitrates", "volume_uL": 5}},
+    {"type": "goutte", "positions": [[8, 16]], "proprietes": {"destination": "chlore", "volume_uL": 5}}
+  ],
+  "cible": {"type": "goutte"},
+  "commande": {"champ_mT": 8, "frequence_Hz": 1, "duree_max_s": 600},
+  "gestes": [
+    {"geste": "pour_chaque", "objets": "goutte", "ordre": "fichier", "faire": [
+      {"geste": "aller", "vers": "objet"},
+      {"geste": "saisir"},
+      {"geste": "aller", "vers": "@destination"},
+      {"geste": "lacher"},
+      {"geste": "agiter", "duree_s": 20, "f_hz": 3},
+      {"geste": "mesurer", "capteur": "camera", "duree_s": 30}
+    ]}
+  ],
+  "sources": [
+    "https://www.aip.org/aipp/magnetic-microrobot-mechanically-mixes-microscopic-materials",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11986900/"
+  ]
+}

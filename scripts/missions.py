@@ -1,0 +1,518 @@
+"""Missions de la plateforme NU-1 : format de fichier, garde-fous et simulation.
+
+Une mission décrit un besoin humain (eau propre, diagnostic, agriculture...)
+comme une suite de gestes simples (aller, saisir, lâcher, balayer, agiter,
+mesurer). Ce module :
+
+1. vérifie qu'une mission respecte les règles de sûreté du projet
+   (bac fermé, champ de 1 à 50 mT, aucun usage sur l'humain, gestes connus) ;
+2. la simule en 2D dans son bac pour estimer durée, objets ramenés et pauses
+   de refroidissement des bobines : c'est une preuve de concept chiffrée
+   avant le premier essai sur le banc ;
+3. écrit un rapport Markdown et un dessin SVG de la trajectoire.
+
+Les vitesses viennent du catalogue (vitesse utile du corps), multipliées par
+le facteur de l'outil clipsé. Les taux de prise des outils sont des
+estimations (humanite/outils.json) : le banc les recalera.
+
+Utilisation :
+    python scripts/missions.py                      # toutes les missions
+    python scripts/missions.py humanite/missions/eau-fragments-fond.json
+    python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import random
+import re
+import sys
+from dataclasses import dataclass, field
+
+RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+DOSSIER_MISSIONS = os.path.join(RACINE, "humanite", "missions")
+FICHIER_OUTILS = os.path.join(RACINE, "humanite", "outils.json")
+FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
+
+GESTES = {"aller", "saisir", "lacher", "balayer", "agiter", "mesurer", "attendre",
+          "pour_chaque", "points_de_passage"}
+CHAMP_MIN_MT, CHAMP_MAX_MT = 1.0, 50.0          # bornes de CAL dans le firmware
+BUDGET_THERMIQUE_S = 480.0                       # ~8 min à pleine puissance (controle/nomenclature.md)
+CHAMP_PLEINE_PUISSANCE_MT = 10.0                 # hypothèse prudente : 10 mT = pleine puissance
+PAUSE_REFROIDISSEMENT_S = 300.0                  # estimation, à mesurer
+TOLERANCE_ARRIVEE_MM = 0.5
+DUREE_BASCULE_S = 0.5                            # réorienter le champ pour serrer ou lâcher
+
+
+class MissionInvalide(ValueError):
+    pass
+
+
+# --------------------------------------------------------------------------- chargement
+
+def charger_json(chemin):
+    with open(chemin, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def outils_par_id(chemin=FICHIER_OUTILS):
+    return {o["id"]: o for o in charger_json(chemin)["outils"]}
+
+
+def robot_catalogue(rid, chemin=FICHIER_CATALOGUE):
+    for r in charger_json(chemin):
+        if r["id"] == rid:
+            return r
+    raise MissionInvalide(f"robot {rid!r} absent du catalogue")
+
+
+def vitesse_corps_mm_s(mission, robot):
+    """Vitesse du corps seul : celle de la mission si donnée, sinon celle du catalogue."""
+    corps = mission["corps"]
+    if "vitesse_mm_s" in corps:
+        return float(corps["vitesse_mm_s"])
+    m = re.match(r"\s*([0-9]+(?:[.,][0-9]+)?)\s*mm/s", str(robot.get("vitesse_utile", "")))
+    if not m:
+        raise MissionInvalide(f"vitesse inconnue pour {robot['id']} : donner corps.vitesse_mm_s")
+    return float(m.group(1).replace(",", "."))
+
+
+# --------------------------------------------------------------------------- garde-fous
+
+def _gestes_a_plat(gestes):
+    for g in gestes:
+        yield g
+        if g.get("geste") == "pour_chaque":
+            yield from _gestes_a_plat(g.get("faire", []))
+
+
+def verifier(mission, outils=None):
+    """Lève MissionInvalide si la mission enfreint une règle ; renvoie la liste des avertissements."""
+    outils = outils or outils_par_id()
+    avert = []
+    for cle in ("id", "titre", "besoin", "corps", "outil", "arene", "commande", "gestes"):
+        if cle not in mission:
+            raise MissionInvalide(f"champ obligatoire manquant : {cle}")
+    if mission.get("usage_sur_humain") or mission.get("usage_sur_animal"):
+        raise MissionInvalide("usage sur l'humain ou l'animal exclu par les règles de sûreté (docs/surete.md)")
+    if mission.get("auto_replication"):
+        raise MissionInvalide("auto-réplication exclue par les règles de sûreté")
+    arene = mission["arene"]
+    if arene.get("type") != "bac_ferme":
+        raise MissionInvalide("une mission se déroule dans un bac fermé sur le banc (arene.type = 'bac_ferme') : rien n'est lâché dans la nature")
+    if not (arene.get("largeur_mm", 0) > 0 and arene.get("hauteur_mm", 0) > 0):
+        raise MissionInvalide("dimensions du bac invalides")
+    champ = float(mission["commande"].get("champ_mT", 0))
+    if not (CHAMP_MIN_MT <= champ <= CHAMP_MAX_MT) or math.isnan(champ):
+        raise MissionInvalide(f"champ {champ} mT hors de 1 à 50 mT (limites du firmware)")
+    if mission["outil"] not in outils:
+        raise MissionInvalide(f"outil inconnu : {mission['outil']}")
+    outil = outils[mission["outil"]]
+    for g in _gestes_a_plat(mission["gestes"]):
+        nom = g.get("geste")
+        if nom not in GESTES:
+            raise MissionInvalide(f"geste inconnu : {nom!r}")
+        besoin_outil = nom in ("saisir", "lacher", "balayer") or (nom == "mesurer" and g.get("capteur", "camera") != "camera")
+        if besoin_outil and nom not in outil["gestes"]:
+            raise MissionInvalide(f"l'outil {outil['id']} ne sait pas faire le geste {nom}")
+    if champ > CHAMP_PLEINE_PUISSANCE_MT:
+        avert.append(f"champ de {champ} mT au-dessus de 10 mT : pauses de refroidissement fréquentes")
+    return avert
+
+
+# --------------------------------------------------------------------------- simulation
+
+@dataclass
+class Objet:
+    nom: str
+    type: str
+    x: float
+    y: float
+    props: dict = field(default_factory=dict)
+    etat: str = "libre"          # libre, porte, depose, manque
+
+    def __post_init__(self):
+        self.x0, self.y0 = self.x, self.y
+
+
+@dataclass
+class Rapport:
+    mission: str
+    titre: str
+    duree_s: float = 0.0
+    duree_active_s: float = 0.0
+    distance_mm: float = 0.0
+    pauses: int = 0
+    objets_cibles: int = 0
+    objets_deposes: int = 0
+    objets_manques: int = 0
+    mesures: list = field(default_factory=list)
+    trajectoire: list = field(default_factory=list)
+    journal: list = field(default_factory=list)
+    avertissements: list = field(default_factory=list)
+    vitesse_mm_s: float = 0.0
+    arret: str = "champ coupé en fin de mission"
+
+    @property
+    def taux_reussite(self):
+        return self.objets_deposes / self.objets_cibles if self.objets_cibles else 1.0
+
+    def resume(self):
+        return {
+            "mission": self.mission, "duree_s": round(self.duree_s, 1),
+            "duree_active_s": round(self.duree_active_s, 1), "distance_mm": round(self.distance_mm, 1),
+            "pauses_refroidissement": self.pauses, "objets_cibles": self.objets_cibles,
+            "objets_deposes": self.objets_deposes, "objets_manques": self.objets_manques,
+            "taux_reussite": round(self.taux_reussite, 3), "mesures": self.mesures,
+            "vitesse_mm_s": round(self.vitesse_mm_s, 2), "arret": self.arret,
+        }
+
+
+class Simulateur:
+    def __init__(self, mission, outils=None, catalogue=FICHIER_CATALOGUE, graine=None, facteur_prise=1.0):
+        self.m = mission
+        self.outils = outils or outils_par_id()
+        self.r = Rapport(mission["id"], mission["titre"])
+        self.r.avertissements = verifier(mission, self.outils)
+        self.outil = dict(self.outils[mission["outil"]])
+        self.outil["taux_prise"] = min(1.0, self.outil["taux_prise"] * facteur_prise)
+        robot = robot_catalogue(mission["corps"]["robot"], catalogue)
+        self.v = vitesse_corps_mm_s(mission, robot) * self.outil["facteur_vitesse"]
+        self.r.vitesse_mm_s = self.v
+        a = mission["arene"]
+        self.L, self.H = float(a["largeur_mm"]), float(a["hauteur_mm"])
+        self.depot = a.get("depot")                       # [x0, y0, x1, y1]
+        self.puits = {k: tuple(v) for k, v in a.get("puits", {}).items()}
+        self.x, self.y = map(float, a.get("depart", [self.L / 2, self.H / 2]))
+        self.r.trajectoire.append((self.x, self.y))
+        self.hasard = random.Random(mission.get("graine", 1) if graine is None else graine)
+        champ = float(mission["commande"]["champ_mT"])
+        self.budget = BUDGET_THERMIQUE_S * (CHAMP_PLEINE_PUISSANCE_MT / champ) ** 2
+        self.chauffe = 0.0
+        self.charge: list[Objet] = []
+        self.courant: Objet | None = None
+        self.objets = self._placer_objets(mission.get("objets", []))
+        self.r.objets_cibles = sum(1 for o in self.objets if self._est_cible(o))
+
+    # -- objets
+    def _placer_objets(self, groupes):
+        objets = []
+        for g in groupes:
+            zone = g.get("zone", [0, 0, self.L, self.H])
+            if "positions" in g:
+                positions = [tuple(p) for p in g["positions"]]
+            else:
+                positions = [(self.hasard.uniform(zone[0], zone[2]), self.hasard.uniform(zone[1], zone[3]))
+                             for _ in range(int(g["nombre"]))]
+            for i, (x, y) in enumerate(positions):
+                objets.append(Objet(f"{g['type']}-{i + 1}", g["type"], x, y, dict(g.get("proprietes", {}))))
+        return objets
+
+    def _est_cible(self, o):
+        cible = self.m.get("cible")
+        if not cible:
+            return False
+        if o.type != cible.get("type"):
+            return False
+        return all(o.props.get(k) == v for k, v in cible.get("filtre", {}).items())
+
+    def _dans_depot(self, x, y):
+        if not self.depot:
+            return False
+        x0, y0, x1, y1 = self.depot
+        return x0 <= x <= x1 and y0 <= y <= y1
+
+    # -- temps et chaleur
+    def _actif(self, dt):
+        """Temps passé avec le champ allumé ; insère une pause quand le budget thermique est épuisé."""
+        while dt > 0:
+            reste = self.budget - self.chauffe
+            pas = min(dt, reste)
+            self.chauffe += pas
+            self.r.duree_s += pas
+            self.r.duree_active_s += pas
+            dt -= pas
+            if self.chauffe >= self.budget - 1e-9:
+                self.r.pauses += 1
+                self.r.duree_s += PAUSE_REFROIDISSEMENT_S
+                self.chauffe = 0.0
+                self.r.journal.append(f"pause de refroidissement des bobines ({PAUSE_REFROIDISSEMENT_S:.0f} s)")
+
+    def _inactif(self, dt):
+        self.r.duree_s += dt
+        self.chauffe = max(0.0, self.chauffe - dt * self.budget / PAUSE_REFROIDISSEMENT_S)
+
+    # -- déplacements
+    def _resoudre_cible(self, vers):
+        if isinstance(vers, (list, tuple)):
+            return float(vers[0]), float(vers[1])
+        if vers == "objet":
+            if self.courant is None:
+                raise MissionInvalide("'aller vers objet' hors d'une boucle pour_chaque")
+            return self.courant.x, self.courant.y
+        if vers == "@destination":
+            if self.courant is None or "destination" not in self.courant.props:
+                raise MissionInvalide("'@destination' demande un objet courant qui a une destination")
+            return self._resoudre_cible(self._dest(self.courant))
+        if vers == "depot_proche":
+            if not self.depot:
+                raise MissionInvalide("aucune zone de dépôt dans l'arène")
+            x0, y0, x1, y1 = self.depot
+            return min(max(self.x, x0 + 1), x1 - 1), min(max(self.y, y0 + 1), y1 - 1)
+        if vers == "depot":
+            if not self.depot:
+                raise MissionInvalide("aucune zone de dépôt dans l'arène")
+            x0, y0, x1, y1 = self.depot
+            return (x0 + x1) / 2, (y0 + y1) / 2
+        if isinstance(vers, str) and vers.startswith("puits:"):
+            nom = vers.split(":", 1)[1]
+            if nom not in self.puits:
+                raise MissionInvalide(f"puits inconnu : {nom}")
+            return self.puits[nom]
+        raise MissionInvalide(f"destination inconnue : {vers!r}")
+
+    @staticmethod
+    def _dest(o):
+        d = o.props["destination"]
+        return d if isinstance(d, (list, tuple)) else "puits:" + d
+
+    def _bien_place(self, o):
+        if self._dans_depot(o.x, o.y):
+            return True
+        if "destination" in o.props:
+            dx, dy = self._resoudre_cible(self._dest(o))
+            return math.hypot(dx - o.x, dy - o.y) <= TOLERANCE_ARRIVEE_MM
+        return False
+
+    def _aller(self, x, y):
+        x = min(max(x, 0.0), self.L)
+        y = min(max(y, 0.0), self.H)
+        d = math.hypot(x - self.x, y - self.y)
+        if d > TOLERANCE_ARRIVEE_MM:
+            self._actif(d / self.v)
+            self.r.distance_mm += d
+        self.x, self.y = x, y
+        for o in self.charge:
+            o.x, o.y = x, y
+        self.r.trajectoire.append((x, y))
+
+    # -- gestes
+    def executer(self):
+        self._suite(self.m["gestes"])
+        if self.charge:
+            self.r.journal.append(f"{len(self.charge)} objet(s) encore portés à la fin")
+        self.r.objets_deposes = sum(1 for o in self.objets if self._est_cible(o) and o.etat == "depose")
+        self.r.objets_manques = sum(1 for o in self.objets if self._est_cible(o) and o.etat != "depose")
+        duree_max = self.m["commande"].get("duree_max_s")
+        if duree_max and self.r.duree_s > duree_max:
+            self.r.avertissements.append(f"durée {self.r.duree_s:.0f} s au-delà du maximum prévu ({duree_max} s)")
+        return self.r
+
+    def _suite(self, gestes):
+        for g in gestes:
+            getattr(self, "_g_" + g["geste"])(g)
+
+    def _g_aller(self, g):
+        self._aller(*self._resoudre_cible(g["vers"]))
+
+    def _g_points_de_passage(self, g):
+        for p in g["points"]:
+            self._aller(*p)
+        self.r.journal.append(f"{len(g['points'])} points de passage franchis")
+
+    def _g_attendre(self, g):
+        self._inactif(float(g["duree_s"]))
+
+    def _g_saisir(self, g):
+        if self.courant is None or self.courant.etat != "libre":
+            raise MissionInvalide("'saisir' sans objet libre courant")
+        if len(self.charge) >= self.outil["capacite"]:
+            raise MissionInvalide("outil déjà plein")
+        essais = int(g.get("essais_max", 3))
+        for _ in range(essais):
+            self._actif(self.outil["duree_prise_s"] + DUREE_BASCULE_S)
+            if self.hasard.random() < self.outil["taux_prise"]:
+                self.courant.etat = "porte"
+                self.charge.append(self.courant)
+                return
+            # léger recul et nouvel essai
+            self._actif(1.0 / self.v)
+        self.courant.etat = "manque"
+        self.r.journal.append(f"{self.courant.nom} manqué après {essais} essais")
+
+    def _g_lacher(self, g):
+        self._actif(DUREE_BASCULE_S)
+        for o in self.charge:
+            o.x, o.y = self.x, self.y
+            o.etat = "depose" if self._bien_place(o) else "libre"
+        self.charge = []
+
+    def _g_agiter(self, g):
+        self._actif(float(g["duree_s"]))
+        self.r.journal.append(f"agitation {g['duree_s']} s à {g.get('f_hz', 2)} Hz en ({self.x:.0f}, {self.y:.0f})")
+
+    def _g_mesurer(self, g):
+        # Le champ est coupé pendant la lecture de couleur à la caméra.
+        self._inactif(float(g.get("duree_s", 5)))
+        lieu = next((k for k, p in self.puits.items() if math.hypot(p[0] - self.x, p[1] - self.y) < 2), None)
+        self.r.mesures.append({"capteur": g.get("capteur", "couleur"), "lieu": lieu,
+                               "t_s": round(self.r.duree_s, 1)})
+
+    def _g_pour_chaque(self, g):
+        candidats = [o for o in self.objets if o.type == g["objets"] and o.etat == "libre"
+                     and all(o.props.get(k) == v for k, v in g.get("filtre", {}).items())]
+        while candidats:
+            if g.get("ordre", "plus_proche") == "plus_proche":
+                candidats.sort(key=lambda o: math.hypot(o.x - self.x, o.y - self.y))
+            self.courant = candidats.pop(0)
+            self._suite(g["faire"])
+            self.courant = None
+
+    def _g_balayer(self, g):
+        """Balayage en allers-retours vers le dépôt : la lame emporte ce qu'elle croise, jusqu'à sa capacité."""
+        if not self.depot:
+            raise MissionInvalide("balayer demande une zone de dépôt")
+        x0, y0, x1, y1 = self.depot
+        largeur = self.outil["largeur_mm"]
+        voies = max(1, math.ceil(self.L / largeur))
+        types = set(g.get("objets", [])) or None
+        for i in range(voies):
+            xv = min(self.L, (i + 0.5) * largeur)
+            self._aller(xv, self.H)                       # haut du bac
+            for _ in range(int(g.get("passes", 1))):
+                portes = []
+                for o in self.objets:
+                    if o.etat != "libre" or (types and o.type not in types):
+                        continue
+                    if abs(o.x - xv) <= largeur / 2 and len(portes) < self.outil["capacite"]:
+                        if self.hasard.random() < self.outil["taux_prise"]:
+                            portes.append(o)
+                self._aller(xv, (y0 + y1) / 2)            # descend vers la bande de dépôt
+                for o in portes:
+                    o.x, o.y = xv, (y0 + y1) / 2
+                    o.etat = "depose" if self._dans_depot(o.x, o.y) else "libre"
+                self._aller(xv, self.H)
+        self.r.journal.append(f"balayage en {voies} voies de {largeur} mm")
+
+
+def simuler(mission, **kw):
+    return Simulateur(mission, **kw).executer()
+
+
+def simuler_repete(mission, n=50, **kw):
+    """Moyenne sur n tirages de hasard (prises ratées, positions) : plus honnête qu'un seul essai.
+
+    facteur_prise=0.5 donne le scénario pessimiste (outil deux fois moins fiable que prévu)."""
+    res = [Simulateur(mission, graine=i + 1, **kw).executer() for i in range(n)]
+    taux = sorted(r.taux_reussite for r in res)
+    durees = sorted(r.duree_s for r in res)
+    return {
+        "taux_moyen": sum(taux) / n, "taux_p10": taux[int(0.1 * (n - 1))],
+        "duree_mediane_s": durees[n // 2], "duree_p90_s": durees[int(0.9 * (n - 1))],
+    }
+
+
+# --------------------------------------------------------------------------- sorties
+
+COULEURS = {"verte": "#2e7d32", "rouge": "#c62828", "bleue": "#1565c0", "jaune": "#f9a825"}
+
+
+def svg(mission, rapport, simulateur=None, echelle=6.0):
+    a = mission["arene"]
+    L, H = a["largeur_mm"], a["hauteur_mm"]
+    echelle = max(echelle, 640.0 / L)
+    W, Hh = L * echelle, H * echelle
+    def px(x, y):
+        return x * echelle, (H - y) * echelle
+    lignes = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {Hh + 44:.0f}" font-family="sans-serif" font-size="13">',
+              f'<rect x="0" y="0" width="{W:.0f}" height="{Hh:.0f}" fill="#f4f8fb" stroke="#555"/>']
+    if a.get("depot"):
+        x0, y0, x1, y1 = a["depot"]
+        X0, Y1 = px(x0, y1)
+        lignes.append(f'<rect x="{X0:.1f}" y="{Y1:.1f}" width="{(x1 - x0) * echelle:.1f}" height="{(y1 - y0) * echelle:.1f}" fill="#c8e6c9" stroke="#2e7d32"/>')
+    for nom, (x, y) in a.get("puits", {}).items():
+        X, Y = px(x, y)
+        lignes.append(f'<circle cx="{X:.1f}" cy="{Y:.1f}" r="{3 * echelle:.1f}" fill="#fff3e0" stroke="#ef6c00"/>'
+                      f'<text x="{X:.1f}" y="{Y - 3.5 * echelle:.1f}" text-anchor="middle">{nom}</text>')
+    pts = " ".join(f"{px(x, y)[0]:.1f},{px(x, y)[1]:.1f}" for x, y in rapport.trajectoire)
+    lignes.append(f'<polyline points="{pts}" fill="none" stroke="#1565c0" stroke-width="1.5" stroke-opacity="0.7"/>')
+    if simulateur:
+        for o in simulateur.objets:
+            if (o.x0, o.y0) != (o.x, o.y):
+                X0, Y0 = px(o.x0, o.y0)
+                lignes.append(f'<circle cx="{X0:.1f}" cy="{Y0:.1f}" r="{0.8 * echelle:.1f}" fill="none" stroke="#9e9e9e" stroke-dasharray="2 2"/>')
+            X, Y = px(o.x, o.y)
+            c = COULEURS.get(o.props.get("couleur"), "#616161")
+            contour = "#000" if o.etat == "depose" else ("#c62828" if o.etat == "manque" else "none")
+            lignes.append(f'<circle cx="{X:.1f}" cy="{Y:.1f}" r="{0.8 * echelle:.1f}" fill="{c}" stroke="{contour}"/>')
+    X, Y = px(*rapport.trajectoire[0])
+    lignes.append(f'<rect x="{X - 4:.1f}" y="{Y - 4:.1f}" width="8" height="8" fill="#000"/>')
+    lignes.append(f'<text x="4" y="{Hh + 17:.0f}" font-weight="bold">{mission["titre"]}</text>')
+    lignes.append(f'<text x="4" y="{Hh + 36:.0f}">simulation : {rapport.duree_s:.0f} s, '
+                  f'{rapport.objets_deposes}/{rapport.objets_cibles} objets, {rapport.pauses} pause(s), '
+                  f'{rapport.distance_mm:.0f} mm parcourus</text>')
+    lignes.append("</svg>")
+    return "\n".join(lignes)
+
+
+def lister_missions(dossier=DOSSIER_MISSIONS):
+    return sorted(os.path.join(dossier, f) for f in os.listdir(dossier) if f.endswith(".json"))
+
+
+def rapport_markdown(lignes):
+    out = ["# Résultats des missions NU-1 (simulation)", "",
+           "Généré par `python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md`.",
+           "Chiffres simulés avec des taux de prise ESTIMÉS (humanite/outils.json), moyenne sur 50 tirages : "
+           "ce sont des objectifs à vérifier sur le banc, pas des mesures.", "",
+           "Colonne « outil 2 fois moins fiable » : même mission avec des taux de prise divisés par deux.", "",
+           "| Mission | Besoin | Outil | Vitesse (mm/s) | Réussite moyenne | Réussite (pire 10 %) | Outil 2 fois moins fiable | Durée médiane | Pauses | Dessin |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for m, r, stats in lignes:
+        out.append(f"| {m['titre']} | {m['besoin']} | {m['outil']} | {r.vitesse_mm_s:.1f} | "
+                   f"{stats['taux_moyen'] * 100:.0f} % | {stats['taux_p10'] * 100:.0f} % | {stats['taux_pessimiste'] * 100:.0f} % | "
+                   f"{stats['duree_mediane_s'] / 60:.1f} min | {r.pauses} | [svg]({m['id']}.svg) |")
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("missions", nargs="*", help="fichiers mission (défaut : humanite/missions/*.json)")
+    p.add_argument("--svg", help="dossier où écrire un SVG par mission")
+    p.add_argument("--rapport", help="fichier Markdown de synthèse")
+    p.add_argument("--json", action="store_true", help="afficher les résultats en JSON")
+    a = p.parse_args(argv)
+    fichiers = a.missions or lister_missions()
+    lignes, code = [], 0
+    for f in fichiers:
+        m = charger_json(f)
+        try:
+            sim = Simulateur(m)
+            r = sim.executer()
+        except MissionInvalide as e:
+            print(f"REFUSÉE {os.path.basename(f)} : {e}", file=sys.stderr)
+            code = 1
+            continue
+        stats = simuler_repete(m)
+        stats["taux_pessimiste"] = simuler_repete(m, facteur_prise=0.5)["taux_moyen"]
+        lignes.append((m, r, stats))
+        if a.json:
+            print(json.dumps({**r.resume(), **{k: round(v, 3) for k, v in stats.items()}}, ensure_ascii=False))
+        else:
+            print(f"{m['id']:<28} {r.duree_s / 60:5.1f} min  {r.objets_deposes}/{r.objets_cibles} objets  "
+                  f"réussite moyenne {stats['taux_moyen'] * 100:3.0f} % (pessimiste {stats['taux_pessimiste'] * 100:3.0f} %)  pauses {r.pauses}")
+            for av in r.avertissements:
+                print(f"  attention : {av}")
+        if a.svg:
+            os.makedirs(a.svg, exist_ok=True)
+            with open(os.path.join(a.svg, m["id"] + ".svg"), "w", encoding="utf-8") as fo:
+                fo.write(svg(m, r, sim))
+    if a.rapport and lignes:
+        with open(a.rapport, "w", encoding="utf-8") as fo:
+            fo.write(rapport_markdown(lignes))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

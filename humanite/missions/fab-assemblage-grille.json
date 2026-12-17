@@ -1,0 +1,26 @@
+{
+  "id": "fab-assemblage-grille",
+  "titre": "Micro-fabrication : poser quatre micro-pièces sur une grille",
+  "besoin": "Assembler des pièces trop petites pour les doigts",
+  "contexte": "Placement de 4 micro-pièces (billes de verre de 1 mm, futurs composants) sur 4 emplacements à 0,5 mm près : le geste de base d'un atelier d'assemblage sans pince à épiler.",
+  "corps": {"robot": "EDU-04-CUM-M", "note": "corps provisoire"},
+  "outil": "pince",
+  "arene": {"type": "bac_ferme", "liquide": "glycérine", "largeur_mm": 50, "hauteur_mm": 40, "depart": [25, 4]},
+  "objets": [
+    {"type": "piece", "positions": [[6, 6]], "proprietes": {"destination": [30, 28]}},
+    {"type": "piece", "positions": [[10, 6]], "proprietes": {"destination": [34, 28]}},
+    {"type": "piece", "positions": [[6, 10]], "proprietes": {"destination": [30, 32]}},
+    {"type": "piece", "positions": [[10, 10]], "proprietes": {"destination": [34, 32]}}
+  ],
+  "cible": {"type": "piece"},
+  "commande": {"champ_mT": 10, "frequence_Hz": 1, "duree_max_s": 600},
+  "gestes": [
+    {"geste": "pour_chaque", "objets": "piece", "ordre": "fichier", "faire": [
+      {"geste": "aller", "vers": "objet"},
+      {"geste": "saisir", "essais_max": 4},
+      {"geste": "aller", "vers": "@destination"},
+      {"geste": "lacher"}
+    ]}
+  ],
+  "sources": ["https://pmc.ncbi.nlm.nih.gov/articles/PMC12803339/"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "edu-defi-parcours",
+  "titre": "Enseignement : défi du parcours chronométré",
+  "besoin": "Former les ingénieurs de demain partout",
+  "contexte": "Épreuve notée : la classe écrit le fichier mission, le robot franchit 6 portes dans l'ordre. Le temps simulé sert de barème (référence = simulation, bonus si le vrai robot fait mieux).",
+  "corps": {"robot": "EDU-04-CUM-S"},
+  "outil": "aucun",
+  "arene": {"type": "bac_ferme", "liquide": "glycérine", "largeur_mm": 80, "hauteur_mm": 60, "depart": [5, 5]},
+  "commande": {"champ_mT": 5, "frequence_Hz": 2, "duree_max_s": 120},
+  "gestes": [
+    {"geste": "points_de_passage", "points": [[20, 50], [40, 10], [60, 50], [75, 30], [40, 30], [5, 55]]}
+  ],
+  "sources": []
+}

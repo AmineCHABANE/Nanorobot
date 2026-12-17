@@ -1,0 +1,145 @@
+"""Missions NU-1 : garde-fous, simulation et sorties (scripts/missions.py)."""
+import copy
+import json
+import os
+
+import pytest
+
+import missions as M
+
+
+def charger(nom):
+    return M.charger_json(os.path.join(M.DOSSIER_MISSIONS, nom + ".json"))
+
+
+TOUTES = [os.path.splitext(os.path.basename(f))[0] for f in M.lister_missions()]
+
+
+def test_au_moins_six_missions_couvrant_les_besoins():
+    assert len(TOUTES) >= 6
+    prefixes = {n.split("-")[0] for n in TOUTES}
+    assert {"eau", "agri", "diag", "fab", "edu"} <= prefixes
+
+
+@pytest.mark.parametrize("nom", TOUTES)
+def test_chaque_mission_est_valide_et_reussit_en_simulation(nom):
+    m = charger(nom)
+    r = M.simuler(m)
+    assert r.duree_s > 0
+    assert r.taux_reussite >= 0.8
+    assert r.arret == "champ coupé en fin de mission"
+    assert m["commande"]["duree_max_s"] >= r.duree_s
+    for s in m.get("sources", []):
+        assert s.startswith("https://")
+
+
+@pytest.mark.parametrize("nom", TOUTES)
+def test_simulation_reproductible(nom):
+    a, b = M.simuler(charger(nom)), M.simuler(charger(nom))
+    assert a.resume() == b.resume()
+
+
+def test_outils_complets():
+    outils = M.outils_par_id()
+    for o in outils.values():
+        for cle in ("nom", "fonction", "gestes", "capacite", "taux_prise", "facteur_vitesse", "statut"):
+            assert cle in o, (o["id"], cle)
+        assert 0 <= o["taux_prise"] <= 1
+        assert 0 < o["facteur_vitesse"] <= 1
+
+
+@pytest.mark.parametrize("modif, message", [
+    ({"usage_sur_humain": True}, "humain"),
+    ({"auto_replication": True}, "réplication"),
+    ({"arene": {"type": "riviere", "largeur_mm": 60, "hauteur_mm": 60}}, "bac fermé"),
+    ({"commande": {"champ_mT": 60}}, "1 à 50 mT"),
+    ({"commande": {"champ_mT": 0.5}}, "1 à 50 mT"),
+    ({"commande": {"champ_mT": float("nan")}}, "1 à 50 mT"),
+    ({"outil": "laser"}, "outil inconnu"),
+])
+def test_garde_fous(modif, message):
+    m = charger("eau-fragments-fond")
+    m.update(modif)
+    with pytest.raises(M.MissionInvalide, match=message):
+        M.verifier(m)
+
+
+def test_geste_inconnu_refuse():
+    m = charger("eau-fragments-fond")
+    m["gestes"].append({"geste": "liberer_dans_la_nature"})
+    with pytest.raises(M.MissionInvalide, match="geste inconnu"):
+        M.verifier(m)
+
+
+def test_geste_imbrique_verifie_aussi():
+    m = charger("eau-fragments-fond")
+    m["gestes"][0]["faire"].append({"geste": "balayer"})
+    with pytest.raises(M.MissionInvalide, match="ne sait pas faire"):
+        M.verifier(m)
+
+
+def test_mesure_par_bandelette_demande_le_porte_capteur():
+    m = charger("diag-eau-gouttes")
+    m["gestes"][0]["faire"][-1]["capteur"] = "bandelette"
+    with pytest.raises(M.MissionInvalide, match="ne sait pas faire"):
+        M.verifier(m)
+
+
+def test_tri_ne_rapporte_que_les_billes_vertes():
+    sim = M.Simulateur(charger("agri-tri-billes"))
+    sim.executer()
+    jaunes = [o for o in sim.objets if o.props["couleur"] == "jaune"]
+    assert all(o.etat == "libre" and (o.x, o.y) == (o.x0, o.y0) for o in jaunes)
+    vertes = [o for o in sim.objets if o.props["couleur"] == "verte"]
+    assert all(o.etat in ("depose", "manque") for o in vertes)
+
+
+def test_outil_qui_ne_prend_jamais_rien():
+    r = M.Simulateur(charger("eau-fragments-fond"), facteur_prise=0.0).executer()
+    assert r.objets_deposes == 0 and r.objets_manques == r.objets_cibles
+
+
+def test_outil_moins_fiable_fait_baisser_la_reussite():
+    m = charger("eau-huile-surface")
+    assert M.simuler_repete(m, n=20, facteur_prise=0.5)["taux_moyen"] < M.simuler_repete(m, n=20)["taux_moyen"]
+
+
+def test_pauses_de_refroidissement_quand_le_champ_est_fort():
+    m = charger("edu-defi-parcours")
+    m["commande"] = {"champ_mT": 30, "duree_max_s": 10_000}
+    m["gestes"] = m["gestes"] * 20
+    r = M.simuler(m)
+    budget = M.BUDGET_THERMIQUE_S * (10 / 30) ** 2
+    assert r.pauses == int(r.duree_active_s // budget)
+    assert r.duree_s == pytest.approx(r.duree_active_s + r.pauses * M.PAUSE_REFROIDISSEMENT_S)
+
+
+def test_diagnostic_mesure_chaque_puits():
+    r = M.simuler(charger("diag-eau-gouttes"))
+    assert [x["lieu"] for x in r.mesures] == ["pH", "nitrates", "chlore"]
+
+
+def test_assemblage_pose_chaque_piece_a_sa_place():
+    sim = M.Simulateur(charger("fab-assemblage-grille"))
+    sim.executer()
+    for o in sim.objets:
+        if o.etat == "depose":
+            assert (o.x, o.y) == tuple(o.props["destination"])
+
+
+def test_cli_ecrit_svg_et_rapport(tmp_path):
+    rapport = tmp_path / "r.md"
+    assert M.main(["--svg", str(tmp_path), "--rapport", str(rapport)]) == 0
+    for nom in TOUTES:
+        contenu = (tmp_path / f"{nom}.svg").read_text(encoding="utf-8")
+        assert contenu.startswith("<svg") and contenu.rstrip().endswith("</svg>")
+    assert "| Mission |" in rapport.read_text(encoding="utf-8")
+
+
+def test_cli_refuse_une_mission_dangereuse(tmp_path, capsys):
+    m = charger("eau-fragments-fond")
+    m["arene"]["type"] = "lac"
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps(m), encoding="utf-8")
+    assert M.main([str(f)]) == 1
+    assert "REFUSÉE" in capsys.readouterr().err

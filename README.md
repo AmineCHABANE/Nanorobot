@@ -33,6 +33,7 @@ Python 3.8 ou plus, sans dépendance externe. Tests : `pip install -r requiremen
 | `scripts/recalage.py` | Recale la simulation sur des vitesses mesurées (efficacité magnétique, décrochage) |
 | [`controle/web/pilote.html`](controle/web/pilote.html) | Interface de pilotage dans le navigateur (Chrome ou Edge, câble USB), sans installation |
 | `controle/pilote_auto/` | Pilote automatique : caméra du microscope, détection du robot, guidage vers une cible, évitement d'obstacles (`--eviter`) |
+| `scripts/missions.py` | Missions NU-1 au service de l'humanité (eau propre, diagnostic, agriculture, micro-fabrication, enseignement) : garde-fous, simulation et dessins, voir `humanite/` |
 | `scripts/essaim_boucle.py` | Essaim en boucle fermée : corrige chaque robot à partir des positions mesurées |
 | [`appli/`](appli/README.md) | Outil tout-en-un (Windows, macOS, Linux) et `Nanorobot.exe` |
 | [`docs/idees.md`](docs/idees.md) | Idées et feuille de route |
