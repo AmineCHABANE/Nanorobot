@@ -52,6 +52,26 @@ firmware avec `KIT_GRADIENT` à 1 (en tête de `champ_tournant_main.cpp`). Gradi
 à 1,5 A sur la paire X (`python3 scripts/gradient.py`) ; un millirobot MIL-M traverse 30 mm de glycérine
 en environ 2 s à 50 %. Sans le kit, `GRAD` est refusé.
 
+### Surveillance continue du champ (facultative, commande `CHAMP`)
+
+Trois capteurs Hall lus en continu : si une bobine, un pont ou une connexion lâche, le firmware le voit
+et coupe le champ au lieu de laisser le robot dériver ou une bobine chauffer seule.
+
+| Qté | Pièce | Rôle | Prix unitaire estimé |
+| --- | --- | --- | --- |
+| 1 | Module ADS1115 (convertisseur 16 bits, I2C) | Lit les 3 capteurs | 3 € |
+| 3 | Capteur à effet Hall SS49E | Un par axe, orienté selon cet axe | 0,50 € |
+
+Câblage : ADS1115 et capteurs alimentés en **3,3 V** (pas 5 V : l'ADS1115 alimenté en 3,3 V ne
+supporte pas plus sur ses entrées) ; SDA sur GPIO 21, SCL sur GPIO 22, ADDR à GND (adresse 0x48) ;
+sortie du capteur X sur A0, Y sur A1, Z sur A2. Les capteurs peuvent rester au bord du bac, hors du
+passage du robot : seul compte le rapport mesure / consigne. Compiler avec `SURVEILLANCE_CHAMP` à 1.
+
+Mise en route : `OFF`, `CHAMP ZERO` (décalages à champ coupé), `ON` quelques secondes, `CHAMP REF`
+(enregistre le rapport normal de chaque axe). Ensuite, si un axe s'écarte de plus de 30 % de sa
+référence pendant 3 s, le champ est coupé avec le nom de l'axe ; un champ mesuré alors que tout est
+coupé déclenche une alerte (pont collé : couper l'alimentation). `CHAMP` affiche l'état.
+
 ### Arrêt d'urgence (double coupure)
 
 Utiliser un bouton coup-de-poing à deux contacts :

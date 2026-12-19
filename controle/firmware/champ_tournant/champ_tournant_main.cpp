@@ -18,6 +18,10 @@
 //    SEQ RUN | SEQ LIST | SEQ CLEAR             exécute, liste, efface la séquence (32 étapes max)
 //    CALAUTO <0|1|2>    calibre l'axe X, Y ou Z avec un capteur Hall SS49E (sur PIN_HALL),
 //                       orienté selon cet axe, au centre des bobines
+//    CHAMP | CHAMP ZERO | CHAMP REF   surveillance continue (SURVEILLANCE_CHAMP=1) : 3 capteurs Hall
+//                       sur un ADS1115 (I2C, GPIO 21/22). ZERO : décalages à champ coupé ; REF : le
+//                       rapport mesure / consigne actuel devient la référence. Si un axe s'écarte de plus
+//                       de 30 % de sa référence pendant 3 s, le champ est coupé (bobine ou pont défaillant).
 //    GRAD <X+|X-|Y+|Y-> <%>  mode gradient (kit gradient, KIT_GRADIENT=1) : tire le robot
 //                       en ligne droite. Les deux bobines de l'axe sont commandées séparément :
 //                       courants opposés = gradient (paire anti-Helmholtz), partie commune =
@@ -31,6 +35,12 @@
 // =====================================================================
 #include <Arduino.h>
 #include <math.h>
+#ifndef SURVEILLANCE_CHAMP
+#define SURVEILLANCE_CHAMP 0
+#endif
+#if SURVEILLANCE_CHAMP
+  #include <Wire.h>
+#endif
 #if defined(ARDUINO_ARCH_ESP32)
   #include <esp_task_wdt.h>
 #endif
@@ -99,6 +109,7 @@ float  charge_axe[NB_BOBINES] = {0, 0, 0, 0, 0};
 float  dutyCarre[NB_BOBINES] = {0, 0, 0, 0, 0};   // carré du rapport cyclique de chaque bobine
 int    gradAxe = 0, gradSigne = 1;     // mode GRADIENT : axe (0 = X, 1 = Y) et sens de traction
 float  gradFrac = 0.0f;                // part de gradient (0 à 1 du rapport cyclique)
+float  consigne_mT[3] = {0, 0, 0};     // champ demandé à chaque axe (1re bobine), pour la surveillance
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
 
 // ---- Séquences (trajectoires programmées, essaims) -------------------
@@ -129,6 +140,7 @@ void ecrireBobine(const Axe &a, int canal, int bobine, float d) {   // d : rappo
 }
 
 void appliquerAxe(int i, float b_mT) {
+  consigne_mT[i] = b_mT;
   float d = b_mT / calib_mT[i];
   ecrireBobine(AXES[i], 2*i, i, d);
 #if KIT_GRADIENT
@@ -143,6 +155,8 @@ void appliquerGradient() {
   float commun = fminf(amplitude_mT / calib_mT[i], 1.0f - gradFrac);
   float g = gradSigne * gradFrac;
   for (int k = 0; k < 3; k++) if (k != i) appliquerAxe(k, 0.0f);
+  consigne_mT[i] = (commun + g) * calib_mT[i];
+  for (int k = 0; k < 3; k++) if (k != i) consigne_mT[k] = 0;
   ecrireBobine(AXES[i], 2*i, i, commun + g);
   ecrireBobine(AXES2[i], 6 + 2*i, 3 + i, commun - g);
 #endif
@@ -153,6 +167,7 @@ void couper(const char *raison) {
   etapeCourante = -1;
   for (int i = 0; i < 3; i++) { PWM_WRITE(AXES[i].rpwm, 2*i, 0); PWM_WRITE(AXES[i].lpwm, 2*i+1, 0); }
   for (int i = 0; i < NB_BOBINES; i++) dutyCarre[i] = 0;
+  for (int i = 0; i < 3; i++) consigne_mT[i] = 0;
 #if KIT_GRADIENT
   for (int i = 0; i < 2; i++) { PWM_WRITE(AXES2[i].rpwm, 6 + 2*i, 0); PWM_WRITE(AXES2[i].lpwm, 7 + 2*i, 0); }
 #endif
@@ -245,6 +260,110 @@ void calibrerAxe(int axe) {
   Serial.printf("CALAUTO axe %d : %.2f mT a 100%%\n", axe, mT);
 }
 
+// ---- Surveillance continue du champ (facultative) --------------------
+// Un capteur Hall par axe (SS49E alimenté en 3,3 V), lu par un ADS1115 en mode « coup par coup »,
+// un axe toutes les 5 ms. Les capteurs peuvent être hors du centre : on ne compare pas des mT absolus
+// mais le rapport mesure / consigne à celui relevé par CHAMP REF (bancs et capteurs ne sont jamais identiques).
+const uint8_t  ADS_ADRESSE = 0x48;
+const float    ADS_mV_PAR_LSB = 0.125f;       // gain ±4,096 V
+const float    SONDE_mV_PAR_mT = 9.0f;        // SS49E à 3,3 V (≈ 1,4 mV/G à 5 V, ratiométrique), à confirmer
+const float    ECART_MAX = 0.30f;             // écart relatif toléré au rapport de référence
+const uint32_t FENETRE_MS = 1000, ECARTS_AVANT_COUPURE = 3;
+float  sondeZero_mV[3] = {1650, 1650, 1650}, rapportRef[3] = {0, 0, 0}, rapport[3] = {0, 0, 0};
+double sMC[3] = {0, 0, 0}, sCC[3] = {0, 0, 0};          // sommes mesure × consigne et consigne²
+uint8_t ecarts[3] = {0, 0, 0};
+bool   capteurOk = false, alerteDonnee = false;
+uint32_t debutFenetreMs = 0, derniereLectureUs = 0;
+int    canalEnCours = -1;
+float  consigneLancee = 0;
+
+#if SURVEILLANCE_CHAMP
+bool adsEcrire(uint16_t config) {
+  Wire.beginTransmission(ADS_ADRESSE);
+  Wire.write(0x01); Wire.write(config >> 8); Wire.write(config & 0xFF);
+  return Wire.endTransmission() == 0;
+}
+bool adsLire(int16_t &v) {
+  Wire.beginTransmission(ADS_ADRESSE); Wire.write(0x00);
+  if (Wire.endTransmission() != 0 || Wire.requestFrom((int)ADS_ADRESSE, 2) != 2) return false;
+  v = (int16_t)((Wire.read() << 8) | Wire.read());
+  return true;
+}
+// coup par coup, AINx contre GND, ±4,096 V, 860 échantillons/s, comparateur désactivé
+uint16_t adsConfig(int canal) { return 0x8000 | ((0x4 + canal) << 12) | (0x1 << 9) | 0x0100 | (0x7 << 5) | 0x0003; }
+#endif
+
+void surveillerChamp() {
+#if SURVEILLANCE_CHAMP
+  uint32_t now = micros();
+  if (now - derniereLectureUs < 5000) return;
+  derniereLectureUs = now;
+  if (canalEnCours >= 0) {                        // lire la conversion lancée il y a 5 ms
+    int16_t brut;
+    capteurOk = adsLire(brut);
+    if (capteurOk) {
+      float b = (brut * ADS_mV_PAR_LSB - sondeZero_mV[canalEnCours]) / SONDE_mV_PAR_mT;
+      sMC[canalEnCours] += (double)b * consigneLancee;
+      sCC[canalEnCours] += (double)consigneLancee * consigneLancee;
+      if (mode == ARRET && fabsf(b) > 2.0f && !alerteDonnee) {
+        Serial.printf("ALERTE champ %c=%.1f mT alors que tout est coupe : couper l'alimentation\n", 'X' + canalEnCours, b);
+        alerteDonnee = true;
+      }
+    }
+  }
+  canalEnCours = (canalEnCours + 1) % 3;
+  consigneLancee = consigne_mT[canalEnCours];
+  if (!adsEcrire(adsConfig(canalEnCours))) { capteurOk = false; canalEnCours = -1; }
+  if (millis() - debutFenetreMs < FENETRE_MS) return;
+  debutFenetreMs = millis();
+  alerteDonnee = false;
+  for (int i = 0; i < 3; i++) {
+    if (sCC[i] > 100.0) {                         // assez de consigne pour juger (≈ 1,2 mT efficaces sur 1 s)
+      rapport[i] = sMC[i] / sCC[i];
+      bool hors = rapportRef[i] > 0 && fabsf(rapport[i] / rapportRef[i] - 1.0f) > ECART_MAX;
+      ecarts[i] = hors ? ecarts[i] + 1 : 0;
+      if (ecarts[i] >= ECARTS_AVANT_COUPURE && mode != ARRET) {
+        Serial.printf("defaut axe %c : rapport %.2f au lieu de %.2f\n", 'X' + i, rapport[i], rapportRef[i]);
+        ecarts[i] = 0;
+        couper("champ anormal");
+      }
+    }
+    sMC[i] = sCC[i] = 0;
+  }
+#endif
+}
+
+void traiterChamp(const char *reste) {
+#if SURVEILLANCE_CHAMP
+  char sous[6] = {0};
+  sscanf(reste, " %5s", sous);
+  String s(sous);
+  if (s == "ZERO") {
+    if (mode != ARRET) { Serial.println("CHAMP ZERO refusee : couper le champ d'abord (OFF)"); return; }
+    for (int i = 0; i < 3; i++) {
+      float somme = 0; int n = 0; int16_t brut;
+      for (int k = 0; k < 16; k++) {
+        if (adsEcrire(adsConfig(i))) { delay(2); if (adsLire(brut)) { somme += brut * ADS_mV_PAR_LSB; n++; } }
+      }
+      if (n == 0) { Serial.println("CHAMP ZERO echec : ADS1115 absent"); return; }
+      sondeZero_mV[i] = somme / n;
+    }
+    Serial.printf("CHAMP ZERO %.0f %.0f %.0f mV\n", sondeZero_mV[0], sondeZero_mV[1], sondeZero_mV[2]);
+  } else if (s == "REF") {
+    int ok = 0;
+    for (int i = 0; i < 3; i++) if (rapport[i] > 0.05f) { rapportRef[i] = rapport[i]; ok++; }
+    if (ok) Serial.printf("CHAMP REF %.2f %.2f %.2f\n", rapportRef[0], rapportRef[1], rapportRef[2]);
+    else Serial.println("CHAMP REF refusee : lancer ON quelques secondes d'abord");
+  } else {
+    Serial.printf("CHAMP capteur=%s rapport=(%.2f,%.2f,%.2f) ref=(%.2f,%.2f,%.2f)\n", capteurOk ? "ok" : "absent",
+                  rapport[0], rapport[1], rapport[2], rapportRef[0], rapportRef[1], rapportRef[2]);
+  }
+#else
+  (void)reste;
+  Serial.println("CHAMP refusee : surveillance absente (SURVEILLANCE_CHAMP=0, voir nomenclature.md)");
+#endif
+}
+
 void traiterGrad(const char *reste) {
 #if KIT_GRADIENT
   char ax[4] = {0}; float pct = NAN;
@@ -265,9 +384,10 @@ void traiterGrad(const char *reste) {
 void traiter(String l) {
   l.trim(); l.toUpperCase();
   if (l.length() == 0) return;
-  if (!(l == "STATUS")) derniereCommandeMs = millis();   // STATUS n'entretient pas le champ
+  if (!(l == "STATUS" || l == "CHAMP")) derniereCommandeMs = millis();   // les lectures d'état n'entretiennent pas le champ
   if (strncmp(l.c_str(), "SEQ", 3) == 0) { traiterSeq(l.c_str() + 3); return; }
   if (strncmp(l.c_str(), "GRAD", 4) == 0) { traiterGrad(l.c_str() + 4); return; }
+  if (strncmp(l.c_str(), "CHAMP", 5) == 0) { traiterChamp(l.c_str() + 5); return; }
   char cmd[8] = {0}; float a = 0, b = 0, c = 0;
   int k = sscanf(l.c_str(), "%7s %f %f %f", cmd, &a, &b, &c);
   if ((k >= 2 && !isfinite(a)) || (k >= 3 && !isfinite(b)) || (k >= 4 && !isfinite(c))) {
@@ -289,7 +409,7 @@ void traiter(String l) {
   }
   else if (s == "STATUS") { afficherEtat(); }
   else if (s == "CALAUTO" && k >= 2) { calibrerAxe((int)a); }
-  else Serial.println("? commandes : ON OFF F B DIR REV HOLD GRAD CAL CALAUTO SEQ STATUS");
+  else Serial.println("? commandes : ON OFF F B DIR REV HOLD GRAD CHAMP CAL CALAUTO SEQ STATUS");
 }
 
 void setup() {
@@ -308,6 +428,10 @@ void setup() {
   }
 #endif
   calculerBase();
+#if SURVEILLANCE_CHAMP
+  Wire.begin(21, 22);
+  Wire.setClock(400000);
+#endif
   couper("démarrage");
 #if defined(ARDUINO_ARCH_ESP32)
   #if ESP_ARDUINO_VERSION_MAJOR >= 3
@@ -346,6 +470,7 @@ void loop() {
     }
   }
   if (mode != ARRET && millis() - derniereCommandeMs > DUREE_MAX_MS) couper("délai dépassé");
+  surveillerChamp();
 
   uint32_t now = micros();
   if (now - dernierUs < PERIODE_US) return;
