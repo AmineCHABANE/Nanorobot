@@ -56,3 +56,25 @@ def test_caracterisation_depuis_csv():
                     fh.write(f"{fr};{k * 0.1:.1f};{v * k * 0.1:.3f};0\n")
         r = N.caracteriser_csv(f)
         assert r["decrochage_Hz"] == pytest.approx(15.0, rel=0.08)
+
+
+def test_missions_nu1_dans_l_outil():
+    ms = N.missions_disponibles()
+    assert len(ms) >= 5 and all(os.path.exists(f) for _, _, f in ms)
+    with tempfile.TemporaryDirectory() as d:
+        svg = os.path.join(d, "carte.svg")
+        txt, blocs = N.executer_mission(dict((i, f) for i, _, f in ms)["edu-defi-parcours"], tirages=3, chemin_svg=svg)
+        assert "Réussite" in txt and os.path.getsize(svg) > 200
+    assert blocs and blocs[0][0] == "SEQ CLEAR" and blocs[0][-1] == "SEQ RUN"
+
+
+def test_mission_refusee_dans_l_outil():
+    import json
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "m.json")
+        with open(f, "w", encoding="utf-8") as fo:
+            json.dump({"id": "x", "titre": "x", "besoin": "x", "corps": {"robot": "EDU-04-CUM-S"}, "outil": "aucun",
+                       "arene": {"type": "nature", "largeur_mm": 10, "hauteur_mm": 10},
+                       "commande": {"champ_mT": 5}, "gestes": []}, fo)
+        txt, blocs = N.executer_mission(f)
+    assert txt.startswith("REFUSÉE") and blocs == []

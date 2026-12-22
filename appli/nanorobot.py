@@ -2,7 +2,7 @@
 """Nanorobot, l'outil tout-en-un (Windows, macOS, Linux).
 
 Onglets : Catalogue (chercher, voir, exporter les STL) · Hélice sur mesure · Bobines · Essaim ·
-Caractérisation · Pilotage (ouvre l'interface de pilotage du banc dans Chrome ou Edge).
+Caractérisation · Missions NU-1 (vérifier, simuler, traduire en séquence pour le banc) · Pilotage (ouvre l'interface de pilotage du banc dans Chrome ou Edge).
 
 Lancer depuis les sources : python appli/nanorobot.py
 Sous Windows, la version compilée Nanorobot.exe se télécharge depuis l'onglet Actions ou Releases du dépôt.
@@ -112,6 +112,46 @@ def caracteriser_csv(chemin_csv, robot_id="", champ_mT=5.0):
     if robot_id:
         params = {r["id"]: p for r, _, p in robots()}[robot_id]
     return analyser(traces, params, champ_mT)
+
+def missions_disponibles():
+    """Missions NU-1 livrées avec l'outil : [(identifiant, titre, chemin)]."""
+    import missions as M
+    res = []
+    for f in M.lister_missions():
+        m = M.charger_json(f)
+        res.append((m["id"], m["titre"], f))
+    return res
+
+def executer_mission(chemin, tirages=30, chemin_svg=None):
+    """Vérifie et simule une mission NU-1 (fichier livré ou écrit par l'utilisateur).
+
+    Renvoie (texte du rapport, blocs SEQ pour le banc). Une mission refusée par les garde-fous
+    de sûreté donne un rapport « REFUSÉE » et aucun bloc."""
+    import missions as M
+    m = M.charger_json(chemin)
+    try:
+        sim = M.Simulateur(m)
+        r = sim.executer()
+    except M.MissionInvalide as e:
+        return f"REFUSÉE : {e}", []
+    stats = M.simuler_repete(m, n=tirages)
+    pessimiste = M.simuler_repete(m, n=tirages, facteur_prise=0.5)["taux_moyen"]
+    blocs = M.sequence_banc(m, r)
+    lignes = [m["titre"], "", f"Besoin : {m['besoin']}", f"Robot : {m['corps']['robot']}, outil : {m['outil']}",
+              f"Commande : {m['commande']['champ_mT']} mT, {m['commande'].get('frequence_Hz', 2)} Hz", "",
+              f"Durée simulée : {r.duree_s / 60:.1f} min ({r.pauses} pause(s) de refroidissement)",
+              f"Distance : {r.distance_mm:.0f} mm à {r.vitesse_mm_s:.2f} mm/s",
+              f"Objets : {r.objets_deposes}/{r.objets_cibles}",
+              f"Réussite sur {tirages} tirages : {stats['taux_moyen'] * 100:.0f} % (pessimiste {pessimiste * 100:.0f} %)"]
+    lignes += [f"Mesure : {x}" for x in r.mesures]
+    lignes += [f"Attention : {a}" for a in r.avertissements]
+    lignes += ["", f"Séquence banc : {len(blocs)} bloc(s) SEQ (trajets seulement, boucle ouverte ; "
+               "gestes d'outil à la main ou par le pilote automatique)."]
+    if chemin_svg:
+        with open(chemin_svg, "w", encoding="utf-8") as fo:
+            fo.write(M.svg(m, r, sim))
+        lignes.append(f"Carte SVG écrite : {chemin_svg}")
+    return "\n".join(lignes), blocs
 
 def chemin_pilote():
     return os.path.join(RACINE, "controle", "web", "pilote.html")
@@ -250,6 +290,40 @@ def interface():  # pragma: no cover (interface graphique)
         sortie_k.delete("1.0", "end"); sortie_k.insert("1.0", json.dumps(res, ensure_ascii=False, indent=1))
     ttk.Button(k, text="Ouvrir et analyser", command=analyser_csv).grid(row=3, column=0, sticky="w")
 
+    # ---- Missions NU-1
+    mi = cadre("Missions NU-1")
+    ttk.Label(mi, wraplength=900, justify="left", text=(
+        "Une mission décrit un travail utile (eau propre, labo, diagnostic...) pour le robot universel NU-1. "
+        "L'outil vérifie les règles de sûreté, simule la mission, puis la traduit en blocs SEQ à coller "
+        "dans l'interface de pilotage. Vous pouvez aussi ouvrir votre propre fichier mission (.json).")).pack(anchor="w")
+    liste_m = missions_disponibles()
+    choix_m = tk.StringVar(value=liste_m[0][0] if liste_m else "")
+    ligne_m = ttk.Frame(mi); ligne_m.pack(fill="x", pady=6)
+    ttk.Combobox(ligne_m, textvariable=choix_m, values=[i for i, _, _ in liste_m], width=32, state="readonly").pack(side="left")
+    sortie_m = tk.Text(mi, height=24, width=110); sortie_m.pack(fill="both", expand=True)
+    blocs_m = []
+    def lancer_mission(chemin, svg=False):
+        chemin_svg = filedialog.asksaveasfilename(defaultextension=".svg", filetypes=[("SVG", "*.svg")]) if svg else None
+        try:
+            txt, blocs = executer_mission(chemin, chemin_svg=chemin_svg or None)
+        except Exception as err:
+            messagebox.showerror("Nanorobot", str(err)); return
+        blocs_m[:] = blocs
+        sortie_m.delete("1.0", "end")
+        sortie_m.insert("1.0", txt + "\n\n" + "\n\n".join("\n".join(b) for b in blocs))
+    def chemin_choisi():
+        return next(f for i, _, f in liste_m if i == choix_m.get())
+    def ouvrir_mission():
+        f = filedialog.askopenfilename(filetypes=[("Mission", "*.json"), ("Tous", "*.*")])
+        if f: lancer_mission(f)
+    def copier_bloc():
+        if blocs_m:
+            fen.clipboard_clear(); fen.clipboard_append("\n".join(blocs_m[0]))
+    ttk.Button(ligne_m, text="Simuler", command=lambda: lancer_mission(chemin_choisi())).pack(side="left", padx=4)
+    ttk.Button(ligne_m, text="Simuler et enregistrer la carte", command=lambda: lancer_mission(chemin_choisi(), True)).pack(side="left", padx=4)
+    ttk.Button(ligne_m, text="Ouvrir ma mission...", command=ouvrir_mission).pack(side="left", padx=4)
+    ttk.Button(ligne_m, text="Copier le 1er bloc SEQ", command=copier_bloc).pack(side="left", padx=4)
+
     # ---- Pilotage
     p = cadre("Pilotage")
     ttk.Label(p, wraplength=800, justify="left", text=(
@@ -272,6 +346,10 @@ def verifier():
     assert bobines()
     assert essaim("TRI", [100, -200, 300]).startswith("SEQ CLEAR")
     assert os.path.exists(chemin_pilote())
+    ms = missions_disponibles()
+    assert len(ms) >= 5
+    txt, blocs = executer_mission(ms[0][2], tirages=3)
+    assert not txt.startswith("REFUSÉE") and blocs and blocs[0][0] == "SEQ CLEAR"
     return 0
 
 
