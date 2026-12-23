@@ -46,8 +46,12 @@ jobs:
           --hidden-import catalogue --hidden-import formes --hidden-import helice --hidden-import essaim
           --hidden-import simulation --hidden-import recalage --hidden-import caracteriser
           --hidden-import bobines_helmholtz --hidden-import pilote_auto --hidden-import manifold3d
+          --hidden-import missions
           --collect-data trimesh
           --add-data "controle/web;controle/web"
+          --add-data "humanite/missions;humanite/missions"
+          --add-data "humanite/outils.json;humanite"
+          --add-data "catalogue/catalogue.json;catalogue"
           appli/nanorobot.py
       - name: Vérifier l'exe
         shell: pwsh

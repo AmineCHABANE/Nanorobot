@@ -22,3 +22,7 @@ Fonctionne aussi sous macOS et Linux : `python3 appli/nanorobot.py` (Tkinter req
 ## Piloter le banc sous Windows
 
 Brancher l'ESP32 en USB. Si aucun port n'apparaît dans Chrome, installer le pilote du convertisseur USB de la carte (CP210x ou CH340, selon la puce écrite sur la carte). Puis onglet Pilotage, « Ouvrir l'interface de pilotage », « Connecter ».
+
+## Missions NU-1
+
+L'onglet « Missions NU-1 » lit les missions de `humanite/missions/` (ou votre propre fichier `.json`), vérifie les règles de sûreté, simule la mission et affiche les blocs `SEQ` à coller dans l'onglet Séquence de l'interface de pilotage, un bloc après l'autre. Ces blocs ne contiennent que les trajets, en boucle ouverte : sans caméra, la position dérive. Pour une vraie mission, utiliser le pilote automatique (`controle/pilote_auto`).

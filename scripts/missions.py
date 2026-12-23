@@ -33,7 +33,10 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+if getattr(sys, "frozen", False):                 # dans Nanorobot.exe (PyInstaller) : données à côté des modules
+    RACINE = sys._MEIPASS
+else:
+    RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DOSSIER_MISSIONS = os.path.join(RACINE, "humanite", "missions")
 FICHIER_OUTILS = os.path.join(RACINE, "humanite", "outils.json")
 FICHIER_CATALOGUE = os.path.join(RACINE, "catalogue", "catalogue.json")
@@ -603,6 +606,52 @@ def svg(mission, rapport, simulateur=None, echelle=6.0):
     return "\n".join(lignes)
 
 
+# --------------------------------------------------------------------------- banc réel
+
+SEQ_MAX, SEQ_DUREE_MAX_MS = 32, 10 * 60 * 1000   # limites de SEQ dans le firmware champ_tournant
+
+
+def sequence_banc(mission, rapport, tolerance_deg=2.0):
+    """Traduit les déplacements simulés en blocs SEQ pour le firmware (boucle ouverte).
+
+    Chaque tronçon de la trajectoire devient une étape « SEQ ADD lacet 0 f B durée » : lacet = cap
+    dans le plan des bobines (0° = +x, 90° = +y), durée = longueur / vitesse simulée. Les tronçons
+    alignés sont fusionnés. Un bloc respecte les limites du firmware (32 étapes, 10 min) ; au-delà,
+    la mission est coupée en plusieurs blocs à envoyer l'un après l'autre.
+    Les gestes d'outil (serrer, lâcher, agiter, mesurer) restent à faire à la main ou par le pilote
+    automatique : ce bloc ne contient que les trajets. Sans caméra, la dérive s'accumule ;
+    pour une vraie mission, préférer controle/pilote_auto (boucle fermée)."""
+    v = rapport.vitesse_mm_s
+    if v <= 0:
+        raise MissionInvalide("vitesse nulle : rien à traduire")
+    f = float(mission["commande"].get("frequence_Hz", 2))
+    b = float(mission["commande"]["champ_mT"])
+    troncons = []
+    for (x0, y0), (x1, y1) in zip(rapport.trajectoire, rapport.trajectoire[1:]):
+        d = math.hypot(x1 - x0, y1 - y0)
+        if d <= 1e-9:
+            continue
+        cap = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 360
+        if troncons and abs((cap - troncons[-1][0] + 180) % 360 - 180) <= tolerance_deg:
+            troncons[-1][1] += d
+        else:
+            troncons.append([cap, d])
+    blocs, bloc, total = [], [], 0
+    for cap, d in troncons:
+        ms = max(1, round(d / v * 1000))
+        while ms > 0:
+            part = min(ms, SEQ_DUREE_MAX_MS)
+            if len(bloc) == SEQ_MAX or total + part > SEQ_DUREE_MAX_MS:
+                blocs.append(bloc)
+                bloc, total = [], 0
+            bloc.append(f"SEQ ADD {cap:.1f} 0 {f:g} {b:g} {part}")
+            total += part
+            ms -= part
+    if bloc:
+        blocs.append(bloc)
+    return [["SEQ CLEAR"] + bl + ["SEQ RUN"] for bl in blocs]
+
+
 def lister_missions(dossier=DOSSIER_MISSIONS):
     return sorted(os.path.join(dossier, f) for f in os.listdir(dossier) if f.endswith(".json"))
 
@@ -630,6 +679,7 @@ def main(argv=None):
     p.add_argument("--json", action="store_true", help="afficher les résultats en JSON")
     p.add_argument("--outils", default=FICHIER_OUTILS, help="fichier d'outils (copie recalée sur vos mesures)")
     p.add_argument("--epreuve", help="défi NU-1 : classe les missions données comme copies de cette épreuve")
+    p.add_argument("--seq", action="store_true", help="afficher les blocs SEQ à envoyer au banc (trajets, boucle ouverte)")
     a = p.parse_args(argv)
     fichiers = a.missions or lister_missions()
     outils = outils_par_id(a.outils)
@@ -660,6 +710,11 @@ def main(argv=None):
                   f"réussite moyenne {stats['taux_moyen'] * 100:3.0f} % (pessimiste {stats['taux_pessimiste'] * 100:3.0f} %)  pauses {r.pauses}")
             for av in r.avertissements:
                 print(f"  attention : {av}")
+        if a.seq:
+            blocs = sequence_banc(m, r)
+            for k, bl in enumerate(blocs, 1):
+                print(f"# {m['id']} : bloc {k}/{len(blocs)}")
+                print("\n".join(bl))
         if a.svg:
             os.makedirs(a.svg, exist_ok=True)
             with open(os.path.join(a.svg, m["id"] + ".svg"), "w", encoding="utf-8") as fo:
