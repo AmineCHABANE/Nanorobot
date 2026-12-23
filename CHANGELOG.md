@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Non publié
+- **Désactivation définitive programmée : robot à fusible (FUS)** (`scripts/fusible.py`) : l'aimant du millirobot est tenu dans son manchon par un joint de gel, le « fusible ». Gélatine 5 % : fond dans un bain au-dessus de 32 °C en quelques secondes. Alginate de calcium 2 % : dissous par le citrate de sodium 0,1 mol/L en 4 min environ pour un manchon de 2 mm. L'aimant tombe et coule ; le corps n'a plus de moment magnétique, l'arrêt est définitif. Règle de conception : la tenue en couple vaut 2 σ µ0 / (Br B), indépendante de la taille, d'où un champ maximal par gel (gélatine de poisson : 5 mT). La surcharge magnétique ne peut pas le déclencher par accident (kit gradient 0,40 T/m contre environ 6 T/m pour casser une capsule d'alginate). Complète INT (arrêt réversible). Ordres de grandeur, 13 tests.
+
 ## v0.10 (23 décembre 2026)
 - **Missions NU-1 plus fidèles au banc** (fil « humanité ») : budget thermique bobine par bobine, geste « tirer » par gradient, mission du patineur GER (`eau-patineur-flottants`, bac de 20 x 20 mm, roue libre après coupure).
 - **Missions NU-1 dans Nanorobot.exe** (onglet « Missions NU-1 ») : choisir une mission livrée ou ouvrir son propre fichier, l'outil applique les garde-fous de sûreté, simule (réussite moyenne et pessimiste), enregistre la carte SVG et traduit les trajets en blocs `SEQ` prêts à coller dans l'interface de pilotage. `scripts/missions.py --seq` fait de même en ligne de commande. Chaque bloc respecte les limites du firmware (32 étapes, 10 min) ; une longue mission est coupée en plusieurs blocs. Boucle ouverte : les gestes d'outil se font à la main ou par le pilote automatique, et la dérive n'est pas corrigée.
