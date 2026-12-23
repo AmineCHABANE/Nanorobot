@@ -1,5 +1,6 @@
 """Missions NU-1 : garde-fous, simulation et sorties (scripts/missions.py)."""
 import copy
+import math
 import json
 import os
 
@@ -111,27 +112,36 @@ def _parcours_long(champ, repetitions):
     return m
 
 
-def test_coupure_thermique_comme_le_firmware_a_10_mT():
-    # Firmware : 1re coupure après 300 ln 5 ≈ 483 s, puis 208 s d'attente (300 ln 2).
-    m = _parcours_long(10, 1)
-    m["gestes"] = [{"geste": "attendre", "duree_s": 0}]
-    sim = M.Simulateur(m)
-    sim._actif(482.0)
+def test_coupure_thermique_en_champ_fixe_a_10_mT():
+    # Firmware, une bobine à rapport cyclique 1 : coupure après 300 ln 5 ≈ 483 s, reprise après 300 ln 2.
+    sim = M.Simulateur(_parcours_long(10, 1))
+    sim._actif(482.0, fixe=True)
     assert sim.r.pauses == 0
-    sim._actif(1.0)
+    sim._actif(1.0, fixe=True)
     assert sim.r.pauses == 1
-    assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * __import__("math").log(2))
+    assert sim.r.duree_s - sim.r.duree_active_s == pytest.approx(300 * math.log(2))
 
 
-def test_pas_de_coupure_sous_8_9_mT():
-    r = M.simuler(_parcours_long(8.8, 90))
+def test_champ_tournant_ne_coupe_jamais():
+    # Chaque bobine voit au plus d²/2 : charge plafonnée à 150, sous le seuil de 240.
+    m = _parcours_long(20, 90)
+    m["commande"]["calibration_mT"] = 20
+    r = M.simuler(m)
     assert r.duree_active_s > 1000 and r.pauses == 0
+    assert r.duree_s == pytest.approx(r.duree_active_s)
 
 
-def test_pauses_quand_le_champ_est_fort():
-    r = M.simuler(_parcours_long(30, 20))
-    assert r.pauses >= 2
-    assert r.duree_s > r.duree_active_s
+def test_champ_au_dessus_de_la_calibration_refuse():
+    with pytest.raises(M.MissionInvalide, match="calibration"):
+        M.verifier(_parcours_long(20, 1))
+
+
+def test_gradient_prolonge_provoque_des_coupures():
+    m = _mission_gradient(vers=(35, 30))
+    m["commande"]["duree_max_s"] = 100_000
+    m["gestes"] = [{"geste": "tirer", "vers": [30 + 10 * (i % 2), 30], "gradient": 1.0} for i in range(10_000)]
+    r = M.simuler(m)
+    assert r.pauses >= 2 and r.duree_s > r.duree_active_s
 
 
 def test_repos_fait_redescendre_la_charge():
@@ -188,11 +198,9 @@ def test_cartographie_ph_mesure_les_six_points_dans_l_ordre():
     assert [x["lieu"] for x in r.mesures] == ["A1", "A2", "A3", "B3", "B2", "B1"]
 
 
-def test_repos_evite_la_coupure_thermique_du_bioreacteur():
-    m = charger("labo-bioreacteur-algues")
-    assert M.simuler(m).pauses == 0
-    m["gestes"] = [g for g in m["gestes"] if g["geste"] != "attendre"]
-    assert M.simuler(m).pauses >= 1
+def test_bioreacteur_sans_coupure():
+    r = M.simuler(charger("labo-bioreacteur-algues"))
+    assert r.pauses == 0 and r.duree_active_s > 600
 
 
 def test_defi_classe_les_copies_et_refuse_les_tricheurs(tmp_path):
@@ -245,3 +253,44 @@ def test_corps_impose_par_l_epreuve():
     m["corps"]["robot"] = "EDU-04-CUM-L"
     with pytest.raises(M.MissionInvalide, match="non autorisé"):
         M.verifier_exigences(m, M.simuler(m))
+
+
+def _mission_gradient(liquide="glycérine", gradient=0.5, vers=(35, 30), kit=True):
+    m = charger("edu-defi-parcours")
+    m["arene"].update({"liquide": liquide, "depart": [40, 30]})
+    m["corps"] = {"robot": "EDU-04-CUM-M"}
+    m["kit_gradient"] = kit
+    m["gestes"] = [{"geste": "tirer", "vers": list(vers), "gradient": gradient}]
+    return m
+
+
+def test_tirer_en_glycerine_suit_les_chiffres_du_banc():
+    r = M.simuler(_mission_gradient())          # 5 mm sur X à 50 % : (2,2 - 0,9) mN -> 24,8 mm/s
+    assert r.duree_active_s == pytest.approx(5 / (84 * 1.3 / 4.4), rel=1e-6)
+
+
+def test_tirer_decoupe_en_deux_axes_et_y_est_plus_faible():
+    r = M.simuler(_mission_gradient(vers=(35, 35)))
+    vx, vy = 84 * (2.2 - 0.9) / 4.4, 84 * (2.2 * 0.8 - 0.9) / 4.4
+    assert r.duree_active_s == pytest.approx(5 / vx + 5 / vy, rel=1e-6)
+    assert r.trajectoire[-2:] == [(35.0, 30.0), (35.0, 35.0)]
+
+
+@pytest.mark.parametrize("kw, message", [
+    ({"gradient": 0.2}, "ne décolle pas"),
+    ({"kit": False}, "kit gradient"),
+])
+def test_tirer_garde_fous(kw, message):
+    with pytest.raises(M.MissionInvalide, match=message):
+        M.verifier(_mission_gradient(**kw))
+
+
+def test_tirer_hors_zone_utile_refuse():
+    with pytest.raises(M.MissionInvalide, match="zone utile"):
+        M.simuler(_mission_gradient(vers=(10, 30)))
+
+
+def test_tirer_trop_faible_sur_y():
+    # 25 % sur Y : 4,4 × 0,25 × 0,8 = 0,88 mN, sous le frottement de 0,9 mN.
+    with pytest.raises(M.MissionInvalide, match="trop faible"):
+        M.simuler(_mission_gradient(gradient=0.25, vers=(40, 35)))
