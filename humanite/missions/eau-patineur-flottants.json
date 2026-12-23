@@ -1,0 +1,24 @@
+{
+  "id": "eau-patineur-flottants",
+  "titre": "Eau propre : le patineur ramasse les paillettes flottantes",
+  "besoin": "Microplastiques flottants",
+  "contexte": "Le patineur GER glisse à la surface sur 4 pattes cirées, tiré par le mode gradient, et pousse avec son peigne les paillettes de polyéthylène (qui flottent) vers le bord où on les récupère. Bac de 20 x 20 mm centré sur le banc : c'est la zone où le gradient est uniforme. Vitesse conseillée par le fil technique : 10 mm/s (GRAD 4 %), glissade d'environ 4 mm après coupure.",
+  "corps": {"robot": "GER-M", "patineur": true, "note": "scripts/patineur.py : plaque 8 x 8 mm, aimant 0,5 x 0,5 mm, 49 mg"},
+  "kit_gradient": true,
+  "outil": "ecumoire",
+  "arene": {
+    "type": "bac_ferme", "liquide": "eau", "largeur_mm": 20, "hauteur_mm": 20,
+    "depart": [4.5, 19], "depot": [0, 0, 20, 3]
+  },
+  "objets": [{"type": "paillette-PE", "nombre": 8, "zone": [1, 5, 19, 19], "proprietes": {"taille_mm": 0.8}}],
+  "cible": {"type": "paillette-PE"},
+  "commande": {"champ_mT": 3, "gradient": 0.04, "duree_max_s": 300},
+  "gestes": [
+    {"geste": "balayer", "objets": ["paillette-PE"]},
+    {"geste": "balayer", "objets": ["paillette-PE"]}
+  ],
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9837820/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12333422/"
+  ]
+}

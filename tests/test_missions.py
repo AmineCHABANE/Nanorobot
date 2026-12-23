@@ -294,3 +294,31 @@ def test_tirer_trop_faible_sur_y():
     # 25 % sur Y : 4,4 × 0,25 × 0,8 = 0,88 mN, sous le frottement de 0,9 mN.
     with pytest.raises(M.MissionInvalide, match="trop faible"):
         M.simuler(_mission_gradient(gradient=0.25, vers=(40, 35)))
+
+
+def test_patineur_va_a_10_mm_s_a_4_pourcent():
+    sim = M.Simulateur(charger("eau-patineur-flottants"))
+    assert sim.vx == pytest.approx(10, abs=0.3)
+    assert sim.vy < sim.vx
+    r = sim.executer()
+    assert r.taux_reussite >= 0.75 and r.duree_s > r.duree_active_s   # glissades en roue libre
+
+
+@pytest.mark.parametrize("modif, message", [
+    (lambda m: m.pop("kit_gradient"), "kit gradient"),
+    (lambda m: m["commande"].update(gradient=0.0005), "commande.gradient"),
+    (lambda m: m["arene"].update(largeur_mm=60), "zone utile"),
+    (lambda m: m["gestes"].append({"geste": "tirer", "vers": [10, 10]}), "déjà par gradient"),
+])
+def test_patineur_garde_fous(modif, message):
+    m = charger("eau-patineur-flottants")
+    modif(m)
+    with pytest.raises(M.MissionInvalide, match=message):
+        M.verifier(m)
+
+
+def test_patineur_se_deplace_un_axe_a_la_fois():
+    sim = M.Simulateur(charger("eau-patineur-flottants"))
+    sim.executer()
+    pts = sim.r.trajectoire
+    assert all(a[0] == b[0] or a[1] == b[1] for a, b in zip(pts, pts[1:]))
