@@ -46,7 +46,7 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Outil tout-en-un Windows | fait (v0.8) | `Nanorobot.exe`, construit et vérifié par la CI |
 | Mode gradient (`GRAD X+ 50`) | fait | Tirer un robot en ligne droite : kit de 2 BTS7960 (16 €), paire anti-Helmholtz, 0,40 T/m à 1,5 A calculés (`scripts/gradient.py`), firmware `KIT_GRADIENT`. Reste : bouton dans l'interface web, étapes GRAD dans les séquences |
 | Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
-| Surveillance continue du champ | prochaine | 3 capteurs Hall sur un ADS1115 (environ 5 €) : dérive et échauffement des bobines |
+| Surveillance continue du champ | fait | 3 capteurs Hall SS49E sur un ADS1115 (environ 5 €), `SURVEILLANCE_CHAMP` : rapport mesure / consigne par axe comparé à une référence, coupure si une bobine ou un pont lâche, alerte si du champ reste alors que tout est coupé. Reste : courbe de dérive thermique dans Nanorobot.exe |
 | Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
 | Sûreté du banc (chien de garde, budget thermique, double arrêt d'urgence) | fait (v0.6) | Voir `controle/nomenclature.md` |
 | Robot à couche fer + hydrogel thermosensible | recherche | Désactivation par chauffage magnétique |
