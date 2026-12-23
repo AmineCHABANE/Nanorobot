@@ -91,6 +91,59 @@ def modele_helice(L, D, d, tours, tete_d, tete_h, liquide=EAU, ep_ni_nm=150.0, e
         m = MATERIAUX[materiau] * v_metal * efficacite_moment
     return ModeleHelice(A + At, B, Dr + Dt - B * B / (A + At), m, vol, L * unite, v_metal)
 
+# Hélice en ruban effilé (RUB) : plaque vrillée, plus large au centre (w_max) qu'aux bouts (w_min).
+# Recalage sur la seule mesure publiée (Kahn et al., arXiv 2509.07959 : ruban de 10 mm, 6,5 mm de large,
+# vrillé d'un tour, glycérine 1,14 Pa·s, aimant NdFeB) : 2,1 mm/s à 5 Hz, soit 0,42 mm par tour, quand
+# la théorie des forces résistives locales sur plaque (ci-dessous) en donne 1,1 : facteur 0,38.
+EFFICACITE_RUBAN = 0.38
+
+
+def modele_ruban(L, w_max, w_min, ep, pas, liquide=GLYCERINE, unite=1e-3, aimant=(2, 1), nz=120, nr=24):
+    """Plaque vrillée (pas = longueur d'un tour de vrille), largeur linéaire du centre (w_max) aux bouts (w_min).
+    Chaque élément de surface reçoit une traînée de plaque : normale 16 µ / (π w/2) par unité d'aire,
+    tangentielle 1,5 fois plus faible (rapport disque de face / disque par la tranche)."""
+    if not (L > 0 and w_max > w_min > 0 and ep > 0 and pas > 0):
+        raise ValueError(f"ruban impossible : L={L} w={w_max}->{w_min} ep={ep} pas={pas}")
+    mu = liquide.viscosite
+    L_, wM, wm, lam = L * unite, w_max * unite, w_min * unite, pas * unite
+    A = B = Dr = 0.0
+    dz = L_ / nz
+    for i in range(nz):
+        z = (i + 0.5) * dz - L_ / 2
+        w = wM - (wM - wm) * abs(z) / (L_ / 2)
+        phi = 2 * math.pi * z / lam
+        cn = 16 * mu / (math.pi * w / 2); ct = cn / 1.5
+        c, s_ = math.cos(phi), math.sin(phi)
+        dr = w / nr
+        for j in range(nr):
+            r = -w / 2 + (j + 0.5) * dr
+            # normale de l'hélicoïde : e_r x (d/dphi) = (cos, sin, 0) x (-r sin, r cos, lam/2pi)
+            k = lam / (2 * math.pi)
+            n = (s_ * k, -c * k, r)
+            nn = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+            n = (n[0] / nn, n[1] / nn, n[2] / nn)
+            da = dr * dz
+            # translation axiale U = 1
+            un = n[2]
+            A += (cn * un * n[2] + ct * (1 - un * n[2])) * da
+            # rotation w = 1 autour de z : vitesse (-r sin, r cos, 0)
+            v = (-r * s_, r * c, 0.0)
+            vn = v[0] * n[0] + v[1] * n[1]
+            fz = -(cn * vn * n[2] + ct * (0.0 - vn * n[2])) * da
+            B += fz
+            fx = -(cn * vn * n[0] + ct * (v[0] - vn * n[0])) * da
+            fy = -(cn * vn * n[1] + ct * (v[1] - vn * n[1])) * da
+            Dr += -((r * c) * fy - (r * s_) * fx)
+    ad, ah = aimant[0] * unite, aimant[1] * unite
+    va = math.pi * (ad / 2) ** 2 * ah
+    m = BR_NDFEB / MU0 * va
+    ra = (va * 3 / (4 * math.pi)) ** (1 / 3)
+    A += 6 * math.pi * mu * ra; Dr += 8 * math.pi * mu * ra ** 3
+    B *= EFFICACITE_RUBAN
+    vol = (wM + wm) / 2 * L_ * ep * unite
+    return ModeleHelice(A, B, Dr - B * B / A, m, vol + va, L_, va)
+
+
 def frequence_decrochage(mod: ModeleHelice, champ_T):
     return mod.m * champ_T / (2 * math.pi * mod.D)
 

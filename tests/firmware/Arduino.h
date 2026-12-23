@@ -71,3 +71,39 @@ struct SerieSimulee {
   void println(const char *t) { sim::tx += t; sim::tx += "\n"; }
 };
 inline SerieSimulee Serial;
+
+// ---- ADS1115 simulé sur I2C (surveillance du champ) ----------------------
+namespace sim {
+  inline double sonde_facteur[3] = {0.6, 0.55, 0.5};   // capteurs hors du centre : champ vu réduit
+  inline double sonde_mV_par_mT = 9.0, sonde_zero_mV[3] = {1640, 1660, 1652};
+  inline double panne[3] = {1, 1, 1};                  // 0 = bobine coupée, 0,5 = moitié du courant
+  inline double champ_parasite[3] = {0, 0, 0};         // champ présent malgré tout (pont collé)
+  inline bool ads_present = true;
+  inline int ads_canal = 0, ads_reg = 0, ads_octets = 0;
+  inline uint8_t tampon[2];
+}
+struct FilSimule {
+  void begin(int, int) {}
+  void setClock(uint32_t) {}
+  uint8_t octets[3]; int n = 0;
+  void beginTransmission(int) { n = 0; }
+  void write(int v) { if (n < 3) octets[n++] = (uint8_t)v; }
+  int endTransmission() {
+    if (!sim::ads_present) return 2;
+    sim::ads_reg = octets[0];
+    if (sim::ads_reg == 1 && n == 3) sim::ads_canal = ((octets[1] >> 4) & 0x7) - 4;
+    return 0;
+  }
+  int requestFrom(int, int k) {
+    if (!sim::ads_present) return 0;
+    int c = sim::ads_canal;
+    double b = ((double)sim::duty[sim::rpwm[c]] - (double)sim::duty[sim::lpwm[c]]) / 1023.0 * sim::vraie_calib[c];
+    if (sim::sorties[33] != 1) b = 0;
+    b = b * sim::sonde_facteur[c] * sim::panne[c] + sim::champ_parasite[c];
+    int16_t v = (int16_t)((sim::sonde_zero_mV[c] + sim::sonde_mV_par_mT * b) / 0.125);
+    sim::tampon[0] = (uint8_t)((uint16_t)v >> 8); sim::tampon[1] = (uint8_t)(v & 0xFF); sim::ads_octets = 0;
+    return k;
+  }
+  int read() { return sim::tampon[sim::ads_octets++ & 1]; }
+};
+inline FilSimule Wire;
