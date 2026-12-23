@@ -193,7 +193,7 @@ void afficherEtat() {
                 noms[mode], freqHz, amplitude_mT, lacet, tangage, sens,
                 calib_mT[0], calib_mT[1], calib_mT[2], charge_s);
   if (mode == GRADIENT)
-    Serial.printf("gradient axe=%c%c %.0f%% soit %.2f T/m\n", gradAxe ? 'Y' : 'X', gradSigne > 0 ? '+' : '-',
+    Serial.printf("gradient axe=%c%c %g%% soit %.2f T/m\n", gradAxe ? 'Y' : 'X', gradSigne > 0 ? '+' : '-',
                   gradFrac * 100, GRAD_PAR_CHAMP[gradAxe] * calib_mT[gradAxe] * 1e-3f * gradFrac);
 }
 
@@ -370,11 +370,13 @@ void traiterGrad(const char *reste) {
   int k = sscanf(reste, " %3s %f", ax, &pct);
   String a(ax);
   int axe = (a == "X+" || a == "X-") ? 0 : (a == "Y+" || a == "Y-") ? 1 : -1;
-  if (k < 2 || axe < 0 || !isfinite(pct) || pct <= 0 || pct > 100) {
-    Serial.println("GRAD refusee : GRAD X+|X-|Y+|Y- <1 a 100 %>"); return;
+  // 0,1 % = un pas du PWM 10 bits : en dessous, la consigne n'aurait aucun effet réel.
+  // Les patineurs d'interface (GER, scripts/patineur.py) travaillent entre 1 et 15 %.
+  if (k < 2 || axe < 0 || !isfinite(pct) || pct < 0.1f || pct > 100) {
+    Serial.println("GRAD refusee : GRAD X+|X-|Y+|Y- <0.1 a 100 %>"); return;
   }
   gradAxe = axe; gradSigne = ax[1] == '+' ? 1 : -1; gradFrac = pct / 100.0f;
-  if (activer(GRADIENT)) Serial.printf("GRAD %s %.0f%%\n", ax, pct);
+  if (activer(GRADIENT)) Serial.printf("GRAD %s %g%%\n", ax, pct);
 #else
   (void)reste;
   Serial.println("GRAD refusee : kit gradient absent (KIT_GRADIENT=0, voir nomenclature.md)");

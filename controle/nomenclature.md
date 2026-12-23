@@ -50,7 +50,9 @@ la 2e va sur le nouveau. Bien respecter le même sens de bobinage que dans la pa
 R_EN/L_EN des nouveaux modules sur la même ligne EN (GPIO 33, arrêt d'urgence en série). Compiler le
 firmware avec `KIT_GRADIENT` à 1 (en tête de `champ_tournant_main.cpp`). Gradient attendu : 0,40 T/m
 à 1,5 A sur la paire X (`python3 scripts/gradient.py`) ; un millirobot MIL-M traverse 30 mm de glycérine
-en environ 2 s à 50 %. Sans le kit, `GRAD` est refusé.
+en environ 2 s à 50 %. Sans le kit, `GRAD` est refusé. Le réglage descend à 0,1 % (un pas du PWM) :
+le patineur d'interface GER, qui glisse sur l'eau presque sans frottement, se commande entre 1,5 et
+11 % (`python3 scripts/patineur.py`).
 
 ### Surveillance continue du champ (facultative, commande `CHAMP`)
 
