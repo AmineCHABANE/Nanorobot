@@ -48,6 +48,11 @@ int main() {
   VERIFIE(sim::tx.find("refusee") != std::string::npos, "axe Z refusé (pas de kit sur Z)");
   sim::tx.clear(); envoyer("GRAD X+ 150");
   VERIFIE(sim::tx.find("refusee") != std::string::npos, "plus de 100 % refusé");
+  sim::tx.clear(); envoyer("GRAD X+ 0.05");
+  VERIFIE(sim::tx.find("refusee") != std::string::npos, "moins d'un pas de PWM (0,1 %) refusé");
+  sim::tx.clear(); envoyer("GRAD X+ 2.5"); avancer(0.01);
+  VERIFIE(mode == GRADIENT && std::fabs(gradFrac - 0.025f) < 1e-6 && sim::tx.find("GRAD X+ 2.5%") != std::string::npos,
+          "réglage fin accepté pour les patineurs d'interface (GER)");
   sim::tx.clear(); envoyer("GRAD X+ NAN");
   VERIFIE(sim::tx.find("refusee") != std::string::npos, "nan refusé");
 
