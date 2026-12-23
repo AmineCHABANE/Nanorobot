@@ -70,6 +70,7 @@ VITESSE_GRAD_GLYCERINE = 84.0    # mm/s à 4,4 mN (Stokes, borne haute vers Re �
 VITESSE_GRAD_PEU_VISQUEUX = 30.0 # mm/s, eau ou huile 50 cSt : limité par le frottement, ESTIMATION à mesurer
 ZONE_GRAD_MM = 10.0              # gradient à peu près uniforme sur ±10 mm autour du centre
 GRAD_MIN = 0.25                  # en dessous, le robot risque de ne pas décoller du fond
+GRAD_MIN_PATINEUR = 0.001        # 0,1 % : un pas de PWM, minimum du firmware (scripts/patineur.py)
 TOLERANCE_ARRIVEE_MM = 0.5
 DUREE_BASCULE_S = 0.5                            # réorienter le champ pour serrer ou lâcher
 
@@ -135,6 +136,15 @@ def verifier(mission, outils=None):
     champ = float(mission["commande"].get("champ_mT", 0))
     if not (CHAMP_MIN_MT <= champ <= CHAMP_MAX_MT) or math.isnan(champ):
         raise MissionInvalide(f"champ {champ} mT hors de 1 à 50 mT (limites du firmware)")
+    if mission["corps"].get("patineur"):
+        pct = float(mission["commande"].get("gradient", -1))
+        if not (GRAD_MIN_PATINEUR <= pct <= 1.0):
+            raise MissionInvalide(f"patineur : commande.gradient (fraction de 0,001 à 1) requis, reçu {pct}")
+        if not mission.get("kit_gradient"):
+            raise MissionInvalide("le patineur demande le kit gradient (\"kit_gradient\": true, firmware KIT_GRADIENT=1)")
+        a = mission["arene"]
+        if a["largeur_mm"] > 2 * ZONE_GRAD_MM or a["hauteur_mm"] > 2 * ZONE_GRAD_MM:
+            raise MissionInvalide(f"patineur : bac plus grand que la zone utile du gradient ({2 * ZONE_GRAD_MM:g} x {2 * ZONE_GRAD_MM:g} mm)")
     if mission["outil"] not in outils:
         raise MissionInvalide(f"outil inconnu : {mission['outil']}")
     outil = outils[mission["outil"]]
@@ -144,6 +154,8 @@ def verifier(mission, outils=None):
             raise MissionInvalide(f"geste inconnu : {nom!r}")
         if nom == "tirer":
             pct = float(g.get("gradient", 0.5))
+            if mission["corps"].get("patineur"):
+                raise MissionInvalide("le patineur se déplace déjà par gradient : utiliser 'aller' ou 'balayer'")
             if not (GRAD_MIN <= pct <= 1.0):
                 raise MissionInvalide(f"gradient de {pct:.0%} hors de {GRAD_MIN:.0%} à 100 % : sous 25 % le robot ne décolle pas du fond")
             if not mission.get("kit_gradient"):
@@ -217,8 +229,22 @@ class Simulateur:
         self.r.avertissements = verifier(mission, self.outils)
         self.outil = dict(self.outils[mission["outil"]])
         self.outil["taux_prise"] = min(1.0, self.outil["taux_prise"] * facteur_prise)
-        robot = robot_catalogue(mission["corps"]["robot"], catalogue)
-        self.v = vitesse_corps_mm_s(mission, robot) * self.outil["facteur_vitesse"]
+        self.pat = None
+        if mission["corps"].get("patineur"):
+            # Patineur de surface (GER, scripts/patineur.py) : tiré par gradient, une paire à la fois ;
+            # le peigne fait partie du patineur, sa traînée est déjà dans le modèle.
+            import patineur as P
+            self.pat = P.Patineur()
+            pct = float(mission["commande"]["gradient"]) * 100
+            self.vx = self.pat.vitesse_limite(self.pat.force_grad(pct)) * 1000
+            self.vy = self.pat.vitesse_limite(self.pat.force_grad(pct * RAPPORT_GRAD_Y)) * 1000
+            self.t_glissade = {"x": self.pat.glissade(self.vx / 1000)[0], "y": self.pat.glissade(self.vy / 1000)[0]}
+            self.d2_grad = min(1.0, float(mission["commande"]["champ_mT"]) / calibration_mT(mission)
+                               + pct / 100) ** 2
+            self.v = self.vx
+        else:
+            robot = robot_catalogue(mission["corps"]["robot"], catalogue)
+            self.v = vitesse_corps_mm_s(mission, robot) * self.outil["facteur_vitesse"]
         self.r.vitesse_mm_s = self.v
         a = mission["arene"]
         self.L, self.H = float(a["largeur_mm"]), float(a["hauteur_mm"])
@@ -342,6 +368,9 @@ class Simulateur:
     def _aller(self, x, y):
         x = min(max(x, 0.0), self.L)
         y = min(max(y, 0.0), self.H)
+        if self.pat is not None:
+            self._aller_patineur(x, y)
+            return
         d = math.hypot(x - self.x, y - self.y)
         if d > TOLERANCE_ARRIVEE_MM:
             self._actif(d / self.v)
@@ -369,6 +398,26 @@ class Simulateur:
 
     def _g_aller(self, g):
         self._aller(*self._resoudre_cible(g["vers"]))
+
+    def _aller_patineur(self, x, y):
+        """Un axe à la fois (GRAD X± puis Y±) ; le gradient est coupé une glissade avant
+        l'arrivée, le patineur finit en roue libre (champ de gradient éteint)."""
+        for axe, cible in (("x", (x, self.y)), ("y", (x, y))):
+            d = math.hypot(cible[0] - self.x, cible[1] - self.y)
+            if d <= TOLERANCE_ARRIVEE_MM:
+                if d > 0:                      # déjà sur place : on recale sans bouger
+                    self.x, self.y = cible
+                    if self.r.trajectoire:
+                        self.r.trajectoire[-1] = cible
+                continue
+            v = self.vx if axe == "x" else self.vy
+            self._actif(d / v, d2=self.d2_grad)
+            self._inactif(self.t_glissade[axe])
+            self.r.distance_mm += d
+            self.x, self.y = cible
+            for o in self.charge:
+                o.x, o.y = cible
+            self.r.trajectoire.append(cible)
 
     def _vitesse_traction(self, pct, axe):
         force = FORCE_GRAD_X_MN * pct * (RAPPORT_GRAD_Y if axe == "y" else 1.0)

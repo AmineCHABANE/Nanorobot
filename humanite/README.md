@@ -38,12 +38,12 @@ Une mission est un fichier JSON dans [`missions/`](missions/) : le besoin, le co
 ```
 python scripts/missions.py                                  # simule toutes les missions
 python scripts/missions.py --svg humanite/resultats --rapport humanite/resultats/README.md
-python -m pytest -q tests/test_missions.py                  # 58 tests, ~3 s
+python -m pytest -q tests/test_missions.py                  # 67 tests, ~4 s
 ```
 
 Résultats simulés : [`resultats/README.md`](resultats/README.md), avec un dessin de trajectoire par mission. Chaque mission est jouée 50 fois (prises ratées, positions aléatoires) puis avec un outil deux fois moins fiable que prévu, pour savoir laquelle tient encore si nos estimations sont trop optimistes. Le simulateur reprend aussi l'équation thermique du firmware, bobine par bobine : dq/dt = d² − q/300 s, où d = B / calibration de l'axe (13 mT par défaut dans le firmware, ou la valeur de CAL ; `commande.calibration_mT`, 10 mT pour le banc de référence). Le champ est coupé quand la bobine la plus chaude dépasse 240, et repart sous 120. En champ tournant, chaque bobine ne voit que d²/2 ≤ 0,5 : sa charge plafonne à 150, donc le firmware ne coupe **jamais** un champ tournant. Seuls le champ fixe (serrer, lâcher) et le gradient peuvent déclencher une coupure, après environ 8 min à rapport cyclique 1, avec une reprise environ 3 min 30 plus tard. Un champ supérieur à la calibration est refusé.
 
-Ce que montre la simulation (9 missions, les 6 outils utilisés) :
+Ce que montre la simulation (10 missions, les 6 outils utilisés) :
 
 - La pince et le godet restent au-dessus de 78 % de réussite même avec un outil deux fois moins fiable ; l'écumoire tombe à 61 % : c'est l'outil à valider en premier sur le banc.
 - Sur le même échantillon de 12 fragments, la **pince** (un par un) finit en 1,8 min contre 4,5 min pour la **pelle** (balayage en 3 passes), avec une réussite proche (99 % contre 98 %, 81 % contre 76 % en scénario pessimiste) : saisir vaut mieux que balayer quand les objets sont épars.
@@ -52,6 +52,10 @@ Ce que montre la simulation (9 missions, les 6 outils utilisés) :
 ## Geste « tirer » (mode gradient)
 
 Avec le kit gradient (firmware `KIT_GRADIENT=1`, `"kit_gradient": true` dans la mission), le geste `tirer` déplace le robot en ligne droite par la force m × G, un axe à la fois. Chiffres du fil technique pour EDU-04-CUM-M : 4,4 mN à 100 % sur X (0,40 T/m), 20 % de moins sur Y, frottement d'environ 0,9 mN au fond. Le simulateur refuse un gradient sous 25 % (le robot ne décolle pas), une force inférieure au frottement, et toute traction hors de la zone utile de ±10 mm autour du centre. Dans la glycérine, 50 % sur X donne environ 25 mm/s ; dans l'eau ou l'huile, la vitesse (30 mm/s au maximum) est une estimation à mesurer. Pour l'échauffement, la première bobine de l'axe porte la partie commune plus le gradient, comme dans le firmware : d = min(B / calibration + part du gradient, 1). Au-delà de 1, c'est le champ d'orientation qui est réduit, et le gradient reste entier.
+
+## Patineur de surface (GER)
+
+Le patineur du fil technique (`scripts/patineur.py` : plaque de 8 × 8 mm, aimant de 0,5 × 0,5 mm, 49 mg, 4 pattes cirées) se déclare dans une mission par `"corps": {"robot": "GER-M", "patineur": true}`, avec `commande.gradient` en fraction (0,04 = 4 %). Il se déplace alors par gradient sur tous ses gestes, un axe à la fois, à la vitesse donnée par la traînée du modèle (10 mm/s à 4 % sur X, moins sur Y). Le gradient est coupé une glissade avant chaque arrivée, et le patineur finit en roue libre. Le bac doit tenir dans la zone utile du gradient, soit 20 × 20 mm. Mission `eau-patineur-flottants` : 8 paillettes de polyéthylène flottantes ramenées au bord en moins d'une minute. Réussite de 91 % en moyenne et de 63 % si le peigne capture deux fois moins bien.
 
 ## Défi NU-1 (concours entre classes)
 
