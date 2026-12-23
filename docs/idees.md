@@ -45,6 +45,7 @@ Chaque idée a un statut : **fait** (code + tests dans ce dépôt), **prochaine*
 | Évitement d'obstacles | fait (v0.8) | `pilote_auto.py --eviter` : chemin A* autour des obstacles vus à la caméra |
 | Outil tout-en-un Windows | fait (v0.8) | `Nanorobot.exe`, construit et vérifié par la CI |
 | Mode gradient (`GRAD X+ 50`) | fait | Tirer un robot en ligne droite : kit de 2 BTS7960 (16 €), paire anti-Helmholtz, 0,40 T/m à 1,5 A calculés (`scripts/gradient.py`), firmware `KIT_GRADIENT`. Reste : bouton dans l'interface web, étapes GRAD dans les séquences |
+| Missions NU-1 dans l'outil | fait | Onglet « Missions NU-1 » de `Nanorobot.exe` et `missions.py --seq` : sûreté, simulation, carte, blocs `SEQ` pour le banc. Reste : exécuter une mission en boucle fermée (trajets + gestes) avec `pilote_auto` |
 | Caractérisation automatique | fait (v0.7) | `controle/pilote_auto/caracteriser.py` : balayage 1-60 Hz filmé, décrochage trouvé seul, simulation recalée |
 | Surveillance continue du champ | fait | 3 capteurs Hall SS49E sur un ADS1115 (environ 5 €), `SURVEILLANCE_CHAMP` : rapport mesure / consigne par axe comparé à une référence, coupure si une bobine ou un pont lâche, alerte si du champ reste alors que tout est coupé. Reste : courbe de dérive thermique dans Nanorobot.exe |
 | Union booléenne des STL | fait (v0.6) | Un seul volume par pièce, plus de vides aux recouvrements (manifold3d) |
