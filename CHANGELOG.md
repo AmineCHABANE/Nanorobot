@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Prochaine version
+- **Atlas des technologies : 27 fiches** (vérifiées le 24/12) : locomotion à l'interface eau-air (patineurs, `scripts/patineur.py`), interrupteur thermique par point de Curie (`scripts/interrupteur.py`), surveillance continue du champ (firmware `SURVEILLANCE_CHAMP`). Le gradient magnétique renvoie maintenant à `scripts/gradient.py`. Le nombre de fiches de la description des pages se calcule tout seul.
+
 ## v0.10 (23 décembre 2026)
 - **Missions NU-1 plus fidèles au banc** (fil « humanité ») : budget thermique bobine par bobine, geste « tirer » par gradient, mission du patineur GER (`eau-patineur-flottants`, bac de 20 x 20 mm, roue libre après coupure).
 - **Missions NU-1 dans Nanorobot.exe** (onglet « Missions NU-1 ») : choisir une mission livrée ou ouvrir son propre fichier, l'outil applique les garde-fous de sûreté, simule (réussite moyenne et pessimiste), enregistre la carte SVG et traduit les trajets en blocs `SEQ` prêts à coller dans l'interface de pilotage. `scripts/missions.py --seq` fait de même en ligne de commande. Chaque bloc respecte les limites du firmware (32 étapes, 10 min) ; une longue mission est coupée en plusieurs blocs. Boucle ouverte : les gestes d'outil se font à la main ou par le pilote automatique, et la dérive n'est pas corrigée.
