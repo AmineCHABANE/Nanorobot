@@ -1,5 +1,5 @@
 {
- "verifie_le": "2026-12-17",
+ "verifie_le": "2026-12-24",
  "depot": "https://github.com/AmineCHABANE/Nanorobot/blob/main/",
  "entrees": [
   {
@@ -213,7 +213,34 @@
     "https://doi.org/10.1177/0278364909341658",
     "https://doi.org/10.1109/TRO.2010.2073030"
    ],
-   "depot": "docs/idees.md"
+   "depot": "scripts/gradient.py"
+  },
+  {
+   "id": "locomotion-interface",
+   "cat": "actionnement",
+   "nom": {
+    "fr": "Locomotion à l'interface eau-air (patineurs)",
+    "en": "Locomotion at the water-air interface (skaters)"
+   },
+   "principe": {
+    "fr": "Comme un gerris, le robot tient sur l'eau par la tension de surface de pattes hydrophobes et glisse presque sans frottement ; un aimant le tire grâce à un gradient de champ.",
+    "en": "Like a water strider, the robot stands on water through the surface tension of hydrophobic legs and glides almost frictionlessly; a magnet pulls it through a field gradient."
+   },
+   "echelle": "5 à 100 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Aucune immersion du corps : peu de traînée, idéal pour ramasser ce qui flotte (microplastiques, huile).",
+    "en": "No body immersion: little drag, ideal to collect floating matter (microplastics, oil)."
+   },
+   "moins": {
+    "fr": "Très peu de frottement : il glisse plusieurs millimètres après la coupure et demande un gradient faible et finement réglé ; coule si les pattes se mouillent.",
+    "en": "Very little friction: it coasts several millimetres after switch-off and needs a weak, finely tuned gradient; sinks if the legs get wet."
+   },
+   "sources": [
+    "https://www.doi.org/10.1038/NATURE01793",
+    "https://pi.is.mpg.de/publications/song2007surface"
+   ],
+   "depot": "scripts/patineur.py"
   },
   {
    "id": "actionnement-acoustique",
@@ -369,7 +396,7 @@
    "sources": [
     "https://doi.org/10.1002/adma.201103818"
    ],
-   "depot": "scripts/simulation.py"
+   "depot": "scripts/interrupteur.py"
   },
   {
    "id": "aimants-ndfeb",
@@ -422,6 +449,32 @@
     "https://doi.org/10.1038/ncomms12263"
    ],
    "depot": "docs/idees.md"
+  },
+  {
+   "id": "interrupteur-curie",
+   "cat": "materiaux",
+   "nom": {
+    "fr": "Interrupteur thermique par point de Curie",
+    "en": "Curie-point thermal switch"
+   },
+   "principe": {
+    "fr": "Un matériau magnétique doux perd son aimantation au-dessus de son point de Curie : chauffer le bain arrête le robot même champ allumé, refroidir le relance.",
+    "en": "A soft magnetic material loses its magnetisation above its Curie point: warming the bath stops the robot even with the field on, cooling restarts it."
+   },
+   "echelle": "0,1 à 10 mm",
+   "maturite": "labo",
+   "plus": {
+    "fr": "Désactivation sans électronique embarquée ; deux robots aux points de Curie distants de 10 K se commandent séparément par la température.",
+    "en": "Deactivation with no onboard electronics; two robots whose Curie points differ by 10 K are addressed separately through temperature."
+   },
+   "moins": {
+    "fr": "Matériaux doux à point de Curie bas (ferrites, gadolinium) : couple plus faible qu'un aimant NdFeB, champ plus fort nécessaire.",
+    "en": "Soft materials with a low Curie point (ferrites, gadolinium): weaker torque than an NdFeB magnet, stronger field needed."
+   },
+   "sources": [
+    "https://doi.org/10.1103/PhysRevLett.94.107204"
+   ],
+   "depot": "scripts/interrupteur.py"
   },
   {
    "id": "materiaux-biodegradables",
@@ -526,6 +579,32 @@
     "https://arxiv.org/abs/2510.10392"
    ],
    "depot": "controle/pilote_auto/"
+  },
+  {
+   "id": "surveillance-champ",
+   "cat": "commande",
+   "nom": {
+    "fr": "Surveillance continue du champ",
+    "en": "Continuous field monitoring"
+   },
+   "principe": {
+    "fr": "Trois capteurs à effet Hall lus par un convertisseur 16 bits comparent sans arrêt le champ mesuré au champ commandé.",
+    "en": "Three Hall sensors read by a 16-bit converter continuously compare the measured field with the commanded field."
+   },
+   "echelle": "bancs de 5 à 30 cm",
+   "maturite": "commercial",
+   "plus": {
+    "fr": "Détecte une bobine coupée, un fil desserré ou un échauffement et coupe le champ en 3 s ; environ 5 € de pièces.",
+    "en": "Detects a broken coil, a loose wire or heating and cuts the field within 3 s; about €5 of parts."
+   },
+   "moins": {
+    "fr": "Mesure en un point près du bac, pas à l'endroit exact du robot ; capteurs à recalibrer (zéro) à chaque montage.",
+    "en": "Measures at one point near the tank, not exactly where the robot is; sensors need re-zeroing at each setup."
+   },
+   "sources": [
+    "https://www.ti.com/product/ADS1115"
+   ],
+   "depot": "controle/firmware/"
   },
   {
    "id": "imagerie-medicale",

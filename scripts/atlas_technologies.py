@@ -1,6 +1,6 @@
 """Génère l'atlas des technologies des micro- et nanorobots (pages FR et EN).
 
-Données : docs/technologies.json (24 fiches sourcées). Chaque fiche dit à quoi sert
+Données : docs/technologies.json (fiches sourcées). Chaque fiche dit à quoi sert
 la technologie, son échelle, sa maturité, ses limites, ses sources, le code du dépôt
 qui s'en sert et, quand il existe, le produit ou TP Nanorobot pour la pratiquer.
 Lancer : python scripts/atlas_technologies.py
@@ -32,13 +32,14 @@ PRATIQUE = {
     "actionnement-acoustique": (None, None, "tp3"),
     "hydrogels-stimulables": (None, None, "tp3"),
     "actionnement-optique": (None, None, "tp3"),
+    "surveillance-champ": ("capteur-effet-hall-esp32.html", None, "guide"),
 }
 
 TXT = {
     "fr": {
         "fichier": "technologies.html",
         "titre": "Atlas des technologies des micro- et nanorobots : fabrication, actionnement, matériaux, commande",
-        "desc": "24 technologies des micro- et nanorobots expliquées simplement : principe, échelle, maturité, limites, sources scientifiques, code libre et TP pour passer à la pratique.",
+        "desc": "{n} technologies des micro- et nanorobots expliquées simplement : principe, échelle, maturité, limites, sources scientifiques, code libre et TP pour passer à la pratique.",
         "h1": "Atlas des technologies des micro- et nanorobots",
         "intro": "Toutes les briques d'un micro- ou nanorobot sur une page : comment on le fabrique, comment on le fait bouger, en quoi il est fait et comment on le pilote. Chaque fiche cite ses sources et dit ce que vous pouvez en faire vous-même, avec nos plans libres et nos TP.",
         "cats": {"fabrication": "Fabrication", "actionnement": "Actionnement", "materiaux": "Matériaux", "commande": "Commande et mesure"},
@@ -66,7 +67,7 @@ TXT = {
     "en": {
         "fichier": "en/technologies.html",
         "titre": "Atlas of micro- and nanorobot technologies: fabrication, actuation, materials, control",
-        "desc": "24 micro- and nanorobot technologies explained plainly: principle, scale, maturity, limits, scientific sources, open code and labs to try them yourself.",
+        "desc": "{n} micro- and nanorobot technologies explained plainly: principle, scale, maturity, limits, scientific sources, open code and labs to try them yourself.",
         "h1": "Atlas of micro- and nanorobot technologies",
         "intro": "Every building block of a micro- or nanorobot on one page: how it is made, how it moves, what it is made of and how it is steered. Each entry cites its sources and says what you can do with it yourself, using our open plans and labs.",
         "cats": {"fabrication": "Fabrication", "actionnement": "Actuation", "materiaux": "Materials", "commande": "Control and sensing"},
@@ -146,7 +147,7 @@ def page(lang, donnees):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(t['titre'])} | Nanorobot</title>
-<meta name="description" content="{e(t['desc'])}">
+<meta name="description" content="{e(t['desc'].format(n=len(donnees['entrees'])))}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="fr" href="{fr_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
@@ -156,7 +157,7 @@ def page(lang, donnees):
 <meta property="og:locale" content="{t['locale']}">
 <meta property="og:site_name" content="Nanorobot">
 <meta property="og:title" content="{e(t['titre'])}">
-<meta property="og:description" content="{e(t['desc'])}">
+<meta property="og:description" content="{e(t['desc'].format(n=len(donnees['entrees'])))}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}images/og.png">
 <meta name="twitter:card" content="summary_large_image">
