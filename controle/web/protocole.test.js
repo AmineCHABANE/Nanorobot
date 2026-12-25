@@ -43,3 +43,16 @@ test("STATUS v0.6 : charge thermique lue", () => {
   const s = P.lireStatus("mode=ARRET f=10.00Hz B=5.00mT dir=(0.0,0.0) sens=1 cal=(13.00,13.00,13.00) charge=42s");
   assert.strictEqual(s.charge, 42);
 });
+
+test("mode gradient : commande bornée et séquences gradient", () => {
+  assert.strictEqual(P.cmdGradient("x+", 4), "GRAD X+ 4");
+  assert.strictEqual(P.cmdGradient("Y-", 0.01), "GRAD Y- 0.1");
+  assert.strictEqual(P.cmdGradient("X-", 250), "GRAD X- 100");
+  assert.throws(() => P.cmdGradient("Z+", 5));
+  const ok = P.validerSequence("SEQ CLEAR\nSEQ GRAD X+ 4 2 300\nSEQ PAUSE 200\nSEQ GRAD Y- 2.5 0 300\nSEQ RUN");
+  assert.deepStrictEqual(ok.erreurs, []);
+  assert.strictEqual(ok.dureeMs, 800);
+  for (const l of ["SEQ GRAD Z+ 4 2 300", "SEQ GRAD X+ 0.05 2 300", "SEQ GRAD X+ 4 20 300", "SEQ GRAD X+ 4 2",
+                   "SEQ PAUSE 0", "SEQ PAUSE 1.5", "SEQ GRAD X+ 4 2 700000"])
+    assert.ok(P.validerSequence(l).erreurs.length > 0, l);
+});
