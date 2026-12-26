@@ -670,6 +670,8 @@ def sequence_banc(mission, rapport, tolerance_deg=2.0):
     Les gestes d'outil (serrer, lâcher, agiter, mesurer) restent à faire à la main ou par le pilote
     automatique : ce bloc ne contient que les trajets. Sans caméra, la dérive s'accumule ;
     pour une vraie mission, préférer controle/pilote_auto (boucle fermée)."""
+    if mission.get("corps", {}).get("patineur"):
+        return _sequence_patineur(mission, rapport)
     v = rapport.vitesse_mm_s
     if v <= 0:
         raise MissionInvalide("vitesse nulle : rien à traduire")
@@ -685,20 +687,68 @@ def sequence_banc(mission, rapport, tolerance_deg=2.0):
             troncons[-1][1] += d
         else:
             troncons.append([cap, d])
-    blocs, bloc, total = [], [], 0
+    etapes = []
     for cap, d in troncons:
         ms = max(1, round(d / v * 1000))
         while ms > 0:
             part = min(ms, SEQ_DUREE_MAX_MS)
-            if len(bloc) == SEQ_MAX or total + part > SEQ_DUREE_MAX_MS:
-                blocs.append(bloc)
-                bloc, total = [], 0
-            bloc.append(f"SEQ ADD {cap:.1f} 0 {f:g} {b:g} {part}")
-            total += part
+            etapes.append([(f"SEQ ADD {cap:.1f} 0 {f:g} {b:g} {part}", part)])
             ms -= part
+    return _empaqueter(etapes)
+
+
+def _empaqueter(groupes):
+    """Range des groupes d'étapes [(ligne, ms), ...] en blocs « SEQ CLEAR … SEQ RUN » qui
+    respectent les limites du firmware (32 étapes, 10 min). Un groupe (traction + roue libre)
+    n'est jamais coupé entre deux blocs."""
+    blocs, bloc, total = [], [], 0
+    for groupe in groupes:
+        ms = sum(m for _, m in groupe)
+        if bloc and (len(bloc) + len(groupe) > SEQ_MAX or total + ms > SEQ_DUREE_MAX_MS):
+            blocs.append(bloc)
+            bloc, total = [], 0
+        bloc.extend(ligne for ligne, _ in groupe)
+        total += ms
     if bloc:
         blocs.append(bloc)
     return [["SEQ CLEAR"] + bl + ["SEQ RUN"] for bl in blocs]
+
+
+DUREE_POUSSEE_MIN_MS = 50     # poussée la plus courte envoyée au banc, même pour un petit pas
+
+
+def _sequence_patineur(mission, rapport):
+    """Patineur de surface (GER) : chaque tronçon, toujours parallèle à un axe, devient
+    « SEQ GRAD X+|X-|Y+|Y- <%> <mT> <ms> » suivi de « SEQ PAUSE <ms> » (roue libre, champ nul).
+    La traction s'arrête une glissade avant la cible (scripts/patineur.py) ; <mT> est le champ
+    d'orientation de la mission (commande.champ_mT). Firmware : PR 41 (SEQ GRAD, SEQ PAUSE)."""
+    sim = Simulateur(mission)
+    pct = round(float(mission["commande"]["gradient"]) * 100, 1)
+    pct_txt = f"{max(pct, GRAD_MIN_PATINEUR * 100):g}"
+    orient = float(mission["commande"]["champ_mT"])
+    glisse = {a: sim.pat.glissade(v / 1000) for a, v in (("x", sim.vx), ("y", sim.vy))}
+    groupes = []
+    for (x0, y0), (x1, y1) in zip(rapport.trajectoire, rapport.trajectoire[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        if math.hypot(dx, dy) <= 1e-9:
+            continue
+        if abs(dx) > 1e-6 and abs(dy) > 1e-6:
+            raise MissionInvalide("patineur : tronçon en diagonale, le gradient tire sur un seul axe à la fois")
+        axe = "x" if abs(dx) > 1e-6 else "y"
+        d = abs(dx) if axe == "x" else abs(dy)
+        sens = ("X" if axe == "x" else "Y") + ("+" if (dx if axe == "x" else dy) > 0 else "-")
+        v = sim.vx if axe == "x" else sim.vy
+        t_glisse_s, d_glisse_mm = glisse[axe][0], glisse[axe][1] * 1000
+        ms = max(DUREE_POUSSEE_MIN_MS, round(max(d - d_glisse_mm, 0.0) / v * 1000))
+        pause = max(1, round(t_glisse_s * 1000))
+        groupe = []
+        while ms > 0:                       # une traction plus longue que 10 min est découpée
+            part = min(ms, SEQ_DUREE_MAX_MS - pause)
+            groupe.append((f"SEQ GRAD {sens} {pct_txt} {orient:g} {part}", part))
+            ms -= part
+        groupe.append((f"SEQ PAUSE {pause}", pause))
+        groupes.append(groupe)
+    return _empaqueter(groupes)
 
 
 def lister_missions(dossier=DOSSIER_MISSIONS):
