@@ -65,8 +65,17 @@
     <p class="note">Cliquez sur le cadran pour orienter la nage dans le plan, le curseur règle la montée ou la descente.</p>
   </section>
   <section>
+    <h2>Gradient (kit gradient)</h2>
+    <p class="note">Tire le robot en ligne droite (firmware compilé avec KIT_GRADIENT=1). Patineur GER : 1,5 à 11 %, couper avant le bord, il glisse encore quelques millimètres.</p>
+    <div class="rang">
+      <select id="gAxe" aria-label="Axe et sens du gradient"><option>X+</option><option>X-</option><option>Y+</option><option>Y-</option></select>
+      <input id="gPct" type="number" min="0.1" max="100" step="0.1" value="4" aria-label="Gradient en pour cent" style="width:6em"> %
+      <button id="gEnvoyer">Tirer</button>
+    </div>
+  </section>
+  <section>
     <h2>Séquence et essaim</h2>
-    <textarea id="seq" spellcheck="false" placeholder="Collez ici la sortie de scripts/essaim.py, par exemple :&#10;SEQ CLEAR&#10;SEQ ADD 0 0 9.20 2 4663&#10;SEQ RUN"></textarea>
+    <textarea id="seq" spellcheck="false" placeholder="Collez ici la sortie de scripts/essaim.py, par exemple :&#10;SEQ CLEAR&#10;SEQ ADD 0 0 9.20 2 4663&#10;SEQ RUN&#10;Étapes gradient : SEQ GRAD X+ 4 2 3000, pause : SEQ PAUSE 1000"></textarea>
     <div class="erreur" id="seqErreur"></div>
     <div class="rang">
       <button id="seqEnvoyer">Vérifier et lancer</button>
@@ -128,6 +137,7 @@ $("connecter").onclick = async () => {
 $("arret").onclick = () => envoyer("OFF");
 document.addEventListener("keydown", e => { if (e.key === "Escape") envoyer("OFF"); });
 document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => envoyer(b.dataset.cmd));
+$("gEnvoyer").onclick = () => envoyer(cmdGradient($("gAxe").value, $("gPct").value));
 
 let minuteur = {};
 function differer(cle, fn) { clearTimeout(minuteur[cle]); minuteur[cle] = setTimeout(fn, 120); }

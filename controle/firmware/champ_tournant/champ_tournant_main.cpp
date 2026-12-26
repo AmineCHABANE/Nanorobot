@@ -15,6 +15,8 @@
 //    CAL <x> <y> <z>    mT obtenus à 100 % de rapport cyclique sur chaque axe
 //    STATUS             affiche l'état
 //    SEQ ADD <lacet> <tangage> <Hz> <mT> <ms>   ajoute une étape (Hz négatif = sens inverse)
+//    SEQ GRAD <X+|X-|Y+|Y-> <%> <mT> <ms>    étape gradient (kit gradient) : traction, champ d'orientation mT
+//    SEQ PAUSE <ms>                             étape sans champ (roue libre d'un patineur, attente)
 //    SEQ RUN | SEQ LIST | SEQ CLEAR             exécute, liste, efface la séquence (32 étapes max)
 //    CALAUTO <0|1|2>    calibre l'axe X, Y ou Z avec un capteur Hall SS49E (sur PIN_HALL),
 //                       orienté selon cet axe, au centre des bobines
@@ -113,7 +115,8 @@ float  consigne_mT[3] = {0, 0, 0};     // champ demandé à chaque axe (1re bobi
 float u[3], v[3], n[3];                // base orthonormée : n = axe de nage
 
 // ---- Séquences (trajectoires programmées, essaims) -------------------
-struct Etape { float lacet, tangage, f, b; int8_t sens; uint32_t duree_ms; };
+// grad : 0 = champ tournant ; 1, 2, 3, 4 = gradient X+, X-, Y+, Y- (f porte alors le pourcentage).
+struct Etape { float lacet, tangage, f, b; int8_t sens; uint32_t duree_ms; int8_t grad; };
 const int SEQ_MAX = 32;
 Etape seq[SEQ_MAX];
 int nSeq = 0, etapeCourante = -1;
@@ -200,35 +203,71 @@ void afficherEtat() {
 void lancerEtape(int k) {
   etapeCourante = k;
   debutEtapeMs = millis();
-  lacet = seq[k].lacet; tangage = seq[k].tangage; calculerBase();
-  freqHz = seq[k].f; amplitude_mT = seq[k].b; sens = seq[k].sens;
-  if (!activer(TOURNANT)) { couper("séquence refusée"); return; }
+  amplitude_mT = seq[k].b;
+  bool ok;
+  if (seq[k].grad) {
+    gradAxe = (seq[k].grad - 1) / 2; gradSigne = (seq[k].grad % 2) ? 1 : -1; gradFrac = seq[k].f / 100.0f;
+    ok = activer(GRADIENT);
+  } else {
+    lacet = seq[k].lacet; tangage = seq[k].tangage; calculerBase();
+    freqHz = seq[k].f; sens = seq[k].sens;
+    ok = activer(TOURNANT);
+  }
+  if (!ok) { couper("séquence refusée"); return; }
   Serial.printf("SEQ etape %d/%d\n", k + 1, nSeq);
+}
+
+// Ajoute une étape si la séquence a la place et le temps ; renvoie false (et l'a dit) sinon.
+bool ajouterEtape(const Etape &et, float duree) {
+  if (nSeq >= SEQ_MAX) { Serial.println("SEQ pleine"); return false; }
+  uint32_t total = 0; for (int i = 0; i < nSeq; i++) total += seq[i].duree_ms;
+  if (!(duree > 0) || total + (uint32_t)duree > DUREE_MAX_MS) { Serial.println("SEQ duree refusee"); return false; }
+  seq[nSeq] = et; seq[nSeq].duree_ms = (uint32_t)duree; nSeq++;
+  Serial.printf("SEQ %d etapes\n", nSeq);
+  return true;
 }
 
 void traiterSeq(const char *reste) {
   char sous[8] = {0}; float a = 0, b = 0, c = 0, d = 0, e = 0;
   int k = sscanf(reste, "%7s %f %f %f %f %f", sous, &a, &b, &c, &d, &e);
   String s(sous);
-  if (s == "ADD" && k >= 6) {
+  if (s == "GRAD") {
+#if KIT_GRADIENT
+    char ax[4] = {0}; float pct = NAN, bo = NAN, ms = NAN;
+    int n = sscanf(reste, " %*7s %3s %f %f %f", ax, &pct, &bo, &ms);
+    String x(ax);
+    int8_t g = x == "X+" ? 1 : x == "X-" ? 2 : x == "Y+" ? 3 : x == "Y-" ? 4 : 0;
+    if (n < 4 || !g || !isfinite(pct) || !isfinite(bo) || !isfinite(ms) || pct < 0.1f || pct > 100 || bo < 0) {
+      Serial.println("SEQ GRAD refusee : SEQ GRAD X+|X-|Y+|Y- <0.1 a 100 %> <mT> <ms>"); return;
+    }
+    ajouterEtape({0, 0, pct, fminf(bo, BMAX_mT), 1, 0, g}, ms);
+#else
+    Serial.println("SEQ GRAD refusee : kit gradient absent (KIT_GRADIENT=0)");
+#endif
+  } else if (s == "PAUSE" && k >= 2) {
+    if (!isfinite(a)) { Serial.println("SEQ valeur refusee"); return; }
+    ajouterEtape({lacet, tangage, 1.0f, 0.0f, 1, 0, 0}, a);       // champ nul : le robot n'est plus commandé
+  } else if (s == "ADD" && k >= 6) {
     if (!isfinite(a) || !isfinite(b) || !isfinite(c) || !isfinite(d) || !isfinite(e)) {
       Serial.println("SEQ valeur refusee"); return;
     }
-    if (nSeq >= SEQ_MAX) { Serial.println("SEQ pleine"); return; }
-    uint32_t total = 0; for (int i = 0; i < nSeq; i++) total += seq[i].duree_ms;
-    if (e <= 0 || total + (uint32_t)e > DUREE_MAX_MS) { Serial.println("SEQ duree refusee"); return; }
-    seq[nSeq++] = { a, constrain(b, -90.0f, 90.0f), constrain(fabsf(c), 0.5f, 60.0f),
-                    constrain(d, 0.0f, BMAX_mT), (int8_t)(c < 0 ? -1 : 1), (uint32_t)e };
-    Serial.printf("SEQ %d etapes\n", nSeq);
+    ajouterEtape({ a, constrain(b, -90.0f, 90.0f), constrain(fabsf(c), 0.5f, 60.0f),
+                   constrain(d, 0.0f, BMAX_mT), (int8_t)(c < 0 ? -1 : 1), 0, 0 }, e);
   } else if (s == "RUN") {
     if (nSeq == 0) { Serial.println("SEQ vide"); return; }
     lancerEtape(0);
   } else if (s == "CLEAR") { nSeq = 0; Serial.println("SEQ effacee"); }
   else if (s == "LIST") {
-    for (int i = 0; i < nSeq; i++)
-      Serial.printf("%d: dir=(%.1f,%.1f) f=%.2f B=%.2f sens=%d %lums\n", i + 1, seq[i].lacet, seq[i].tangage,
-                    seq[i].f, seq[i].b, seq[i].sens, (unsigned long)seq[i].duree_ms);
-  } else Serial.println("? SEQ ADD|RUN|LIST|CLEAR");
+    const char *ax[] = {"", "X+", "X-", "Y+", "Y-"};
+    for (int i = 0; i < nSeq; i++) {
+      if (seq[i].grad)
+        Serial.printf("%d: grad=%s %g%% B=%.2f %lums\n", i + 1, ax[seq[i].grad], seq[i].f, seq[i].b,
+                      (unsigned long)seq[i].duree_ms);
+      else
+        Serial.printf("%d: dir=(%.1f,%.1f) f=%.2f B=%.2f sens=%d %lums\n", i + 1, seq[i].lacet, seq[i].tangage,
+                      seq[i].f, seq[i].b, seq[i].sens, (unsigned long)seq[i].duree_ms);
+    }
+  } else Serial.println("? SEQ ADD|GRAD|PAUSE|RUN|LIST|CLEAR");
 }
 
 float lireHall_mV() {

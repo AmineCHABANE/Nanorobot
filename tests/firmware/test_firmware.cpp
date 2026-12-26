@@ -136,6 +136,8 @@ int main() {
   VERIFIE(amplitude_mT == 5.0f && sim::tx.find("refusee") != std::string::npos, "B nan refusé");
   envoyer("F INF"); VERIFIE(freqHz == 0.5f || std::isfinite(freqHz), "F inf refusé");
   float f_avant = freqHz; envoyer("F INF"); VERIFIE(freqHz == f_avant, "F inf ne change rien");
+  envoyer("SEQ CLEAR"); sim::tx.clear(); envoyer("SEQ GRAD X+ 5 0 100");
+  VERIFIE(sim::tx.find("kit gradient absent") != std::string::npos && nSeq == 0, "SEQ GRAD refusé sans le kit");
   envoyer("SEQ CLEAR"); sim::tx.clear(); envoyer("SEQ ADD 0 0 NAN 5 100");
   VERIFIE(nSeq == 0, "SEQ ADD avec nan refusée");
   sim::tx.clear(); envoyer("B 1                                                                    0");
