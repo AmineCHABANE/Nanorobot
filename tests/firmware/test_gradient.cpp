@@ -75,6 +75,46 @@ int main() {
   for (int i = 0; i < 9; i++) { avancer(60.0); envoyer("F 10"); }
   VERIFIE(mode == GRADIENT, "à 80 %, pas de coupure thermique");
 
+
+  // séquences avec étapes gradient et pauses (patineur GER : tirer, glisser, tourner)
+  envoyer("OFF"); avancer(700.0); for (auto &c : charge_axe) { c = 0; }
+  envoyer("SEQ CLEAR");
+  envoyer("SEQ GRAD X+ 4 2 300");
+  envoyer("SEQ PAUSE 200");
+  envoyer("SEQ GRAD Y- 2.5 0 300");
+  envoyer("SEQ ADD 0 0 10 5 100");
+  sim::tx.clear(); envoyer("SEQ LIST");
+  VERIFIE(sim::tx.find("1: grad=X+ 4% B=2.00 300ms") != std::string::npos, "SEQ LIST décrit une étape gradient");
+  VERIFIE(sim::tx.find("3: grad=Y- 2.5% B=0.00 300ms") != std::string::npos, "réglage fin conservé dans la séquence");
+  envoyer("SEQ RUN"); avancer(0.01);
+  VERIFIE(mode == GRADIENT && gradAxe == 0 && gradSigne == 1 && std::fabs(gradFrac - 0.04f) < 1e-6,
+          "étape 1 : gradient X+ 4 %");
+  VERIFIE(std::fabs(bobine(AXES[0]) - 0.24) < 0.01 && std::fabs(bobine(AXES2[0]) - 0.16) < 0.01,
+          "commun 0,2 ± gradient 0,04 sur les deux bobines de X");
+  avancer(0.35);
+  VERIFIE(mode == TOURNANT && amplitude_mT == 0.0f, "étape 2 : pause, champ nul");
+  VERIFIE(std::fabs(bobine(AXES[0])) < 1e-3 && std::fabs(bobine(AXES2[0])) < 1e-3, "pause : aucun courant");
+  avancer(0.2);
+  VERIFIE(mode == GRADIENT && gradAxe == 1 && gradSigne == -1, "étape 3 : gradient Y-");
+  VERIFIE(std::fabs(bobine(AXES[1]) + 0.025) < 0.01 && std::fabs(bobine(AXES2[1]) - 0.025) < 0.01,
+          "Y- sans champ d'orientation : courants opposés");
+  avancer(0.3);
+  VERIFIE(mode == TOURNANT && freqHz == 10.0f && amplitude_mT == 5.0f, "étape 4 : retour au champ tournant");
+  avancer(0.2);
+  VERIFIE(mode == ARRET && tout_coupe(), "fin de séquence : tout coupé, kit compris");
+  for (const char *mauvais : {"SEQ GRAD Z+ 5 0 100", "SEQ GRAD X+ 0.05 0 100", "SEQ GRAD X+ 150 0 100",
+                              "SEQ GRAD X+ 5 nan 100", "SEQ GRAD X+ 5 -1 100", "SEQ GRAD X+ 5"}) {
+    sim::tx.clear(); envoyer(mauvais);
+    VERIFIE(sim::tx.find("refusee") != std::string::npos, mauvais);
+  }
+  sim::tx.clear(); envoyer("SEQ GRAD X+ 5 0 700000");
+  VERIFIE(sim::tx.find("duree refusee") != std::string::npos, "durée totale bornée aussi pour les étapes gradient");
+  sim::tx.clear(); envoyer("SEQ PAUSE -5");
+  VERIFIE(sim::tx.find("duree refusee") != std::string::npos, "pause négative refusée");
+  envoyer("SEQ CLEAR"); envoyer("SEQ GRAD X+ 50 0 60000"); envoyer("SEQ RUN"); avancer(0.01);
+  sim::entrees[PIN_ARRET] = LOW; avancer(0.002); sim::entrees[PIN_ARRET] = HIGH;
+  VERIFIE(tout_coupe() && etapeCourante == -1, "l'arrêt d'urgence interrompt une séquence gradient");
+
   if (echecs) { std::cerr << echecs << " échec(s)\n"; return 1; }
   std::cout << "gradient : tous les tests passent\n";
   return 0;

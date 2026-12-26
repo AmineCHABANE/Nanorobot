@@ -12,6 +12,15 @@ function cmdDirection(lacetDeg, tangageDeg) {
   return `DIR ${l.toFixed(1)} ${borne(+tangageDeg, -90, 90).toFixed(1)}`;
 }
 
+// Mode gradient (kit gradient) : axe X+ X- Y+ Y-, pourcentage de 0,1 à 100 (un pas du PWM 10 bits).
+const AXES_GRAD = ["X+", "X-", "Y+", "Y-"];
+function cmdGradient(axe, pourcent) {
+  const a = String(axe).toUpperCase();
+  if (!AXES_GRAD.includes(a)) throw new Error("axe du gradient : X+, X-, Y+ ou Y-");
+  const p = Math.round(borne(+pourcent, 0.1, 100) * 10) / 10;
+  return `GRAD ${a} ${p}`;
+}
+
 // Angle (degrés, sens trigonométrique, 0 = droite) d'un clic sur le cadran, y écran vers le bas.
 function angleDepuisClic(x, y, cx, cy) {
   return ((Math.atan2(cy - y, x - cx) * 180 / Math.PI) + 360) % 360;
@@ -30,6 +39,19 @@ function validerSequence(texte) {
       if (f < LIMITES.fMin || f > LIMITES.fMax) erreurs.push(`ligne ${i + 1} : fréquence hors 0,5-60 Hz`);
       if (b < 0 || b > LIMITES.bMax) erreurs.push(`ligne ${i + 1} : champ hors 0-12 mT`);
       if (!(ms > 0) || !Number.isInteger(ms)) erreurs.push(`ligne ${i + 1} : durée invalide (millisecondes entières)`);
+      dureeMs += ms; etapes++;
+    } else if (m[1] === "GRAD") {
+      if (m.length !== 6 || !AXES_GRAD.includes(m[2]) || m.slice(3).some(v => !Number.isFinite(+v))) {
+        erreurs.push(`ligne ${i + 1} : SEQ GRAD X+|X-|Y+|Y- % mT ms`); return;
+      }
+      const p = +m[3], b = +m[4], ms = +m[5];
+      if (p < 0.1 || p > 100) erreurs.push(`ligne ${i + 1} : gradient hors 0,1-100 %`);
+      if (b < 0 || b > LIMITES.bMax) erreurs.push(`ligne ${i + 1} : champ hors 0-12 mT`);
+      if (!(ms > 0) || !Number.isInteger(ms)) erreurs.push(`ligne ${i + 1} : durée invalide (millisecondes entières)`);
+      dureeMs += ms; etapes++;
+    } else if (m[1] === "PAUSE") {
+      const ms = +m[2];
+      if (m.length !== 3 || !(ms > 0) || !Number.isInteger(ms)) { erreurs.push(`ligne ${i + 1} : SEQ PAUSE ms`); return; }
       dureeMs += ms; etapes++;
     } else if (!["RUN", "CLEAR", "LIST"].includes(m[1])) { erreurs.push(`ligne ${i + 1} : ${m[1]} inconnu`); return; }
     const ligne = m.join(" ");
@@ -51,4 +73,4 @@ function lireStatus(ligne) {
   return r;
 }
 
-if (typeof module !== "undefined") module.exports = { LIMITES, cmdFrequence, cmdChamp, cmdDirection, angleDepuisClic, validerSequence, lireStatus };
+if (typeof module !== "undefined") module.exports = { LIMITES, AXES_GRAD, cmdGradient, cmdFrequence, cmdChamp, cmdDirection, angleDepuisClic, validerSequence, lireStatus };
